@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>My Tennis Career</title>
+<meta name="description" content="A tennis career simulator: start at 12 and play your way to the Grand Slams. Free, runs in your browser." />
+<link rel="icon" type="image/png" href="./icon-64.png" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="canonical" href="https://mytennis.aixetc.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="My Tennis Career" />
+<meta property="og:description" content="Start at 12 and chase a Grand Slam. A free tennis career simulator that plays in your browser." />
+<meta property="og:url" content="https://mytennis.aixetc.com/" />
+<meta property="og:image" content="https://mytennis.aixetc.com/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body { background: #0f1216; color: #e8eaed; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  @media (prefers-color-scheme: light) { body { background: #f4f2ee; color: #1d2024; } }
+  .boot-title { font-size: 26px; font-weight: 800; padding: 28px 18px 4px; }
+  .boot-sub { font-size: 14px; opacity: .7; padding: 0 18px; }
+</style>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+
+    <section id="vStart" class="view">
+    <header class="hero">
+      <div class="hero-badge" data-en="Just for fun">娱乐模拟</div>
+      <h1 class="boot-title" data-en="My Tennis Career">网球生涯模拟器</h1>
+      <p class="boot-sub" data-en="From a 12-year-old in the academy to center court at a Grand Slam. Time flies on its own — you just make the big calls.">从 12 岁走进训练馆，到站上大满贯中心球场。时间自动流逝，你只需要做关键的选择。</p>
+    </header>
+
+    <div class="card form">
+      <input id="inName" type="hidden" value="" />
+
+      <div class="f-label" data-en="Gender">性别</div>
+      <div class="seg" data-key="gender">
+        <button class="seg-b on" data-v="m" data-en="Men">男</button><button class="seg-b" data-v="f" data-en="Women">女</button>
+      </div>
+
+      <p class="f-note" data-en="Where you're from, your name and your family are random: origins follow real tennis demographics, and the name fits.">国家/地区、名字、家境随机分配：按世界网球的真实比例抽取，名字与之对应。</p>
+
+      <label class="f-label" for="inYear" data-en="Birth year">出生年份</label>
+      <select id="inYear" class="f-input"></select>
+
+      <div class="f-label" data-en="Playing hand">持拍手</div>
+      <div class="seg" data-key="hand">
+        <button class="seg-b on" data-v="rand" data-en="Random">随机</button><button class="seg-b" data-v="R" data-en="Right">右手</button><button class="seg-b" data-v="L" data-en="Left">左手</button>
+      </div>
+      <div class="f-label" data-en="Backhand">反手</div>
+      <div class="seg" data-key="bh">
+        <button class="seg-b on" data-v="rand" data-en="Random">随机</button><button class="seg-b" data-v="2" data-en="Two-handed">双反</button><button class="seg-b" data-v="1" data-en="One-handed">单反</button>
+      </div>
+
+      <p class="f-note" data-en="Skills, height and talent are random. A career takes about 30 minutes at 1×; speed up or pause anytime.">能力、身高、天赋等会随机生成。一局约 30 分钟（1×），可随时加速或暂停。</p>
+      <button id="btnStart" class="btn primary big" disabled data-en="Start your life →">开始人生 →</button>
+      <button id="btnContinue" class="btn big hidden" data-en="Continue last career">继续上次的生涯</button>
+      <div class="start-links">
+        <button id="btnArchive" class="link" data-en="Career archive">生涯档案</button>
+        <button id="btnBoard" class="link hidden" data-en="Leaderboard">排行榜</button>
+        <button id="btnThemeStart" class="link" data-en="Light / dark">切换深浅色</button>
+        <button id="btnCode" class="link" data-en="Start code">开局码</button>
+        <button id="btnLang" class="link">English</button>
+      </div>
+      <div id="codeRow" class="code-row hidden">
+        <div class="m-input"><input id="inCode" class="f-input" maxlength="8" autocomplete="off" placeholder="例如 TW8NKM" data-en-ph="e.g. TW8NKM" /><button id="btnCodeGo" class="btn primary" data-en="Replay">重玩这一局</button></div>
+        <p id="codeTip" class="tip" data-en="Same code, same start (country/region, name, family, talent). Replays don't count toward the leaderboard.">同一个开局码，开局（国家/地区、名字、家境、天赋）完全相同。用开局码开的「重玩局」不计入排行榜。</p>
+      </div>
+      <p id="startStatus" class="status" role="status" data-en="Loading…">正在准备…</p>
+    </div>
+    <p class="author" id="authorStart" data-en-html="Made by &lt;b&gt;Ben Shifu&lt;/b&gt;">由 <b>Ben师傅</b> 制作</p>
+    <footer class="disclaimer" data-en-html="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。<br />For entertainment only. All players and figures are fictional or approximate.</footer>
+  </section>
+
+    <section id="vGame" class="view hidden">
+    <div class="topbar">
+      <div class="top-main">
+        <div class="age"><span id="hAge">12</span><small data-en=" yrs"> 岁</small></div>
+        <div class="rankbox"><div id="hRank" class="rank">—</div><div id="hRankSub" class="rank-sub">世界排名</div></div>
+      </div>
+      <div id="hMeta" class="meta"></div>
+      <div class="progress"><div id="hProg" class="progress-bar"></div></div>
+      <div class="speedbar">
+        <button id="spPause" class="sp sp-pause">❚❚</button>
+        <div class="sp-group">
+          <button class="sp" data-sp="1">1×</button><button class="sp" data-sp="2">2×</button><button class="sp" data-sp="4">4×</button><button class="sp" data-sp="8">8×</button><button class="sp" data-sp="16">16×</button>
+        </div>
+        <button id="spNext" class="sp sp-next" data-en="Next »">下一个 »</button>
+        <button id="spMore" class="sp sp-more">⋯</button>
+      </div>
+    </div>
+
+    <div class="card scene-card">
+      <canvas id="scene" class="scene"></canvas>
+      <div id="sceneCap" class="scene-cap"></div>
+    </div>
+
+    <div class="card attrs" id="attrs"></div>
+
+    <details class="card fold" id="foldFocus" open>
+      <summary><span data-en="Season focus">本季重心</span><span id="segName" class="muted small"></span></summary>
+      <div id="focusChips" class="chips"></div>
+      <p id="focusTip" class="tip"></p>
+      <div class="sub-h"><span data-en="Training focus">训练重点</span> <span class="muted small" data-en="(up to 2)">（最多选 2 项）</span></div>
+      <div id="trainChips" class="chips"></div>
+      <p class="tip" data-en="After you've reached the world top 200, beating stronger players and surviving deciding sets can spark instant gains.">💡 进过世界前 200 后，战胜强敌、决胜盘鏖战都有机会「灵光一现」，能力当场提升。</p>
+      <div class="sub-h"><span data-en="Off-season plan">休赛期安排</span> <span class="muted small" data-en="(runs every December)">（每年 12 月自动执行）</span></div>
+      <div id="offChips" class="chips"></div>
+      <p id="offTip" class="tip"></p>
+      <div id="focusActions" class="focus-acts"></div>
+      <div class="sub-h" data-en="Singles / Doubles">单打 / 双打</div>
+      <div id="modeChips" class="chips"></div>
+      <p id="modeTip" class="tip"></p>
+    </details>
+
+    <details class="card fold" id="foldMoney">
+      <summary><span data-en="Spending">花钱</span><span id="moneySum" class="muted small"></span></summary>
+      <div id="moneyBody"></div>
+    </details>
+
+    <div class="card">
+      <div class="card-h"><h2 data-en="Career log">生涯纪录</h2><span class="muted small" data-en="newest first">最新在前</span></div>
+      <button id="rowTeam" class="row-link"></button>
+      <button id="rowCohort" class="row-link"></button>
+      <div id="rowAlive" class="alive"></div>
+      <div id="logList" class="log collapsed"></div>
+      <button id="logToggle" class="btn log-toggle" data-en="Show earlier entries">展开更早的经历</button>
+    </div>
+    <details class="card fold" id="foldRank">
+      <summary><span data-en="Rankings &amp; schedule">排名与赛程</span><span id="rankSum" class="muted small"></span></summary>
+      <div id="rankBody"></div>
+    </details>
+    <details class="card fold" id="foldMap">
+      <summary><span data-en="Career map">生涯地图</span><span class="muted small" data-en="one cell per two months">每格一个赛季段</span></summary>
+      <div id="mapBody" class="map"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </details>
+    <footer class="disclaimer" data-en="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。</footer>
+  </section>
+
+    <section id="vEnd" class="view hidden">
+    <div class="end-head"><h1 data-en="Career file">生涯档案</h1><p id="endSub" class="muted"></p><p id="endCode" class="muted small end-code"></p></div>
+    <div class="card share-top">
+      <p id="shareInvite" class="share-invite">晒出你的生涯，看看朋友能不能超过你 👇</p>
+      <div class="share-btns">
+        <button id="btnPost" class="btn primary sbtn">📝 发笔记</button><button id="btnSaveAll" class="btn sbtn">💾 保存全部</button>
+        <button id="btnComment" class="btn sbtn hidden" data-en="💬 Post to comments">💬 晒到评论区</button><button id="btnShare" class="btn sbtn hidden">📤 分享给好友</button>
+      </div>
+      <p id="endStatus" class="status" role="status"></p>
+    </div>
+    <div class="card end-card">
+      <div id="cardTabs" class="card-tabs"></div>
+      <div id="cardStrip" class="card-strip"><p class="muted small" data-en="Making your share cards…">正在生成分享卡…</p></div>
+      <div class="card-acts"><button id="btnSave" class="btn">💾 保存这一张</button></div>
+      <p id="cardHint" class="muted small card-hint">左右滑动查看全部分享卡</p>
+    </div>
+    <div class="card" id="endHook">
+      <p id="endNear" class="near"></p>
+      <div class="card-h"><h2 data-en="Achievements">成就</h2><span id="achCount" class="muted small"></span></div>
+      <div id="endAch" class="ach"></div>
+      <p id="titleCount" class="tip"></p>
+      <button id="btnNext" class="btn primary big" data-en="Start the next life →">立刻开始下一段人生 →</button>
+    </div>
+    <details class="card fold" id="foldEnd">
+      <summary><span data-en="Career stats">生涯数据</span><span class="muted small" data-en="Hall of Fame · ranking · popularity · earnings">名人堂 · 排名 · 人气 · 收入</span></summary>
+      <div id="endStats"></div>
+    </details>
+    <div class="card" id="endBoardCard">
+      <div class="card-h"><h2 data-en="Leaderboard">排行榜</h2><span class="muted small" data-en="ranked by Grand Slams">按大满贯数排名</span></div>
+      <div id="endBoard" class="board"></div>
+    </div>
+    <div class="card">
+      <button id="btnAgain" class="btn primary big" data-en="Play again">再来一局</button>
+      <button id="btnReward" class="btn big hidden" data-en="Buy Ben Shifu a drink ☕">请 Ben师傅 喝杯水 ☕</button>
+      <button id="btnHome" class="btn big" data-en="Home">回到首页</button>
+      <p class="author" id="authorEnd" data-en-html="My Tennis Career · by &lt;b&gt;Ben Shifu&lt;/b&gt;">网球生涯模拟器 · <b>Ben师傅</b> 出品</p>
+    </div>
+    <footer class="disclaimer end-foot" data-en="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。<br />For entertainment only.</footer>
+  </section>
+  <div id="shareBar" class="share-bar hidden">
+    <button id="barPost" class="btn primary">📝 发笔记晒成绩</button><button id="barSave" class="btn">💾 保存全部</button>
+  </div>
+
+    <section id="vList" class="view hidden">
+    <div class="end-head"><button id="btnListBack" class="link" data-en="← Back">← 返回</button><h1 id="listTitle">生涯档案</h1></div>
+    <div id="listBody"></div>
+  </section>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div id="mTitle" class="m-title"></div>
+    <div id="mText" class="m-text"></div>
+    <div id="mOpts" class="m-opts"></div>
+    <div id="mInputWrap" class="m-input hidden">
+      <input id="mInput" class="f-input" maxlength="40" placeholder="或者，写下你自己的话" data-en-ph="Or write your own words" />
+      <button id="mInputOk" class="btn primary" data-en="Use this">就这句</button>
+    </div>
+  </div>
+</div>
+
+<div id="menu" class="modal hidden">
+  <div class="modal-box">
+    <div class="m-title" data-en="Settings">设置</div>
+    <div class="f-label" data-en="Language">语言</div>
+    <div class="seg" id="segLang">
+      <button class="seg-b" data-v="zh">中文</button><button class="seg-b" data-v="en">English</button>
+    </div>
+    <div class="f-label" data-en="Theme">主题</div>
+    <div class="seg" id="segTheme">
+      <button class="seg-b" data-v="auto" data-en="System">跟随系统</button><button class="seg-b" data-v="dark" data-en="Dark">深色</button><button class="seg-b" data-v="light" data-en="Light">浅色</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="swAuto" /> <span data-en="Full auto (the game makes every decision)">全自动（系统替你做所有抉择）</span></label>
+    <label class="switch"><input type="checkbox" id="swAlias" /> <span data-en="Use nicknames for the Slams">大满贯使用别名</span></label>
+    <button id="btnRetire" class="btn big danger" data-en="Retire">宣布退役</button>
+    <button id="btnQuitSave" class="btn big" data-en="Save and go home">保存并回到首页</button>
+    <button id="btnMenuClose" class="btn primary big" data-en="Continue">继续</button>
+    <p class="muted small" id="menuSeed"></p>
+    <p class="muted small" data-en="My Tennis Career · by Ben Shifu">网球生涯模拟器 · 由 Ben师傅 制作</p>
+  </div>
+</div>
+
+<script src="./web.js"></script>
+<script defer src="./data.js"></script>
+<script defer src="./engine.js"></script>
+<script defer src="./events.js"></script>
+<script defer src="./scene.js"></script>
+<script defer src="./ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+(function(){
+  window.TC_DEFAULT_LANG = "en";
+  window.TC_NO_CHN_BOOST = true;
+  var PREFIX = "tennisCareer:";
+  function ls(){ try { var s = window.localStorage, k = PREFIX + "__t"; s.setItem(k, "1"); s.removeItem(k); return s; } catch(e){ return null; } }
+  var store = ls(), mem = {};
+  function dataUrlToBlob(url){
+    var parts = url.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg", bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
+    for(var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+  var TIP_URL = "https://buy.stripe.com/14A00bh2e6T12Jd20H2kw01";
+  function tipButton(id, host, before, cls){
+    var a = document.getElementById(id);
+    if(!a && host){
+      a = document.createElement("a"); a.id = id; a.className = cls; a.href = TIP_URL; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.style.textDecoration = "none"; a.style.color = "inherit";
+      host.insertBefore(a, before || null);
+    }
+    return a;
+  }
+  var paidId = "", sid = (location.search.match(/[?&]session_id=(cs_(?:live|test)_[A-Za-z0-9]+)/) || [])[1] || "";
+  function raw(k, v){ try { if(v === undefined) return store ? store.getItem(PREFIX + k) : mem[k]; if(store) store.setItem(PREFIX + k, v); else mem[k] = v; } catch(e){} return null; }
+  if(sid){
+    raw("replayPaid", sid); paidId = sid;
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch(e){}
+  }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function freeReplays(){ return Number(raw("shareReplays")) || 0; }
+  function canEarn(){ return freeReplays() < 1 && raw("shareDay") !== today(); }
+  function earn(r){
+    if((r === "shared" || r === "copied") && window.TC_WEB.replayLocked() && canEarn()){ raw("shareReplays", "1"); raw("shareDay", today()); }
+    return r;
+  }
+  function shareState(lang, r){
+    var b = document.getElementById("btnShareReplay"), s = document.getElementById("shareReplayTip"), en = lang === "en", W = window.TC_WEB;
+    if(!b){
+      var row = document.getElementById("codeRow");
+      b = document.createElement("button"); b.id = "btnShareReplay"; b.className = "btn"; b.type = "button"; b.style.marginTop = "8px";
+      s = document.createElement("p"); s.id = "shareReplayTip"; s.className = "tip"; s.setAttribute("role", "status");
+      row.appendChild(b); row.appendChild(s);
+      b.addEventListener("click", function(){
+        var e = shareState.lang === "en";
+        b.disabled = true;
+        W.share([], e ? "My Tennis Career" : "网球生涯模拟器", e ? "I'm playing My Tennis Career: start at 12, chase a Grand Slam. How far can you go?" : "我在玩网球生涯模拟器：从 12 岁开始，一路打到大满贯。你能走多远？").then(function(x){ b.disabled = false; shareState(shareState.lang, x); });
+      });
+    }
+    shareState.lang = lang;
+    var locked = W.replayLocked(), n = freeReplays();
+    b.classList.toggle("hidden", !locked || !canEarn()); s.classList.toggle("hidden", !locked);
+    b.textContent = en ? "Share the game · get 1 free replay" : "分享游戏 · 得 1 次免费重玩";
+    s.textContent = n > 0 ? (r === "copied" ? (en ? "Link copied, paste it to a friend. " : "链接已复制，粘贴给朋友就行。") : "") + (en ? "🎁 You have 1 free replay. Enter a code and tap Replay." : "🎁 你有 1 次免费重玩，输入开局码后点「重玩这一局」。")
+      : canEarn() ? (r === "none" ? (en ? "Sharing isn't available in this browser." : "这个浏览器不支持分享。") : en ? "One free replay per day." : "每天可以得 1 次。")
+      : (en ? "Today's free replay is used. Share again tomorrow for another." : "今天的免费重玩已用完，明天分享可以再得 1 次。");
+  }
+  window.TC_WEB = {
+    unlockUrl: TIP_URL,
+    replayLocked: function(){ return !!this.unlockUrl && !raw("replayPaid"); },
+    beforeReplay: function(lang, code){
+      if(!this.replayLocked()) return false;
+      if(freeReplays() > 0){ raw("shareReplays", "0"); shareState(lang); return false; }
+      raw("pendingCode", code);
+      window.open(this.unlockUrl, "_blank", "noopener");
+      document.getElementById("codeTip").textContent = lang === "en"
+        ? "The payment page opened in a new tab. After paying you'll come back here with replays unlocked. Already paid in another tab? Just tap Replay again."
+        : "付款页已在新标签页打开，付款后会自动跳回并解锁。如果已经在另一个标签页付过款，再点一次「重玩这一局」就行。";
+      return true;
+    },
+    onLang: function(lang){
+      var tip = document.getElementById("codeTip"), en = lang === "en";
+      if(paidId){
+        var link = location.origin + location.pathname + "?session_id=" + paidId, inp = document.getElementById("inCode");
+        document.getElementById("codeRow").classList.remove("hidden");
+        if(!inp.value) inp.value = raw("pendingCode") || "";
+        tip.style.wordBreak = "break-all"; tip.style.userSelect = "text"; tip.style.webkitUserSelect = "text";
+        tip.textContent = (en ? "✅ Thank you! Replays are unlocked in this browser. Keep this link to restore access on another device: " : "✅ 谢谢支持！这个浏览器已解锁重玩。请保存这个链接，换设备时打开它就能恢复：") + link;
+      } else if(this.replayLocked()){
+        tip.textContent += en ? " Support Ben Shifu once with any amount to unlock replays (secure checkout by Stripe)." : " 赞赏 Ben师傅 一次（金额随意）即可解锁开局码重玩，由 Stripe 安全收款。";
+      }
+      shareState(lang);
+      if(!TIP_URL) return;
+      var txt = lang === "en" ? "☕ Support Ben Shifu" : "☕ 请 Ben师傅 喝杯咖啡";
+      var as = document.getElementById("authorStart"), home = document.getElementById("btnHome");
+      var t1 = tipButton("tipStart", as && as.parentNode, as && as.nextSibling, "btn"), t2 = tipButton("tipEnd", home && home.parentNode, home, "btn big");
+      if(t1){ t1.textContent = txt; t1.style.marginTop = "10px"; }
+      if(t2) t2.textContent = txt;
+    },
+    authorText: function(lang){
+      return lang === "en"
+        ? { start: "Made by <b>Ben Shifu</b> · enjoy, and share it with a tennis friend", end: "Enjoyed it? Share it with a friend · by <b>Ben Shifu</b>" }
+        : { start: "由 <b>Ben师傅</b> 制作 · 好玩的话分享给打网球的朋友吧", end: "觉得好玩？分享给朋友吧 · <b>Ben师傅</b> 出品" };
+    },
+    storage: {
+      get: function(k){ return store ? store.getItem(PREFIX + k) : (mem[k] || null); },
+      set: function(k, v){ try { if(store) store.setItem(PREFIX + k, v); else mem[k] = v; return true; } catch(e){ return false; } },
+      remove: function(k){ if(store) store.removeItem(PREFIX + k); else delete mem[k]; }
+    },
+    download: function(url, name){
+      var blob = dataUrlToBlob(url), href = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = href; a.download = name || "tennis-career.jpg"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(href); }, 60000);
+    },
+    share: function(images, title, text){ return doShare(images, title, text).then(earn).then(function(r){ shareState(shareState.lang); return r; }); }
+  };
+  function doShare(images, title, text){
+      var url = location.href.split("#")[0].split("?")[0];
+      var files = [];
+      try { files = images.map(function(im){ return new File([dataUrlToBlob(im.url)], im.name, { type: "image/jpeg" }); }); } catch(e){ files = []; }
+      var full = text + "\n" + url;
+      if(navigator.share){
+        var data = files.length && navigator.canShare && navigator.canShare({ files: files }) ? { title: title, text: full, files: files } : { title: title, text: full, url: url };
+        if(!data.files) return copy(full).then(function(c){ return navigator.share(data).then(function(){ return "shared"; }, function(e){ return e && e.name === "AbortError" ? "cancel" : (c ? "copied" : "none"); }); });
+        return navigator.share(data).then(function(){ return "shared"; }, function(e){ return e && e.name === "AbortError" ? "cancel" : copy(full).then(function(c){ return c ? "copied" : "none"; }); });
+      }
+      return copy(full).then(function(c){ return c ? "copied" : "none"; });
+  }
+  function copy(t){
+    if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return false; });
+    return Promise.resolve(false);
+  }
+})();
