@@ -4,6 +4,20 @@
   var PREFIX = "tennisCareer:";
   function ls(){ try { var s = window.localStorage, k = PREFIX + "__t"; s.setItem(k, "1"); s.removeItem(k); return s; } catch(e){ return null; } }
   var store = ls(), mem = {};
+  function twoCols(left, right){
+    var L = left.map(pickEl), R = right.map(pickEl), box = document.createElement("div"), l = document.createElement("div"), r = document.createElement("div");
+    if(L.concat(R).some(function(x){ return !x; })) return;
+    box.className = "cols"; l.className = "col col-l"; r.className = "col col-r";
+    L[0].parentNode.insertBefore(box, L[0]);
+    L.forEach(function(x){ l.appendChild(x); }); R.forEach(function(x){ r.appendChild(x); });
+    box.appendChild(l); box.appendChild(r);
+  }
+  function pickEl(s){ return document.querySelector(s); }
+  var logCard = document.getElementById("logList"), againCard = document.getElementById("btnAgain");
+  if(logCard) logCard.parentNode.id = "logCard";
+  if(againCard) againCard.parentNode.id = "againCard";
+  twoCols(["#vGame > .scene-card", "#attrs", "#foldFocus", "#foldMoney"], ["#logCard", "#foldRank", "#foldMap"]);
+  twoCols(["#vEnd > .share-top", "#vEnd > .end-card"], ["#endHook", "#foldEnd", "#endBoardCard", "#againCard"]);
   function dataUrlToBlob(url){
     var parts = url.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg", bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
     for(var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);

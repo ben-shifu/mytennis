@@ -253,3 +253,36 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .arch { padding: 12px 14px; }
 .arch h3 { font-size: 16px; }
 .arch p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+@media (min-width: 1000px) {
+  #app { max-width: 1160px; padding-left: 24px; padding-right: 24px; }
+  #vStart, #vList { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #vStart { padding-top: 24px; }
+  .cols { display: flex; align-items: flex-start; }
+  .col { flex: 1 1 0; min-width: 0; }
+  .col + .col { margin-left: 20px; }
+
+  .topbar { display: grid; grid-template-columns: 1fr 1fr; grid-column-gap: 20px; align-items: center; margin: 0 -24px; padding: 8px 24px 12px; }
+  .topbar .top-main { grid-column: 1; grid-row: 1; }
+  .topbar .meta { grid-column: 1; grid-row: 2; }
+  .topbar .speedbar { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  .topbar .sp { padding-top: 10px; padding-bottom: 10px; font-size: 14px; }
+  .topbar .progress { grid-column: 1 / 3; grid-row: 3; margin-top: 10px; }
+  .scene { height: 190px; }
+
+  #vGame .col-r { position: sticky; top: 118px; }
+  #logList { max-height: calc(100vh - 470px); min-height: 300px; overflow-y: auto; padding-right: 6px; }
+  #logList.collapsed .le:nth-child(n+9) { display: flex; }
+  #logToggle { display: none; }
+
+  .modal { align-items: center; }
+  .modal-box { border-radius: 18px; padding: 24px; max-height: 84%; }
+
+  #vEnd .end-head { padding-top: 20px; }
+  #shareBar { display: none; }
+  .end-foot { margin-bottom: 24px; }
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover, .chip:not(:disabled):hover, .sp:hover, .seg-b:hover, .m-opt:not(:disabled):hover, .row-link:hover { filter: brightness(.96); }
+  .t-dark .btn:not(:disabled):hover, .t-dark .chip:not(:disabled):hover, .t-dark .sp:hover, .t-dark .m-opt:not(:disabled):hover, .t-dark .row-link:hover { filter: brightness(1.15); }
+}
