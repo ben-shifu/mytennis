@@ -958,7 +958,7 @@ function renderEndStats(s){
   if(rv.rival) kv(Z("宿敌", "Rival"), esc(rv.rival.n) + Z("（交手 ", " (H2H ") + rv.rival.w + "-" + rv.rival.l + Z("）", ")"));
   if(rv.master) kv(Z("最大苦主（赢你最多）", "Nemesis (beat you most)"), esc(rv.master.n) + " (" + rv.master.w + "-" + rv.master.l + ")");
   if(rv.servant) kv(Z("最大仆人（你赢最多）", "Favorite victim (you beat most)"), esc(rv.servant.n) + " (" + rv.servant.w + "-" + rv.servant.l + ")");
-  if(s.nation0) kv(Z("代表国家/地区", "Represented"), Z("曾代表" + esc(s.nation0) + "，后转籍" + esc(s.country), "Played for " + esc(s.nation0) + ", then switched to " + esc(s.country)));
+  if(s.nation0) kv(Z("代表国家/地区", "Represented"), Z("曾代表" + esc(s.nation0) + "，后转籍" + esc(s.country), "Played for " + esc(TC.inCty(TC.ctyNmZh(s.nation0))) + ", then switched to " + esc(TC.inCty(s.country))));
   if(s.luxury && s.luxury.length) kv(Z("场外生活", "Life off court"), esc(s.luxury.map(function(z){ var o = D.LUXURY.filter(function(x){ return x.zh === z; })[0]; return o ? TC.nm(o) : z; }).join(Z("、", ", "))));
   var hlAll = highlights(10);
   if(hlAll.length){ html += '<div class="sub-h">' + Z('高光时刻', 'Highlights') + '</div>'; hlAll.forEach(function(h){ kv(Z(h.a + " 岁", "Age " + h.a), esc(h.t.replace(/ · \+.*$/, ""))); }); }

@@ -292,8 +292,8 @@ function drawOverview(s, extra){
     if(s.jbest) lines.push("Junior career-high #" + s.jbest + (tt.JSLAM ? ", " + pl(tt.JSLAM, "Junior Grand Slam title") : ""));
     if(s.ncaa) lines.push((s.degree ? "NCAA graduate" : "Played NCAA tennis") + (tt.NCAA ? " · NCAA champion" : ""));
     if(!dbl && s.dbest && s.dbest <= 300) lines.push("Doubles career-high #" + s.dbest + (s.dtt ? ", " + pl(s.dtt, "doubles title") : ""));
-    if(s.medals.length) lines.push("Olympics: " + s.medals.map(function(m){ return m.y + " " + m.m; }).join(", "));
-    if(s.nation0) lines.push("Represented " + s.nation0 + ", later switched to " + s.country);
+    if(s.medals.length) lines.push("Olympics: " + s.medals.map(function(m){ return m.y + " " + TC.medalNm(m.m); }).join(", "));
+    if(s.nation0) lines.push("Represented " + TC.inCty(TC.ctyNmZh(s.nation0)) + ", later switched to " + TC.inCty(s.country));
   } else {
     if(s.golden) lines.push("🥇 金满贯：同一年包揽四大满贯和奥运金牌");
     else if(s.calSlam) lines.push("🌟 年度全满贯 " + (s.calSlam > 1 ? s.calSlam + " 次" : ""));
@@ -308,7 +308,7 @@ function drawOverview(s, extra){
   }
   var rv = s.rivals || {};
   if(rv.rival) lines.push(Z("宿敌 " + rv.rival.n + "（交手 " + rv.rival.w + "-" + rv.rival.l + "）", "Rival: " + rv.rival.n + " (H2H " + rv.rival.w + "-" + rv.rival.l + ")"));
-  if(s.luxury && s.luxury.length) lines.push(Z("场外生活：", "Off court: ") + s.luxury.slice(0, 4).join(Z("、", ", ")));
+  if(s.luxury && s.luxury.length) lines.push(Z("场外生活：", "Off court: ") + s.luxury.slice(0, 4).map(TC.luxNm).join(Z("、", ", ")));
   if(s.academy || s.charity) lines.push([s.academy ? Z("创办了自己的网球学院", "Founded a tennis academy") : "", s.charity ? Z("成立了慈善基金", "Started a charity foundation") : ""].filter(Boolean).join(Z("，", " · ")));
   c.font = f("500", 28); c.fillStyle = "#c9ced4";
   lines.slice(0, 8).forEach(function(l){ y += wrap(c, l, x, y, W - 2 * x, 40, 2) + 4; });

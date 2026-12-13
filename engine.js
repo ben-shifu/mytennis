@@ -1233,6 +1233,8 @@ function playOlympics(g){
     log(g, Z("🥇 奥运会网球单打" + medal + "！", "🥇 Olympic singles " + medalNm(medal) + " medal!"), "title", { hl: true }); markMap(g, 6);
   } else log(g, Z("🎾 奥运会" + roundZh(6, res) + "，负 " + oppLabel(lost), "🎾 Olympics " + roundZh(6, res) + ", lost to " + oppLabel(lost)), "match", { hl: true });
 }
+function luxNm(z){ var o = D.LUXURY.filter(function(x){ return x.zh === z; })[0]; return o ? TC.nm(o) : z; }
+function ctyNmZh(z){ var o = D.COUNTRIES.filter(function(x){ return x.zh === z; })[0]; return o ? TC.nm(o) : z; }
 function medalNm(m){ return Z(m, { "金牌": "gold", "银牌": "silver", "铜牌": "bronze" }[m] || m); }
 function partNm(p){ return Z(p, { "手腕": "wrist", "肩膀": "shoulder", "膝盖": "knee", "脚踝": "ankle", "腰背": "lower back", "腹肌": "abdominal", "大腿肌肉": "thigh", "肘部": "elbow" }[p] || p);
 }
@@ -1676,30 +1678,31 @@ function rivals(g){
   });
   return { rival: rival, master: master, servant: servant };
 }
+function theOpen(n){ return /^(Australian|French|US) Open/.test(n) ? "the " + n : n; }
 function eulogy(g){
   var parts = [], c = countryOf(g.country), cz = (c && TC.nm(c)) || g.countryZh;
   var famZh = [Z("普通人家", "an ordinary family"), Z("小康之家", "a comfortable family"), Z("富裕之家", "a wealthy family")][g.fam];
   var ra = g.over ? Math.floor(g.over.age) : Math.floor(ageOf(g)), reason = g.over ? g.over.reason : "self";
   var styleZh = playstyleNm(playStyleNow(g));
   var s1 = Z("从" + cz + "的" + famZh + "出发", "You started out in " + famZh + " in " + inCty(cz));
-  if(g.academyName) s1 += Z("，少年时去了" + g.academyName, ", went to " + academyNm(g) + " as a teenager");
-  else if(g.flags.base14 && g.spend && g.flags.baseDone && g.log.some(function(e){ return /国家训练中心|地区网球训练中心|National Training Center|Regional Training Center/i.test(e.t); })) s1 += g.log.some(function(e){ return /地区网球训练中心|Regional Training Center/.test(e.t); }) ? Z("，在地区网球训练中心度过了少年时光", ", spent your teens at the Regional Training Center") : Z("，在国家训练中心度过了少年时光", ", spent your teens at the National Training Center");
-  if(g.flags.degree) s1 += Z("，读完了大学", ", finished a college degree");
-  else if(g.flags.ncaa) s1 += Z("，在大学打过 NCAA", ", played NCAA tennis in college");
-  parts.push(s1 + Z("。", ". "));
+  if(g.academyName) s1 += Z("，少年时去了" + g.academyName, " then went to " + academyNm(g) + " as a teenager");
+  else if(g.flags.base14 && g.spend && g.flags.baseDone && g.log.some(function(e){ return /国家训练中心|地区网球训练中心|National Training Center|Regional Training Center/i.test(e.t); })) s1 += g.log.some(function(e){ return /地区网球训练中心|Regional Training Center/.test(e.t); }) ? Z("，在地区网球训练中心度过了少年时光", " then spent your teens at the Regional Training Center") : Z("，在国家训练中心度过了少年时光", " then spent your teens at the National Training Center");
+  if(g.flags.degree) s1 += Z("，读完了大学", (/ then /.test(s1) ? " and" : " then") + " earned a college degree");
+  else if(g.flags.ncaa) s1 += Z("，在大学打过 NCAA", (/ then /.test(s1) ? " and" : " then") + " played NCAA tennis in college");
+  parts.push(s1.replace(/^(You started out .*?) then /, "$1, then ") + Z("。", ". "));
   var s2;
   if(g.dblMode === "double" && g.dbest && !g.slams.length){
     s2 = Z("后来你把职业生涯交给了双打，最高打到双打世界第 " + g.dbest + (g.dslams ? "，拿下 " + g.dslams + " 个双打大满贯" : g.dtt ? "，拿过 " + g.dtt + " 个双打冠军" : "") + "。", "Later you gave your career to doubles, reaching doubles No. " + g.dbest + (g.dslams ? " and winning " + g.dslams + " doubles Slam" + (g.dslams > 1 ? "s" : "") : g.dtt ? " and winning " + g.dtt + " doubles title" + (g.dtt > 1 ? "s" : "") : "") + ". ");
   } else if(g.slams.length){
     var f = g.slams[0], age1 = f.y - g.birthYear;
-    s2 = Z(age1 + " 岁那年，你第一次捧起" + f.n + "的奖杯" + (g.slams.length > 1 ? "，之后又拿下 " + (g.slams.length - 1) + " 座，一共 " + g.slams.length + " 座大满贯" : "") + "。", "At " + age1 + " you lifted your first Slam trophy at " + f.n + (g.slams.length > 1 ? ", then added " + (g.slams.length - 1) + " more for " + g.slams.length + " Slams in all" : "") + ". ");
+    s2 = Z(age1 + " 岁那年，你第一次捧起" + f.n + "的奖杯" + (g.slams.length > 1 ? "，之后又拿下 " + (g.slams.length - 1) + " 座，一共 " + g.slams.length + " 座大满贯" : "") + "。", "At " + age1 + " you lifted your first Slam trophy at " + theOpen(f.n) + (g.slams.length > 1 ? ", then added " + (g.slams.length - 1) + " more for " + g.slams.length + " Slams in all" : "") + ". ");
   } else if(g.best && g.best <= 10){ s2 = Z("你最高打到世界第 " + g.best + "，站在了离奖杯最近的那排人中间。", "You climbed as high as world No. " + g.best + ", right among the players closest to the big trophies. "); }
   else if(g.best && g.best <= 100){ s2 = Z("你闯进过世界前 100，最高第 " + g.best + "，在巡回赛上拥有过自己的名字。", "You broke into the world top 100, peaking at No. " + g.best + ". You made a name for yourself on tour. "); }
   else if(g.best){ s2 = Z("你在挑战赛和 ITF 的路上走了很多年，最高世界第 " + g.best + "。", "You spent years grinding the Challenger and ITF circuits, with a career-high of No. " + g.best + ". "); }
   else s2 = Z("你没能拿到职业排名，但每一站比赛都是真的。", "You never got a pro ranking, but every match you played was real. ");
   parts.push(s2);
-  if(g.flags.beatLegend) parts.push(Z(g.flags.beatLegend.y + " 年，你在 " + g.flags.beatLegend.ev + " 击败过一代名将 " + g.flags.beatLegend.n + "，那场比赛的录像你看了很多遍。", "In " + g.flags.beatLegend.y + " you beat the great " + g.flags.beatLegend.n + " at " + g.flags.beatLegend.ev + ". You've rewatched that match many times. "));
-  else if(g.medals.length) parts.push(Z("你还为" + cz + "拿过奥运" + g.medals[0].m + "。", "You also won Olympic " + medalNm(g.medals[0].m) + " for " + cz + ". "));
+  if(g.flags.beatLegend) parts.push(Z(g.flags.beatLegend.y + " 年，你在 " + g.flags.beatLegend.ev + " 击败过一代名将 " + g.flags.beatLegend.n + "，那场比赛的录像你看了很多遍。", "In " + g.flags.beatLegend.y + " you beat the great " + g.flags.beatLegend.n + " at " + theOpen(g.flags.beatLegend.ev) + ". You've rewatched that match many times. "));
+  else if(g.medals.length) parts.push(Z("你还为" + cz + "拿过奥运" + g.medals[0].m + "。", "You also won Olympic " + medalNm(g.medals[0].m) + " for " + inCty(cz) + ". "));
   var bye = { body: Z(ra + " 岁，身体替你做了决定。", "At " + ra + ", your body made the call. "), injury: Z(ra + " 岁，伤病让你提前说再见。", "At " + ra + ", injuries forced an early goodbye. "), money: Z(ra + " 岁，现实让你收起了球拍。", "At " + ra + ", reality made you put the racket away. "), quit: Z(ra + " 岁，你选择了另一种人生。", "At " + ra + ", you chose a different life. "), self: Z(ra + " 岁，你在自己选择的时刻告别。", "At " + ra + ", you left on your own terms. ") }[reason] || "";
   var styleL = styleZh.toLowerCase();
   parts.push(Z("人们记住了你" + styleZh.replace(/型$/, "") + "的打法。", "People remember you as " + (/^[aeiou]/.test(styleL) ? "an " : "a ") + styleL + ". ") + bye);
@@ -1785,7 +1788,7 @@ TC.retire = retire;
 TC.segOf = segOf;
 TC.calOf = calOf;
 TC.heightNow = heightNow; TC.payYearly = payYearly; H.pickAcademy = pickAcademy; H.joinAcademy = joinAcademy; TC.gainText = gainText; H.gainText = gainText; TC.playStyleNow = playStyleNow; TC.surfMod = surfMod; TC.hallOfFame = hallOfFame;
-TC.attrZh = attrZh; TC.attrIn = attrIn; TC.inCty = inCty; TC.htText = htText;
+TC.attrZh = attrZh; TC.attrIn = attrIn; TC.inCty = inCty; TC.medalNm = medalNm; TC.luxNm = luxNm; TC.ctyNmZh = ctyNmZh; TC.htText = htText;
 TC.medalName = medalNm; TC.injPartName = partNm; H.partNm = partNm; H.medalNm = medalNm;
 TC.cName = cName;
 TC.evName = evName;
