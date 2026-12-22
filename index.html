@@ -56,7 +56,7 @@
         <button class="seg-b on" data-v="rand" data-en="Random">随机</button><button class="seg-b" data-v="2" data-en="Two-handed">双反</button><button class="seg-b" data-v="1" data-en="One-handed">单反</button>
       </div>
 
-      <p class="f-note" data-en="Skills, height and talent are random. A career takes about 30 minutes at 1×; speed up or pause anytime.">能力、身高、天赋等会随机生成。一局约 30 分钟（1×），可随时加速或暂停。</p>
+      <p class="f-note" data-en="Skills, height and talent are random. A career takes about 30 minutes at 1×, or under 10 at 4×. Pause anytime.">能力、身高、天赋等会随机生成。一局约 30 分钟（1×），4 倍速不到 10 分钟，可随时暂停。</p>
       <button id="btnStart" class="btn primary big" disabled data-en="Start your life →">开始人生 →</button>
       <button id="btnContinue" class="btn big hidden" data-en="Continue last career">继续上次的生涯</button>
       <div class="start-links">
@@ -124,12 +124,18 @@
 
     <div class="card">
       <div class="card-h"><h2 data-en="Career log">生涯纪录</h2><span class="muted small" data-en="newest first">最新在前</span></div>
+      <div id="cond" class="cond"></div>
       <button id="rowTeam" class="row-link"></button>
       <button id="rowCohort" class="row-link"></button>
       <div id="rowAlive" class="alive"></div>
       <div id="logList" class="log collapsed"></div>
       <button id="logToggle" class="btn log-toggle" data-en="Show earlier entries">展开更早的经历</button>
     </div>
+    <details class="card fold" id="foldHub">
+      <summary><span data-en="Career center">生涯中心</span><span class="muted small" data-en="honors · stats · rivals">荣誉 · 战绩 · 对手</span></summary>
+      <div id="hubTabs" class="hub-tabs"></div>
+      <div id="hubBody"></div>
+    </details>
     <details class="card fold" id="foldRank">
       <summary><span data-en="Rankings &amp; schedule">排名与赛程</span><span id="rankSum" class="muted small"></span></summary>
       <div id="rankBody"></div>
@@ -157,14 +163,21 @@
       <div id="cardStrip" class="card-strip"><p class="muted small" data-en="Making your share cards…">正在生成分享卡…</p></div>
       <div class="card-acts"><button id="btnSave" class="btn">💾 保存这一张</button></div>
       <p id="cardHint" class="muted small card-hint">左右滑动查看全部分享卡</p>
+      <button id="btnReward" class="btn hidden" data-en="Buy Ben Shifu a drink ☕">请 Ben师傅 喝杯水 ☕</button>
     </div>
     <div class="card" id="endHook">
       <p id="endNear" class="near"></p>
       <div class="card-h"><h2 data-en="Achievements">成就</h2><span id="achCount" class="muted small"></span></div>
       <div id="endAch" class="ach"></div>
+      <p id="achPoster" class="tip"></p>
       <p id="titleCount" class="tip"></p>
       <button id="btnNext" class="btn primary big" data-en="Start the next life →">立刻开始下一段人生 →</button>
     </div>
+    <details class="card fold" id="foldEndHub" open>
+      <summary><span data-en="Career center">生涯中心</span><span class="muted small" data-en="Honors · stats · rivals">荣誉 · 战绩 · 对手</span></summary>
+      <div id="endHubTabs" class="hub-tabs"></div>
+      <div id="endHubBody"></div>
+    </details>
     <details class="card fold" id="foldEnd">
       <summary><span data-en="Career stats">生涯数据</span><span class="muted small" data-en="Hall of Fame · ranking · popularity · earnings">名人堂 · 排名 · 人气 · 收入</span></summary>
       <div id="endStats"></div>
@@ -175,7 +188,6 @@
     </div>
     <div class="card">
       <button id="btnAgain" class="btn primary big" data-en="Play again">再来一局</button>
-      <button id="btnReward" class="btn big hidden" data-en="Buy Ben Shifu a drink ☕">请 Ben师傅 喝杯水 ☕</button>
       <button id="btnHome" class="btn big" data-en="Home">回到首页</button>
       <p class="author" id="authorEnd" data-en-html="My Tennis Career · by &lt;b&gt;Ben Shifu&lt;/b&gt;">网球生涯模拟器 · <b>Ben师傅</b> 出品</p>
     </div>

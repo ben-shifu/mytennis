@@ -1,5 +1,5 @@
 (function(){
-var TC = window.TC = window.TC || {};
+var TC = window.TC = window.TC || {}, D = TC.DATA;
 var Z = TC.Z || function(zh){ return zh; };
 function isEn(){ return TC.lang === "en"; }
 var CJK = /[぀-ヿ㐀-鿿가-힯豈-﫿]/;
@@ -284,26 +284,34 @@ function drawOverview(s, extra){
   else { y = section(c, Z("四大满贯", "Grand Slams"), y) - 22; y = boxSlams(c, y, sn, slamCounts(s), s.slamBest) + 56; }
   var lines = [], tt = s.tt || {};
   if(en){
-    if(s.golden) lines.push("🥇 Golden Slam: all four Slams plus Olympic gold in one year");
+    if(s.golden) lines.push("🥇 Calendar Golden Slam: all four Slams plus Olympic gold in one year");
+    else if(s.careerGold) lines.push("🥇 Career Golden Slam (completed in " + s.careerGold + ")");
     else if(s.calSlam) lines.push("🌟 Calendar Grand Slam" + (s.calSlam > 1 ? " ×" + s.calSlam : ""));
     else if(s.careerSlam) lines.push("💎 Career Grand Slam (completed in " + s.careerSlam + ")");
-    if(s.hof && s.hof.inducted) lines.push("🏛 Inducted into the Hall of Fame");
+    if(s.masters) lines.push("👑 " + s.mastersNm + ": won all " + s.m1000All + " events");
+    else if(!dbl && tt.T1000) lines.push("1000-level titles: " + tt.T1000 + " (" + s.m1000 + " of " + s.m1000All + " events)");
+    if(s.hof && s.hof.inducted) lines.push("🏛 Inducted into the Hall of Fame in " + s.hofYear + ", five years after retiring");
     if(s.maxStreak >= 20) lines.push("🔥 Longest win streak: " + s.maxStreak);
     if(s.jbest) lines.push("Junior career-high #" + s.jbest + (tt.JSLAM ? ", " + pl(tt.JSLAM, "Junior Grand Slam title") : ""));
     if(s.ncaa) lines.push((s.degree ? "NCAA graduate" : "Played NCAA tennis") + (tt.NCAA ? " · NCAA champion" : ""));
     if(!dbl && s.dbest && s.dbest <= 300) lines.push("Doubles career-high #" + s.dbest + (s.dtt ? ", " + pl(s.dtt, "doubles title") : ""));
-    if(s.medals.length) lines.push("Olympics: " + s.medals.map(function(m){ return m.y + " " + TC.medalNm(m.m); }).join(", "));
+    if(s.medals.length) lines.push("Olympics: " + s.medals.map(function(m){ return TC.olyTag(m.y) + " " + TC.medalNm(m.m); }).join(", "));
+    if(s.dmedals && s.dmedals.length) lines.push("Olympic doubles: " + s.dmedals.map(function(m){ return TC.olyTag(m.y) + " " + TC.medalNm(m.m); }).join(", "));
     if(s.nation0) lines.push("Represented " + TC.inCty(TC.ctyNmZh(s.nation0)) + ", later switched to " + TC.inCty(s.country));
   } else {
-    if(s.golden) lines.push("🥇 金满贯：同一年包揽四大满贯和奥运金牌");
+    if(s.golden) lines.push("🥇 年度金满贯：同一年包揽四大满贯和奥运金牌");
+    else if(s.careerGold) lines.push("🥇 金满贯：四大满贯 + 奥运金牌（" + s.careerGold + " 年集齐）");
     else if(s.calSlam) lines.push("🌟 年度全满贯 " + (s.calSlam > 1 ? s.calSlam + " 次" : ""));
     else if(s.careerSlam) lines.push("💎 职业全满贯（" + s.careerSlam + " 年集齐）");
-    if(s.hof && s.hof.inducted) lines.push("🏛 入选网球名人堂");
+    if(s.masters) lines.push("👑 " + s.mastersNm + "：集齐全部 " + s.m1000All + " 站 1000 赛");
+    else if(!dbl && tt.T1000) lines.push("1000 赛冠军 " + tt.T1000 + " 个（集齐 " + s.m1000 + "/" + s.m1000All + " 站）");
+    if(s.hof && s.hof.inducted) lines.push("🏛 " + s.hofYear + " 年（退役五年后）入选网球名人堂");
     if(s.maxStreak >= 20) lines.push("🔥 最长 " + s.maxStreak + " 连胜");
-    if(s.jbest) lines.push("青少年最高排名 #" + s.jbest + (s.tt.JSLAM ? "，" + s.tt.JSLAM + " 个少年大满贯" : ""));
+    if(s.jbest) lines.push("青少年最高排名 #" + s.jbest + (s.tt.JSLAM ? "，" + s.tt.JSLAM + " 个青少年大满贯" : ""));
     if(s.ncaa) lines.push(s.degree ? "NCAA 毕业生" + (s.tt.NCAA ? " · 全美大学冠军" : "") : "曾打过 NCAA" + (s.tt.NCAA ? " · 全美大学冠军" : ""));
     if(!dbl && s.dbest && s.dbest <= 300) lines.push("双打最高排名 #" + s.dbest + (s.dtt ? "，" + s.dtt + " 个双打冠军" : ""));
-    if(s.medals.length) lines.push("奥运会：" + s.medals.map(function(m){ return m.y + " " + m.m; }).join("、"));
+    if(s.medals.length) lines.push("奥运会：" + s.medals.map(function(m){ return TC.olyTag(m.y) + " " + m.m; }).join("、"));
+    if(s.dmedals && s.dmedals.length) lines.push("奥运双打：" + s.dmedals.map(function(m){ return TC.olyTag(m.y) + " " + m.m; }).join("、"));
     if(s.nation0) lines.push("曾代表" + s.nation0 + "出战，后转籍" + s.country);
   }
   var rv = s.rivals || {};
@@ -311,7 +319,7 @@ function drawOverview(s, extra){
   if(s.luxury && s.luxury.length) lines.push(Z("场外生活：", "Off court: ") + s.luxury.slice(0, 4).map(TC.luxNm).join(Z("、", ", ")));
   if(s.academy || s.charity) lines.push([s.academy ? Z("创办了自己的网球学院", "Founded a tennis academy") : "", s.charity ? Z("成立了慈善基金", "Started a charity foundation") : ""].filter(Boolean).join(Z("，", " · ")));
   c.font = f("500", 28); c.fillStyle = "#c9ced4";
-  lines.slice(0, 8).forEach(function(l){ y += wrap(c, l, x, y, W - 2 * x, 40, 2) + 4; });
+  lines.slice(0, 9).forEach(function(l){ y += wrap(c, l, x, y, W - 2 * x, 40, 2) + 4; });
   if(lines.length) y += 22;
   var peak = s.msg && s.msg[30] ? 30 : 25;
   var age = function(a){ return Z(a + " 岁", "Age " + a); };
@@ -325,15 +333,24 @@ function drawOverview(s, extra){
     });
     y += 16;
   }
-  var hl = (extra && extra.highlights) || [];
-  if(hl.length){
-    y = section(c, Z("高光时刻", "Highlights"), y);
-    hl.slice(0, 8).forEach(function(h){
-      c.fillStyle = "#8b939e"; fit(c, age(h.a), "500", 26, 94, 18); c.fillText(age(h.a), x, y);
-      c.font = f("500", 26);
-      c.fillStyle = "#e8eaed"; y += wrap(c, h.t.replace(/ · \+.*$/, ""), x + 100, y, W - 2 * x - 100, 36, 2) + 8;
+  var mm = (extra && extra.moments) || [];
+  if(mm.length){
+    y = section(c, Z("关键时刻", "Key moments"), y);
+    mm.forEach(function(h){
+      c.fillStyle = "#8b939e"; fit(c, age(h.a), "500", 28, 100, 18); c.fillText(age(h.a), x, y);
+      var t = h.e + " " + h.t; c.fillStyle = "#e8eaed"; fit(c, t, "500", 28, W - 2 * x - 112, 18); c.fillText(t, x + 112, y); y += 46;
     });
-    y += 16;
+    y += 14;
+  }
+  var ac = extra && extra.ach;
+  if(ac && ac.list.length){
+    y = section(c, Z("本局成就 · " + ac.n + " 个", "Achievements · " + ac.n), y) - 10;
+    var ax = x; c.font = f("700", 26);
+    ac.list.slice(0, 12).forEach(function(a){
+      var t = a.e + " " + a.t, w2 = c.measureText(t).width + 36; if(ax + w2 > W - x){ ax = x; y += 62; }
+      c.fillStyle = "rgba(244,197,66,.16)"; rr(c, ax, y - 24, w2, 50, 25); c.fill(); c.fillStyle = "#f7d873"; c.fillText(t, ax + 18, y + 10); ax += w2 + 12;
+    });
+    y += 76;
   }
   if(s.cohort && s.cohort.length){
     y = section(c, Z("同届的他们", "Your cohort"), y) - 2;
@@ -455,12 +472,13 @@ function inPoly(px, py, a){
   }
   return inside;
 }
-var LV_ZH = { SLAM:"大满贯", FINALS:"总决赛", T1000:"1000赛", T500:"500赛", T250:"250赛", CH175:"挑战赛", CH125:"挑战赛", CH75:"挑战赛", CH50:"挑战赛", M25:"ITF", M15:"ITF", JSLAM:"少年大满贯", J500:"青少年", J300:"青少年", J200:"青少年", J100:"青少年", J60:"青少年", J30:"青少年" };
+var LV_ZH = { SLAM:"大满贯", FINALS:"总决赛", T1000:"1000赛", T500:"500赛", T250:"250赛", CH175:"挑战赛", CH125:"挑战赛", CH75:"挑战赛", CH50:"挑战赛", M25:"ITF", M15:"ITF", JSLAM:"青少年大满贯", J500:"青少年", J300:"青少年", J200:"青少年", J100:"青少年", J60:"青少年", J30:"青少年" };
 var LV_EN = { SLAM:"Grand Slam", FINALS:"Year-End Finals", T1000:"1000", T500:"500", T250:"250", CH175:"Challenger", CH125:"Challenger", CH75:"Challenger", CH50:"Challenger", M25:"ITF", M15:"ITF", JSLAM:"Junior Grand Slam", J500:"Junior", J300:"Junior", J200:"Junior", J100:"Junior", J60:"Junior", J30:"Junior" };
 var LV_W ={ SLAM:6, FINALS:5, T1000:4, T500:3, T250:3, JSLAM:2.5 };
 function mapPoints(s){
   var cities = {};
   (s.wins || []).forEach(function(w){
+    if(w.d && s.dblMode !== "double") return;
     var co = w.lv === "FINALS" ? (FINALS_AT[w.c] ? FINALS_AT[w.c] : null) : COORDS[w.n];
     if(!co) return;
     var key = w.lv === "FINALS" ? co[3] : (CITY_ZH[w.n] || w.n);
@@ -539,7 +557,7 @@ function drawRivals(s){
   });
   y += list.length * 96 + 30;
   var rv = s.rivals || {};
-  var boxes = [[Z("⚔️ 宿敌", "⚔️ Rival"), rv.rival, Z("交手最多、比分最胶着", "Most meetings, closest H2H")], [Z("😖 最大苦主", "😖 Nemesis"), rv.master, Z("赢你最多的人", "Beat you the most")], [Z("😎 最大仆人", "😎 Favorite victim"), rv.servant, Z("你赢得最多的人", "You beat them the most")]].filter(function(b){ return b[1]; });
+  var boxes = [[Z("⚔️ 宿敌", "⚔️ Rival"), rv.rival, Z("交手最多、比分最胶着", "Most meetings, closest H2H")], [Z("😖 苦主", "😖 Nemesis"), rv.master, Z("赢你最多的人", "Beat you the most")], [Z("😎 仆人", "😎 Favorite victim"), rv.servant, Z("你赢最多的人", "You beat them the most")]].filter(function(b){ return b[1]; });
   if(boxes.length){
     y = section(c, Z("交手记录", "Head-to-head"), y);
     var bw3 = (W - 2 * x - (boxes.length - 1) * 20) / boxes.length;
@@ -571,7 +589,7 @@ function drawHof(s){
   function laurel(dir){
     c.fillStyle = "#c9a646";
     for(var i = 0; i < 8; i++){
-      var a = (200 - i * 8) * Math.PI / 180;   // 从下往上沿圆弧排列
+      var a = (200 - i * 8) * Math.PI / 180;
       var rx = W / 2 + dir * Math.abs(Math.cos(a)) * 330, ry = 330 - Math.sin(a) * 330;
       c.save(); c.translate(rx, ry); c.rotate(dir * (Math.PI - a) + (dir > 0 ? Math.PI / 2 : -Math.PI / 2) + dir * 0.5);
       c.beginPath(); if(c.ellipse) c.ellipse(0, 0, 24, 9, 0, 0, Math.PI * 2); else c.arc(0, 0, 12, 0, Math.PI * 2); c.fill(); c.restore();
@@ -593,8 +611,8 @@ function drawHof(s){
   var reasons = en ? (rs.length > 1 ? rs.slice(0, -1).join(", ") + " and " + rs[rs.length - 1] : rs[0]) : rs.join("、");
   c.fillStyle = "#e8dcb8"; c.font = f("500", 34);
   var yy = 730;
-  var txt = Z("以 " + reasons + " 的成就，于 " + (s.lastYear + 3) + " 年正式入选网球名人堂。",
-              "was inducted into the Tennis Hall of Fame in " + (s.lastYear + 3) + " for " + reasons + ".");
+  var txt = Z("以 " + reasons + " 的成就，在退役五年后的 " + s.hofYear + " 年正式入选网球名人堂。",
+              "was inducted into the Tennis Hall of Fame in " + s.hofYear + ", five years after retiring, for " + reasons + ".");
   var lines = wrapLines(c, txt, W - 300);
   if(lines.length > 4){ lines = lines.slice(0, 4); lines[3] = clip(c, lines[3], W - 300); }
   c.textAlign = "center"; lines.forEach(function(l, k){ c.fillText(l, W / 2, yy + k * 54); });
@@ -622,7 +640,118 @@ TC.cardList = function(s){
   if(s.hof && s.hof.inducted) list.push({ k: "hof", zh: "名人堂证书", en: "Hall of Fame" });
   return list;
 };
+function coverHead(s){
+  var dbl = s.dblMode === "double", yrs = s.retireAge - 12;
+  if(!dbl && s.golden) return [Z("同一年：四大满贯 + 奥运金牌", "All four Slams + Olympic gold"), Z("年度金满贯", "Golden Slam"), "gold"];
+  if(!dbl && s.calSlam) return [Z("一年包揽四大满贯", "All four Slams in one year"), Z("年度全满贯", "Grand Slam"), "gold"];
+  if(!dbl && s.slamCount) return [Z("我的球员拿了", "My player won"), Z(s.slamCount + " 座大满贯", s.slamCount + (s.slamCount > 1 ? " Slams" : " Slam")), "gold"];
+  if(dbl && s.dslams) return [Z("我的球员拿了", "My player won"), Z(s.dslams + " 座双打大满贯", s.dslams + " doubles " + (s.dslams > 1 ? "Slams" : "Slam")), "gold"];
+  if(!dbl && s.best === 1) return [Z("我的球员当上了", "My player became"), Z("世界第一", "World No. 1"), "gold"];
+  var b = dbl ? s.dbest : s.best, dz = dbl ? Z("双打世界第 ", "Doubles No. ") : Z("世界第 ", "World No. ");
+  if(b && b <= 10) return [Z("我的球员打到了", "My player reached"), dz + b, "blue"];
+  if(b && b <= 100) return [Z("我的球员闯进了", "My player reached"), dz + b, "green"];
+  if(b) return [Z("打了 " + yrs + " 年，最高", yrs + " years of grinding. Best:"), dz + b, "clay"];
+  return [Z("打了 " + yrs + " 年，没有排名", yrs + " years. No ranking."), Z("但打完了", "No regrets."), "clay"];
+}
+function coverFeats(s){
+  var dbl = s.dblMode === "double", tt = s.tt || {}, L = [], gold = (s.medals || []).some(function(m){ return m.m === "金牌"; });
+  if(!dbl){
+    if((s.golden || s.calSlam) && s.slamCount) L.push(Z(s.slamCount + " 座大满贯", s.slamCount + " Slams"));
+    if(!s.golden && s.careerGold) L.push(Z("金满贯", "Golden Slam")); else if(!s.golden && !s.calSlam && s.careerSlam) L.push(Z("全满贯", "Career Slam"));
+    if(s.masters) L.push(s.gender === "f" ? Z("金皇冠", "Golden 1000s") : Z("金大师", "Golden Masters"));
+    if(gold && !s.golden && !s.careerGold) L.push(Z("奥运金牌", "Olympic gold"));
+    if(s.wk1) L.push(Z("世界第一 " + s.wk1 + " 周", s.wk1 + " wks at No. 1"));
+    else if(s.slamCount && s.best) L.push(Z("最高世界第 " + s.best, "Career-high No. " + s.best));
+    if(tt.FINALS) L.push(Z("年终冠军 ×" + tt.FINALS, "Finals ×" + tt.FINALS));
+  }
+  if(dbl && (s.dmedals || []).some(function(m){ return m.m === "金牌"; })) L.push(Z("奥运双打金牌", "Olympic doubles gold"));
+  if(dbl && (s.dttL || {}).FINALS) L.push(Z("年终双打冠军 ×" + s.dttL.FINALS, "Doubles Finals ×" + s.dttL.FINALS));
+  if(s.hof && s.hof.inducted) L.push(Z("入选名人堂", "Hall of Fame"));
+  return L.slice(0, 3);
+}
+var COVER_TH = {
+  ao:    ["#04265a", "#1a86d8", "#ffe45c", "#3aa0ea", "#1567b3", "rgba(4,30,74,.82)"],
+  uso:   ["#0b1c47", "#2b56a8", "#ffd84f", "#3f74c4", "#4f8a55", "rgba(9,22,58,.84)"],
+  clay:  ["#42140a", "#c65a24", "#ffdf9e", "#d9783e", "#b65628", "rgba(58,17,8,.8)"],
+  grass: ["#23104a", "#56319a", "#f6e67c", "#63b455", "#3d8a3c", "rgba(30,12,66,.84)"],
+  indoor:["#071f2b", "#136a78", "#ffd66b", "#3d7fd1", "#1c4f86", "rgba(5,26,36,.84)"]
+};
+function coverSurf(s){
+  var m = new Date().getMonth(), season = m <= 1 || m === 11 ? "ao" : m <= 5 ? "clay" : m === 6 ? "grass" : "uso";
+  var d = s.dblMode === "double", c = s.rec ? (d ? s.rec.d.c : s.rec.s.c) : {}, all = c.all || [0, 0], avg = all[0] + all[1] ? all[0] / (all[0] + all[1]) : 0;
+  var n = [0, 0, 0, 0]; if(d) n = s.dslamN || n; else (s.slams || []).forEach(function(x){ n[x.slam]++; });
+  var sl = { hard: (n[0] + n[3]) / 2, clay: n[1], grass: n[2], indoor: 0 };
+  var L = ["hard", "clay", "grass", "indoor"].map(function(k){ var r = c["s_" + k], t = r ? r[0] + r[1] : 0; return [k, sl[k] * 3 + (t >= 25 ? (r[0] / t - avg) * 25 : 0)]; }).sort(function(a, b){ return b[1] - a[1]; });
+  if(L[0][1] - L[1][1] < 1) return season;
+  return L[0][0] === "hard" ? (n[0] === n[3] ? (season === "uso" ? "uso" : "ao") : n[0] > n[3] ? "ao" : "uso") : L[0][0];
+}
+TC.coverSurf = coverSurf;
+function drawCover(s, extra){
+  var H2 = 1440, cv = newCanvas(H2), c = cv.getContext("2d"), en = isEn(), hd = coverHead(s), win = hd[2] === "gold";
+  var TH = COVER_TH[coverSurf(s)];
+  var g = c.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, TH[0]); g.addColorStop(1, TH[1]); c.fillStyle = g; c.fillRect(0, 0, W, H2);
+  c.save(); c.translate(W / 2, 1010); c.fillStyle = "rgba(255,255,255,.055)"; for(var i = 0; i < 16; i++){ c.rotate(Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(-95, -1400); c.lineTo(95, -1400); c.closePath(); c.fill(); } c.restore();
+  var ty = 1060; c.fillStyle = TH[4]; c.fillRect(0, ty - 30, W, H2); c.fillStyle = TH[3]; c.beginPath(); c.moveTo(230, ty); c.lineTo(W - 230, ty); c.lineTo(W + 90, H2); c.lineTo(-90, H2); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 7; c.beginPath(); c.moveTo(-90, H2); c.lineTo(230, ty); c.lineTo(W - 230, ty); c.lineTo(W + 90, H2); c.moveTo(W / 2, ty); c.lineTo(W / 2, H2); c.stroke();
+  if(win){ var cc = ["#e8577a", "#f4c542", "#5fb4f0", "#4fd18b", "#ffffff"]; for(var k = 0; k < 90; k++){ var px = (k * k * 37 + k * 211) % W, py = 560 + (k * k * 53 + k * 89) % 500; if(Math.abs(px - W / 2) < 210) continue; c.save(); c.translate(px, py); c.rotate(k); c.fillStyle = cc[k % 5]; c.fillRect(-7, -13, 14, 26); c.restore(); } }
+  var x = W / 2, y = 1340, z = 13.4;
+  c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); if(c.ellipse) c.ellipse(x, y + 4, 9 * z, 2.4 * z, 0, 0, Math.PI * 2); else c.arc(x, y, 6 * z, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#2a2a2a"; c.fillRect(x - 4 * z, y - 11 * z, 3.2 * z, 11 * z); c.fillRect(x + .8 * z, y - 11 * z, 3.2 * z, 11 * z);
+  c.fillStyle = "#f1c9a5"; if(win){ c.fillRect(x - 7.4 * z, y - 33 * z, 2.2 * z, 13 * z); c.fillRect(x + 5.2 * z, y - 33 * z, 2.2 * z, 13 * z); } else { c.fillRect(x - 7.4 * z, y - 23 * z, 2.2 * z, 10 * z); c.fillRect(x + 5.2 * z, y - 31 * z, 2.2 * z, 11 * z); }
+  c.fillStyle = "#e8577a"; rr(c, x - 5.6 * z, y - 24 * z, 11.2 * z, 14 * z, 14); c.fill();
+  if(s.gender === "f"){ c.fillStyle = "#5a3420"; c.beginPath(); c.arc(x, y - 29.4 * z, 5.2 * z, 0, Math.PI * 2); c.fill(); rr(c, x + 2.6 * z, y - 30 * z, 2.9 * z, 10.5 * z, 1.4 * z); c.fill(); }
+  c.fillStyle = "#f1c9a5"; c.beginPath(); c.arc(x, y - 28.6 * z, 4.6 * z, 0, Math.PI * 2); c.fill(); c.fillStyle = "#ffffff"; c.fillRect(x - 4.7 * z, y - 31.2 * z, 9.4 * z, 1.5 * z);
+  c.fillStyle = "#2a2a2a"; c.beginPath(); c.arc(x - 1.6 * z, y - 28.2 * z, .5 * z, 0, 7); c.arc(x + 1.6 * z, y - 28.2 * z, .5 * z, 0, 7); c.fill(); c.strokeStyle = "#2a2a2a"; c.lineWidth = .5 * z; c.beginPath(); c.arc(x, y - 27.2 * z, 1.6 * z, .25, Math.PI - .25); c.stroke();
+  if(win){ var q = y - 36 * z; c.fillStyle = "#ffcf3f"; c.beginPath(); c.moveTo(x - 6 * z, q - 9 * z); c.lineTo(x + 6 * z, q - 9 * z); c.quadraticCurveTo(x + 5.6 * z, q - .5 * z, x, q); c.quadraticCurveTo(x - 5.6 * z, q - .5 * z, x - 6 * z, q - 9 * z); c.fill(); c.fillRect(x - .9 * z, q - z, 1.8 * z, 3 * z); rr(c, x - 4 * z, q + 1.6 * z, 8 * z, 2 * z, 6); c.fill(); c.strokeStyle = "#ffcf3f"; c.lineWidth = 1.1 * z; [-1, 1].forEach(function(d){ c.beginPath(); c.arc(x + d * 6.2 * z, q - 6 * z, 2.3 * z, 0, Math.PI * 2); c.stroke(); }); c.fillStyle = "rgba(255,255,255,.45)"; c.fillRect(x - 3.8 * z, q - 7.6 * z, 1.3 * z, 4.6 * z); }
+  else { c.strokeStyle = "#f5f5f5"; c.lineWidth = 1.1 * z; c.beginPath(); c.moveTo(x + 6.3 * z, y - 31 * z); c.lineTo(x + 9 * z, y - 37 * z); c.stroke(); c.beginPath(); if(c.ellipse) c.ellipse(x + 11.4 * z, y - 42 * z, 3.7 * z, 5 * z, .42, 0, Math.PI * 2); else c.arc(x + 11.4 * z, y - 42 * z, 4.4 * z, 0, Math.PI * 2); c.fillStyle = "rgba(255,255,255,.16)"; c.fill(); c.stroke(); }
+  c.textAlign = "left"; var gn = Z("网球生涯模拟器", "My Tennis Career"); c.font = f("700", 24); var pw0 = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32; c.font = f("800", 34); var gw = c.measureText(gn).width, gx = (W - pw0 - 16 - gw) / 2; c.fillStyle = "#ffffff"; c.fillText(gn, gx, 91); pill(c, gx + gw + 16, 58); c.textAlign = "center";
+  c.fillStyle = "#ffffff"; fit(c, hd[0], "800", 66, W - 120, 40); c.fillText(hd[0], W / 2, 196);
+  c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 24; c.shadowOffsetY = 8; c.fillStyle = TH[2]; var bp = fit(c, hd[1], "900", 210, W - 90, 90); c.fillText(hd[1], W / 2, 236 + bp * .82); c.restore();
+  var ny = 236 + bp * .82 + 84, who = s.name + Z("「" + s.title + "」", ' "' + s.title + '"'); c.fillStyle = "#ffffff"; fit(c, who, "700", 44, W - 120, 28); c.fillText(who, W / 2, ny);
+  var ft = coverFeats(s); if(ft.length){ c.font = f("800", 38); var ws = ft.map(function(t){ return c.measureText(t).width + 52; }), sum = ws.reduce(function(a, b){ return a + b; }, 0) + 18 * (ft.length - 1), sc = Math.min(1, (W - 80) / sum), fx = W / 2 - sum * sc / 2; ft.forEach(function(t, i){ var w2 = ws[i] * sc; c.fillStyle = win ? TH[2] : "rgba(255,255,255,.92)"; rr(c, fx, ny + 34, w2, 70, 35); c.fill(); c.fillStyle = TH[0]; c.font = f("800", Math.floor(38 * sc)); c.fillText(t, fx + w2 / 2, ny + 83); fx += w2 + 18 * sc; }); }
+  var dbl = s.dblMode === "double", tw = dbl ? s.dtt : s.titles, t1 = (s.tt || {}).T1000 || 0;
+  [[130, Z("巡回赛冠军", "Tour titles"), String(tw || 0)], !dbl && t1 ? [0, Z("1000 赛冠军", "1000 titles"), String(t1)] : [0, Z("退役", "Retired"), Z(s.retireAge + " 岁", "at " + s.retireAge)]].forEach(function(b, i){ var bx = i ? W - 330 : 50; c.fillStyle = win ? TH[5] : "rgba(0,0,0,.42)"; rr(c, bx, 720, 280, 170, 30); c.fill(); c.fillStyle = "rgba(255,255,255,.8)"; c.font = f("600", 34); c.fillText(b[1], bx + 140, 776); c.fillStyle = "#ffffff"; fit(c, b[2], "900", 78, 250, 40); c.fillText(b[2], bx + 140, 858); });
+  c.fillStyle = "#dff25c"; rr(c, 50, 1290, W - 100, 112, 56); c.fill(); c.fillStyle = "#12301f"; var cl = extra && extra.dare ? extra.dare : Z("网球生涯模拟器 · 你能超过我吗？", "My Tennis Career · Can you beat me?"); fit(c, cl, "900", 52, W - 170, 30); c.fillText(cl, W / 2, 1364);
+  c.textAlign = "left"; return cv;
+}
+function goldIcon(e, px){
+  var o = document.createElement("canvas"), n = Math.ceil(px * 1.5); o.width = n; o.height = n;
+  var q = o.getContext("2d"); q.font = px + "px sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#f3cf63"; q.fillText(e, n / 2, n / 2 + px * 0.05);
+  q.globalCompositeOperation = "source-atop"; var g = q.createLinearGradient(0, 0, n, n); g.addColorStop(0, "rgba(255,236,160,.8)"); g.addColorStop(1, "rgba(196,138,32,.86)"); q.fillStyle = g; q.fillRect(0, 0, n, n);
+  return o;
+}
+function drawPoster(p){
+  var H2 = 1440, cv = newCanvas(H2), c = cv.getContext("2d"), L = D.ACHIEVEMENTS, N = L.length, cx = W / 2, cy = 826, i;
+  var bg = c.createLinearGradient(0, 0, 0, H2); bg.addColorStop(0, "#0a0f22"); bg.addColorStop(.6, "#141c3c"); bg.addColorStop(1, "#090c1a"); c.fillStyle = bg; c.fillRect(0, 0, W, H2);
+  c.save(); c.translate(cx, cy); for(i = 0; i < 20; i++){ c.rotate(Math.PI / 10); c.fillStyle = i % 2 ? "rgba(244,206,98,.05)" : "rgba(244,206,98,.09)"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-90, -1300); c.lineTo(90, -1300); c.closePath(); c.fill(); } c.restore();
+  var gl = c.createRadialGradient(cx, cy, 20, cx, cy, 430); gl.addColorStop(0, "rgba(255,214,110,.42)"); gl.addColorStop(1, "rgba(255,214,110,0)"); c.fillStyle = gl; c.fillRect(0, 0, W, H2);
+  c.strokeStyle = "#d8ae4a"; c.lineWidth = 5; c.strokeRect(34, 34, W - 68, H2 - 68); c.lineWidth = 1.5; c.strokeRect(50, 50, W - 100, H2 - 100);
+  c.textAlign = "center"; pill(c, cx, 78, true); c.textAlign = "center";
+  var gold = c.createLinearGradient(0, 150, 0, 330); gold.addColorStop(0, "#fff3bf"); gold.addColorStop(.5, "#f4ca58"); gold.addColorStop(1, "#c58a22");
+  c.fillStyle = "#e9d9a6"; c.font = f("700", 34); c.fillText(Z("限 定 海 报 · 集 齐 纪 念", "LIMITED EDITION · COMPLETE SET"), cx, 178);
+  c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 18; c.fillStyle = gold; var tt = Z("全成就达成", "Every Achievement"); fit(c, tt, "900", 150, W - 170, 70); c.fillText(tt, cx, 322); c.restore();
+  for(i = 0; i < N; i++){
+    var a = -Math.PI / 2 + (i + .5) * Math.PI * 2 / N, x = cx + Math.cos(a) * 436, y = cy + Math.sin(a) * 408, r = Math.min(46, 1280 / N);
+    c.fillStyle = "#0b1126"; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#e2b64c"; c.lineWidth = 3.5; c.stroke();
+    var ic = goldIcon(L[i].e, Math.round(r * 1.02)); c.drawImage(ic, x - ic.width / 2, y - ic.height / 2);
+  }
+  var z = 13, px = cx, py = cy + 286, k = c.createLinearGradient(0, cy - 300, 0, py); k.addColorStop(0, "#ffe9a3"); k.addColorStop(1, "#b98226"); c.fillStyle = k; c.strokeStyle = k; c.lineCap = "round"; c.lineJoin = "round";
+  var ln = function(w, pts){ c.lineWidth = w * z; c.beginPath(); c.moveTo(px + pts[0] * z, py + pts[1] * z); for(var m = 2; m < pts.length; m += 2) c.lineTo(px + pts[m] * z, py + pts[m + 1] * z); c.stroke(); };
+  [-1, 1].forEach(function(d){ ln(3.1, [d * 2.1, -12, d * 3.6, -1.6]); ln(2.5, [d * 4, -21.6, d * 7.6, -27.6, d * 4.6, -35.4]); });
+  c.beginPath(); c.moveTo(px - 5.6 * z, py - 22.6 * z); c.quadraticCurveTo(px, py - 25 * z, px + 5.6 * z, py - 22.6 * z); c.lineTo(px + 4.1 * z, py - 11 * z); c.quadraticCurveTo(px, py - 9.6 * z, px - 4.1 * z, py - 11 * z); c.closePath(); c.fill();
+  c.beginPath(); c.arc(px, py - 28.8 * z, 3.7 * z, 0, Math.PI * 2); c.fill();
+  var q = py - 37.2 * z; c.beginPath(); c.moveTo(px - 6 * z, q - 9 * z); c.lineTo(px + 6 * z, q - 9 * z); c.quadraticCurveTo(px + 5.6 * z, q - .5 * z, px, q); c.quadraticCurveTo(px - 5.6 * z, q - .5 * z, px - 6 * z, q - 9 * z); c.fill(); c.fillRect(px - .9 * z, q - z, 1.8 * z, 3 * z); rr(c, px - 4 * z, q + 1.4 * z, 8 * z, 2 * z, 6); c.fill();
+  c.lineWidth = 1.1 * z; [-1, 1].forEach(function(d){ c.beginPath(); c.arc(px + d * 6.2 * z, q - 6 * z, 2.3 * z, 0, Math.PI * 2); c.stroke(); }); c.lineCap = "butt"; c.lineJoin = "miter";
+  c.fillStyle = "rgba(255,214,110,.16)"; c.beginPath(); if(c.ellipse) c.ellipse(px, py + 10, 190, 20, 0, 0, Math.PI * 2); else c.arc(px, py, 60, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#fff3cf"; c.font = f("900", 92); c.fillText(String(N), cx - 235, cy + 40); c.fillText("100%", cx + 235, cy + 40);
+  c.fillStyle = "#cdbb84"; c.font = f("600", 27); c.fillText(Z("项成就", "unlocked"), cx - 235, cy + 84); c.fillText(Z("收集进度", "complete"), cx + 235, cy + 84);
+  var who = p && p.n ? Z("最后一枚由 " + p.n + " 集齐", "Completed by " + p.n) + (p.d ? " · " + p.d : "") : p && p.d ? Z(p.d + " 集齐", "Completed on " + p.d) : "";
+  c.fillStyle = "#f0dfae"; fit(c, who, "600", 30, W - 260, 20); c.fillText(who, cx, 1346);
+  c.textAlign = "left"; return cv;
+}
+TC.drawPoster = drawPoster;
 TC.drawShareCard = function(k, s, extra){
+  if(k === "cover") return drawCover(s, extra);
   if(k === "player") return drawPlayer(s);
   if(k === "map") return drawMap(s);
   if(k === "rivals") return drawRivals(s);

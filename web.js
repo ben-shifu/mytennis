@@ -16,8 +16,8 @@
   var logCard = document.getElementById("logList"), againCard = document.getElementById("btnAgain");
   if(logCard) logCard.parentNode.id = "logCard";
   if(againCard) againCard.parentNode.id = "againCard";
-  twoCols(["#vGame > .scene-card", "#attrs", "#foldFocus", "#foldMoney"], ["#logCard", "#foldRank", "#foldMap"]);
-  twoCols(["#vEnd > .share-top", "#vEnd > .end-card"], ["#endHook", "#foldEnd", "#endBoardCard", "#againCard"]);
+  twoCols(["#vGame > .scene-card", "#attrs", "#foldFocus", "#foldMoney"], ["#logCard", "#foldHub", "#foldRank", "#foldMap"]);
+  twoCols(["#vEnd > .share-top", "#vEnd > .end-card"], ["#endHook", "#foldEndHub", "#foldEnd", "#endBoardCard", "#againCard"]);
   function dataUrlToBlob(url){
     var parts = url.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg", bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
     for(var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);

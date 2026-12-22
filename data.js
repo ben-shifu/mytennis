@@ -172,6 +172,42 @@ D.NAMES = {
        f:["Ananya","Priya","Diya","Isha","Kavya","Meera","Riya","Sania","Ankita","Pooja"],
        l:["Sharma","Patel","Reddy","Iyer","Nair","Gupta","Menon","Rao","Singh","Bhambri","Desai","Kapoor"] }
 };
+D.NAMES_ADD = {"zh":{"m":["志远","文轩","家伟","伟杰","晓东","海涛","振宇","少华","永康","国栋","鹏飞","文博","嘉诚","星宇","逸飞","启航","云帆","柏霖","哲瀚","正阳","文彬","晋鹏","世杰","冠霖","彦霖","家骏","铭轩","若谷","知行","凯文","雨泽","立诚"],"mR":["Zhiyuan","Wenxuan","Jiawei","Weijie","Xiaodong","Haitao","Zhenyu","Shaohua","Yongkang","Guodong","Pengfei","Wenbo","Jiacheng","Xingyu","Yifei","Qihang","Yunfan","Bolin","Zhehan","Zhengyang","Wenbin","Jinpeng","Shijie","Guanlin","Yanlin","Jiajun","Mingxuan","Ruogu","Zhixing","Kaiwen","Yuze","Licheng"],"f":["雅婷","晓雯","佩珊","慧敏","静雯","雪莹","思雨","美玲","嘉欣","晨曦","清扬","映雪","乐瑶","依依","念慈","紫薇","秋实","海燕","文静","雨晴","诗涵","佳宁","悦溪","知夏","南乔","星辰","琳琅","霁月","如意","晓彤","可儿","云舒"],"fR":["Yating","Xiaowen","Peishan","Huimin","Jingwen","Xueying","Siyu","Meiling","Jiaxin","Chenxi","Qingyang","Yingxue","Leyao","Yiyi","Nianci","Ziwei","Qiushi","Haiyan","Wenjing","Yuqing","Shihan","Jianing","Yuexi","Zhixia","Nanqiao","Xingchen","Linlang","Jiyue","Ruyi","Xiaotong","Keer","Yunshu"],"l":["苏","潘","田","董","袁","于","叶","蒋","蔡","杜","程","魏","吕","丁","任","姚","沈","钟","崔","谭","陆","范","石","廖","贾","夏","方","白","孟","秦","顾","欧阳","尹","邹","熊","薛"],"lR":["Su","Pan","Tian","Dong","Yuan","Yu","Ye","Jiang","Cai","Du","Cheng","Wei","Lyu","Ding","Ren","Yao","Shen","Zhong","Cui","Tan","Lu","Fan","Shi","Liao","Jia","Xia","Fang","Bai","Meng","Qin","Gu","Ouyang","Yin","Zou","Xiong","Xue"]},
+  "ja":{"m":["慎也","圭介","孝太","龙之介","诚","悠斗","智也","贵大","航平","雄大","光希","修平","洋介","新太","朝阳"],"mR":["Shinya","Keisuke","Kota","Ryunosuke","Makoto","Yuto","Tomoya","Takahiro","Kohei","Yudai","Koki","Shuhei","Yosuke","Arata","Asahi"],"f":["优子","惠美","玲奈","麻衣","由佳","理沙","琴音","亚美","桃子","雪乃","佳奈","智子","光","茜","瑠璃"],"fR":["Yuko","Emi","Reina","Mai","Yuka","Risa","Kotone","Ami","Momoko","Yukino","Kana","Tomoko","Hikari","Akane","Ruri"],"l":["斋藤","渡边","远藤","藤田","冈本","松田","中岛","原田","小川","竹内","和田","石田","上田","横山","宫本","今井","高木","平野","小岛","西村"],"lR":["Saito","Watanabe","Endo","Fujita","Okamoto","Matsuda","Nakajima","Harada","Ogawa","Takeuchi","Wada","Ishida","Ueda","Yokoyama","Miyamoto","Imai","Takagi","Hirano","Kojima","Nishimura"]},
+  "ko":{"m":["俊昊","圣贤","宰旭","泰民","善宇","始宇","建佑","仁秀","相勋","炳宪","正民","熙哲"],"mR":["Jun-ho","Sung-hyun","Jae-wook","Tae-min","Sun-woo","Si-woo","Gun-woo","In-soo","Sang-hoon","Byung-hun","Jung-min","Hee-chul"],"f":["美珍","智恩","素熙","贞雅","佑真","秀妍","世英","宝拉","多慧","艺琳","银河","恩彩"],"fR":["Mi-jin","Ji-eun","So-hee","Jung-ah","Yu-jin","Soo-yeon","Se-young","Bo-ra","Da-hye","Ye-rin","Eun-ha","Eun-chae"],"l":["文","梁","裴","白","许","刘","南","沈","卢","河","郭","成","车","朱","禹","具"],"lR":["Moon","Yang","Bae","Baek","Heo","Yoo","Nam","Shim","Noh","Ha","Kwak","Sung","Cha","Joo","Woo","Koo"]},
+  "en":{"m":["Adam","Alexander","Austin","Blake","Cameron","Carson","Chase","Cooper","Elliot","Finn","Garrett","Harrison","Isaac","Jasper","Julian","Kyle","Landon","Marcus","Nolan","Preston","Spencer","Theo","Trevor","Wesley"],"f":["Abigail","Alexis","Audrey","Bella","Caroline","Daisy","Eden","Faith","Georgia","Heidi","Isla","Jasmine","Kate","Lauren","Madison","Natalie","Piper","Rachel","Savannah","Sydney","Taylor","Vanessa","Willow","Molly"],"l":["Abbott","Baldwin","Bishop","Boyd","Chandler","Crawford","Cunningham","Dalton","Drake","Emerson","Finley","Gibson","Graham","Harding","Hawkins","Hudson","Jennings","Keller","Lawson","Lowell","Maxwell","Norton","Osborne","Palmer","Preston","Quincy","Ramsey","Sawyer","Sinclair","Stanton","Thornton","Vaughn","Wallace","Webb","Whitaker","Winslow"]},
+  "es":{"m":["Alejandro","Andrés","Daniel","Emilio","Enrique","Esteban","Fernando","Gabriel","Guillermo","Iván","Jorge","Leandro","Lucas","Manuel","Mario","Óscar","Raúl","Rubén","Samuel","Víctor"],"f":["Ana","Blanca","Carla","Carolina","Daniela","Emma","Gabriela","Inés","Isabel","Jimena","Laura","Mariana","Natalia","Olivia","Patricia","Raquel","Sara","Silvia","Teresa","Victoria"],"l":["Álvarez","Aranda","Barrios","Blanco","Bravo","Calderón","Campos","Cano","Carrasco","Domínguez","Escobar","Espinoza","Figueroa","Gallardo","Gil","Guerrero","Lozano","Luna","Maldonado","Marín","Méndez","Montero","Núñez","Ochoa","Pacheco","Paredes","Peña","Quintana","Salazar","Vargas"]},
+  "it":{"m":["Alberto","Antonio","Carlo","Cristian","Daniele","Diego","Emanuele","Enrico","Fabio","Giovanni","Marco","Michele","Nicola","Paolo","Samuele","Stefano"],"f":["Alessia","Anna","Carlotta","Caterina","Elena","Emma","Federica","Greta","Ilaria","Lisa","Lucia","Maria","Matilde","Rebecca","Serena","Viola"],"l":["Amato","Basile","Battaglia","Benedetti","Bernardi","Bianchi","Cattaneo","Coppola","Costa","D'Angelo","De Luca","Esposito","Fabbri","Ferrara","Gallo","Giordano","Grassi","Guerra","Leone","Longo","Martini","Monti","Neri","Orlando","Parisi","Rizzo","Romano","Sala","Serra","Villa"]},
+  "fr":{"m":["Alexandre","Alexis","Baptiste","Benoît","Damien","Étienne","Florent","Guillaume","Jérémy","Julien","Léo","Loïc","Mathieu","Nicolas","Paul","Pierre","Simon","Tristan"],"f":["Agathe","Alice","Amélie","Aurélie","Axelle","Charlotte","Coralie","Delphine","Emma","Estelle","Eva","Jeanne","Justine","Laure","Lise","Marion","Noémie","Salomé"],"l":["Aubert","Barbier","Baron","Benoit","Berger","Bertrand","Boyer","Brun","Carpentier","Clément","Colin","David","Denis","Dumont","Durand","Fabre","Fournier","Gaillard","Giraud","Guérin","Henry","Joly","Lacroix","Lemaire","Leroy","Masson","Meunier","Noël","Picard","Rivière"]},
+  "de":{"m":["Alexander","Benjamin","Christian","David","Erik","Finn","Jakob","Johannes","Kevin","Konstantin","Lennart","Marcel","Max","Nico","Oliver","Philipp","Robin","Stefan"],"f":["Alina","Amelie","Antonia","Carla","Charlotte","Elena","Emma","Franziska","Helena","Ida","Isabel","Julia","Lara","Lisa","Maja","Paula","Pia","Sarah"],"l":["Albrecht","Arnold","Bauer","Baumann","Beck","Berger","Böhm","Braun","Busch","Dietrich","Engel","Fischer","Franke","Graf","Günther","Haas","Heinrich","Jung","Keller","Koch","Köhler","König","Lorenz","Martin","Möller","Pfeiffer","Roth","Schäfer","Schubert","Seidel"]},
+  "ru":{"m":["Anton","Bogdan","Danila","Fedor","Grigory","Konstantin","Leonid","Matvei","Oleg","Ruslan","Semyon","Stanislav","Stepan","Viktor","Vladislav","Yegor"],"f":["Alisa","Angelina","Darya","Evgenia","Galina","Irina","Karina","Lidia","Margarita","Marina","Nadezhda","Natalia","Oksana","Svetlana","Tatiana","Uliana"],"l":{"m":["Antonov","Baranov","Bogdanov","Borisov","Denisov","Dmitriev","Fomin","Gavrilov","Golubev","Grigoriev","Ilyin","Komarov","Kozlov","Kudryavtsev","Makarov","Maslov","Melnikov","Nikitin","Osipov","Petrov","Polyakov","Romanov","Smirnov","Tarasov","Titov","Yakovlev"],"f":["Antonova","Baranova","Bogdanova","Borisova","Denisova","Dmitrieva","Fomina","Gavrilova","Golubeva","Grigorieva","Ilyina","Komarova","Kozlova","Kudryavtseva","Makarova","Maslova","Melnikova","Nikitina","Osipova","Petrova","Polyakova","Romanova","Smirnova","Tarasova","Titova","Yakovleva"]}},
+  "sr":{"m":["Aleksandar","Damir","Danilo","Igor","Jovan","Lazar","Matija","Mihailo","Ognjen","Pavle","Relja","Uroš","Vedran","Zoran"],"f":["Aleksandra","Andrea","Anja","Dunja","Emilija","Ivana","Jana","Jovana","Lana","Marija","Nataša","Sofija","Tamara","Una"],"l":["Antić","Blažević","Bogdanović","Božić","Filipović","Grgić","Janković","Krstić","Lazić","Matić","Milić","Mitrović","Novak","Pavić","Popović","Radić","Savić","Simić","Tomić","Vuković"]},
+  "cz":{"m":["Daniel","Jan","Karel","Marek","Martin","Michal","Ondra","Patrik","Pavel","Petr","Radek","Šimon","Václav","Zdeněk"],"f":["Aneta","Anna","Denisa","Eva","Hana","Jana","Julie","Kateřina","Lenka","Marie","Michaela","Nikola","Simona","Zuzana"],"l":{"m":["Beneš","Bláha","Čermák","Doležal","Fiala","Holub","Hruška","Jelínek","Kolář","Král","Kříž","Moravec","Pospíšil","Růžička","Sedláček","Šimek","Urban","Vaněk","Vlček","Zeman"],"f":["Benešová","Bláhová","Čermáková","Doležalová","Fialová","Holubová","Hrušková","Jelínková","Kolářová","Králová","Křížová","Moravcová","Pospíšilová","Růžičková","Sedláčková","Šimková","Urbanová","Vaňková","Vlčková","Zemanová"]}},
+  "pl":{"m":["Adam","Aleksander","Damian","Dawid","Filip","Grzegorz","Igor","Łukasz","Marcin","Paweł","Rafał","Tomasz"],"f":["Alicja","Anna","Dominika","Ewa","Gabriela","Hanna","Joanna","Karolina","Monika","Paulina","Sylwia","Wiktoria"],"l":{"m":["Adamski","Baran","Czerwiński","Duda","Głowacki","Górski","Jankowski","Jabłoński","Kozłowski","Król","Majewski","Michalski","Olszewski","Pietrzak","Rutkowski","Sikora","Szymański","Walczak","Witkowski","Wróbel"],"f":["Adamska","Baran","Czerwińska","Duda","Głowacka","Górska","Jankowska","Jabłońska","Kozłowska","Król","Majewska","Michalska","Olszewska","Pietrzak","Rutkowska","Sikora","Szymańska","Walczak","Witkowska","Wróbel"]}},
+  "hu":{"m":["András","Áron","Attila","Dániel","Gábor","Kristóf","László","Péter","Tamás","Zoltán"],"f":["Adél","Csenge","Emese","Judit","Kata","Luca","Nóra","Petra","Viktória","Virág"],"l":["Antal","Bíró","Bodnár","Fehér","Fekete","Gál","Halász","Juhász","Király","Lakatos","Lengyel","Mészáros","Németh","Oláh","Orsós","Simon","Sipos","Somogyi","Szűcs","Vörös"]},
+  "ro":{"m":["Adrian","Călin","Dan","Florin","Ionuț","Lucian","Marius","Octavian","Sorin","Tudor"],"f":["Adriana","Alina","Cristina","Daria","Diana","Larisa","Mihaela","Monica","Oana","Teodora"],"l":["Albu","Anghel","Barbu","Ciobanu","Coman","Cristea","Diaconu","Dinu","Florea","Georgescu","Grigore","Iacob","Manole","Marin","Mocanu","Neagu","Oprea","Preda","Sandu","Tudose"]},
+  "lv":{"m":["Andris","Edgars","Gatis","Gints","Kristaps","Lauris","Māris","Rihards","Sandis","Toms"],"f":["Agnese","Alise","Elīna","Evija","Ilze","Inese","Kristīne","Marta","Paula","Zane"],"l":{"m":["Balodis","Briedis","Dzenis","Eglītis","Grīnbergs","Jansons","Kļaviņš","Lācis","Pētersons","Priede","Siliņš","Vītols"],"f":["Balode","Briede","Dzene","Eglīte","Grīnberga","Jansone","Kļaviņa","Lāce","Pētersone","Priede","Siliņa","Vītola"]}},
+  "nl":{"m":["Bas","Dirk","Floris","Gijs","Jelle","Koen","Luuk","Maarten","Niels","Sander","Tijn","Wessel"],"f":["Amber","Britt","Eva","Fleur","Iris","Jasmijn","Julie","Maud","Nina","Roos","Sophie","Tess"],"l":["Bos","Brouwer","Claessens","De Smet","Dekker","Dubois","Goossens","Hermans","Hendriks","Kok","Kuipers","Lambrecht","Mulder","Postma","Schouten","van den Berg","van der Meer","Van Damme","Verhoeven","Vermeulen"]},
+  "no":{"m":["Aksel","Anders","August","Christian","Fredrik","Gustav","Jonas","Kasper","Lars","Lukas","Nils","Sebastian"],"f":["Alma","Amalie","Anna","Clara","Ebba","Ella","Emma","Hedda","Julie","Karin","Lovisa","Signe"],"l":["Andersen","Bergström","Bjerke","Christensen","Ekström","Forsberg","Haugen","Hedlund","Henriksen","Iversen","Jensen","Karlsson","Kristensen","Lindberg","Madsen","Nilsson","Olsen","Pedersen","Svensson","Thomsen"]},
+  "gr":{"m":["Andreas","Christos","Ilias","Lefteris","Marios","Panagiotis","Spyros","Thanos"],"f":["Angeliki","Danae","Evangelia","Kalliopi","Marina","Olga","Vasiliki","Zoe"],"l":{"m":["Alexiou","Antoniou","Christodoulou","Galanis","Ioannou","Katsaros","Kyriakou","Makris","Mavros","Michailidis","Raptis","Zervas"],"f":["Alexiou","Antoniou","Christodoulou","Galani","Ioannou","Katsarou","Kyriakou","Makri","Mavrou","Michailidou","Rapti","Zerva"]}},
+  "pt":{"m":["André","Arthur","Bernardo","Daniel","Eduardo","Felipe","Guilherme","Henrique","Igor","Leonardo","Mateus","Vinícius"],"f":["Amanda","Ana","Clara","Daniela","Fernanda","Gabriela","Isabela","Juliana","Laura","Letícia","Rafaela","Sofia"],"l":["Alves","Araújo","Barbosa","Barros","Batista","Cardoso","Castro","Cavalcanti","Correia","Cunha","Dias","Duarte","Freitas","Gomes","Lima","Machado","Moura","Nogueira","Pinto","Teixeira"]},
+  "ar":{"m":["Anis","Bilal","Elias","Farès","Hamza","Ismail","Mehdi","Nabil","Omar","Rami","Samir","Tarek"],"f":["Aya","Dina","Farah","Hana","Jana","Leila","Mariam","Nadia","Nesrine","Sana","Sara","Zeina"],"l":["Amrani","Ayari","Belhaj","Benali","Cherif","Dridi","El Amrani","Fathy","Haddad","Idrissi","Khalil","Mahfoud","Nasr","Saidi","Salah","Tazi"]},
+  "ph":{"m":["Andres","Daniel","Emilio","Gian","Ivan","Marco","Noel","Rico"],"f":["Bea","Clarisse","Ella","Hannah","Isabel","Katrina","Marian","Trisha"],"l":["Alvarez","Castro","Domingo","Fernandez","Flores","Gonzales","Lim","Manalo","Mercado","Pascual","Salazar","Tolentino"]},
+  "id":{"m":["Agus","Andi","Dedi","Eko","Hendra","Irfan","Joko","Surya"],"f":["Citra","Dian","Fitri","Intan","Kartika","Lestari","Maya","Wulan"],"l":["Firmansyah","Harahap","Hartono","Irawan","Lubis","Maulana","Permana","Purnomo","Ramadhan","Setiawan","Simanjuntak","Susanto"]},
+  "th":{"m":["Anan","Arthit","Kasidit","Narong","Pawit","Somchai","Tanapat","Worapol"],"f":["Anchisa","Chompoo","Kanda","Malee","Natcha","Pattama","Sirin","Warunee"],"l":["Amornrat","Charoensuk","Intharat","Jaidee","Mongkol","Panyawong","Phromma","Saelee","Saengchan","Somboon","Suwan","Thepsiri"]},
+  "vi":{"m":["Anh","Bao","Dat","Hai","Huy","Nam","Son","Viet"],"f":["Anh","Chi","Diep","Ha","Hanh","My","Nhi","Thu"],"l":["Cao","Chau","Dinh","Duong","Ha","Huynh","Lam","Luong","Mac","Phan","Truong","Vo"]},
+  "tr":{"m":["Ahmet","Arda","Baris","Deniz","Kaan","Murat","Onur","Yigit"],"f":["Asli","Buse","Ceren","Ece","Gizem","Irem","Naz","Pinar"],"l":["Acar","Aksoy","Bulut","Cetin","Erdem","Gunes","Kara","Koc","Korkmaz","Polat","Tekin","Uzun"]},
+  "ng":{"m":["Bayo","Chike","Dele","Femi","Kelechi","Obinna","Tobi","Uche"],"f":["Abiola","Blessing","Ebele","Folake","Ifeoma","Kemi","Nkechi","Simi"],"l":["Abiodun","Achebe","Adebayo","Afolabi","Bello","Danjuma","Ekwueme","Nnamdi","Obi","Ogunleye","Okoro","Uzoma"]},
+  "he":{"m":["Alon","Eitan","Guy","Ido","Lior","Omer","Ron","Yoav"],"f":["Adi","Dana","Gal","Hila","Keren","Michal","Roni","Talia"],"l":["Avraham","Azoulay","Biton","Dahan","Gabay","Goldberg","Harel","Malka","Ohana","Rosen","Segal","Weiss"]},
+  "in":{"m":["Aarav","Abhinav","Dev","Harsh","Ishaan","Kabir","Manish","Sameer","Varun","Yash"],"f":["Aditi","Anjali","Deepika","Gauri","Lakshmi","Neha","Nisha","Shreya","Tanvi","Vidya"],"l":["Agarwal","Bhatt","Chauhan","Chopra","Das","Ghosh","Joshi","Khanna","Kulkarni","Kumar","Malhotra","Mehta","Pillai","Sethi","Verma"]}};
+Object.keys(D.NAMES_ADD).forEach(function(k){
+  var b = D.NAMES[k], a = D.NAMES_ADD[k], len = function(x){ return Array.isArray(x) ? x.length : x.m.length; };
+  if(!b) return;
+  b.n0 = { m: b.m.length, f: b.f.length, l: len(b.l) };
+  var add = function(x, y){ y.forEach(function(v){ x.push(v); }); };
+  ["m", "f", "mR", "fR", "lR"].forEach(function(t){ if(a[t]) add(b[t], a[t]); });
+  if(Array.isArray(b.l)) add(b.l, a.l); else { add(b.l.m, a.l.m); add(b.l.f, a.l.f); }
+});
 D.NAME_GROUP = { SGP:"zh", HKG:"zh", TPE:"zh", JPN:"ja", KOR:"ko", RUS:"ru", BLR:"ru", UKR:"ru", KAZ:"ru", SRB:"sr", CRO:"sr", CZE:"cz", POL:"pl", HUN:"hu", ROU:"ro", LAT:"lv", TUN:"ar", SWE:"no", NOR:"no", DEN:"no" };
 
 D.ATTRS = [
@@ -187,18 +223,20 @@ D.ATTRS = [
 D.OVR_BY_RANK = [[1,95.6],[2,94.4],[5,92.5],[10,90.2],[20,87.5],[50,84.5],[100,82],[200,79],[300,77],[500,74],[1000,69.5],[1500,66],[2000,63],[3000,59]];
 D.PTS_BY_RANK = [[1,9500],[2,8000],[3,6500],[5,5000],[10,3300],[20,2300],[50,1200],[100,650],[150,450],[200,330],[300,200],[400,125],[500,85],[700,45],[1000,15],[1500,4],[2000,1],[3000,0.2]];
 D.JOVR_BY_RANK = [[1,76],[10,72],[50,66.5],[100,63.5],[200,60],[500,54],[1000,49],[2000,44]];
-D.JPTS_BY_RANK = [[1,3500],[5,2400],[10,1900],[20,1400],[50,900],[100,560],[200,320],[500,110],[1000,30],[2000,5]];
-D.SPONSOR_BY_RANK = [[1,8000000],[5,4000000],[10,2500000],[20,1200000],[50,450000],[100,180000],[200,60000],[300,25000],[500,8000],[1000,0]];
+D.JPTS_BY_RANK = [[1,3500],[5,2400],[10,1900],[20,1410],[50,990],[100,680],[200,400],[500,120],[1000,40],[2000,10]];
+D.BRAND_BY_RANK = [[1,10000000],[5,5000000],[10,3000000],[20,1400000],[50,420000],[100,150000],[150,60000]];
+D.MEGA = { rank: 5, pop: 55, p: 0.007, gap: 6, max: 2, base: 20000000, rnd: 25000000, slam: 1500000, cap: 80000000 };
+D.SPONSOR_BY_RANK = [[1,5000000],[5,2600000],[10,1700000],[20,850000],[50,360000],[100,160000],[200,60000],[300,25000],[500,8000],[1000,0]];
 
 D.LEVELS = {
   SLAM:  { zh:"大满贯", en:"Grand Slam", tier:6, rounds:7, pts:[10,50,100,200,400,800,1300,2000], prize:[100e3,150e3,230e3,360e3,600e3,1.1e6,1.9e6,3.5e6],
            q:3, qpts:[0,8,16], qbonus:30, qprize:[30e3,42e3,60e3], cut:104, qcut:240, field:[1,128], qfield:[100,260], travel:2500, seeds:32 },
   T1000: { zh:"1000赛", en:"1000", tier:5, rounds:6, pts:[10,50,100,200,400,650,1000], prize:[25e3,40e3,70e3,130e3,250e3,520e3,1.05e6],
-           q:2, qpts:[0,10], qbonus:20, qprize:[9e3,16e3], cut:45, qcut:100, field:[1,90], qfield:[45,130], travel:2500, seeds:16 },
+           q:2, qpts:[0,10], qbonus:20, qprize:[9e3,16e3], cut:48, qcut:90, cut2:78, qcut2:140, field:[1,90], qfield:[45,130], travel:2500, seeds:16 },
   T500:  { zh:"500赛", en:"500", tier:4, rounds:5, pts:[0,50,100,200,330,500], prize:[20e3,40e3,75e3,140e3,250e3,480e3],
-           q:2, qpts:[0,10], qbonus:25, qprize:[6e3,11e3], cut:58, qcut:120, field:[4,75], qfield:[50,150], travel:2200, seeds:8 },
+           q:2, qpts:[0,10], qbonus:25, qprize:[6e3,11e3], cut:50, qcut:110, field:[4,75], qfield:[50,150], travel:2200, seeds:8 },
   T250:  { zh:"250赛", en:"250", tier:4, rounds:5, pts:[0,25,50,100,165,250], prize:[8e3,15e3,27e3,48e3,85e3,150e3],
-           q:2, qpts:[0,6], qbonus:13, qprize:[3e3,5e3], cut:95, qcut:200, field:[22,130], qfield:[80,220], travel:2000, seeds:8 },
+           q:2, qpts:[0,6], qbonus:13, qprize:[3e3,5e3], cut:90, qcut:180, field:[22,130], qfield:[80,220], travel:2000, seeds:8 },
   CH175: { zh:"挑战赛175", en:"Challenger 175", tier:3, rounds:5, pts:[0,15,32,60,100,175], prize:[3e3,5e3,8.5e3,14e3,24e3,40e3],
            q:2, qpts:[0,3], qbonus:6, qprize:[1e3,1.6e3], cut:120, qcut:220, field:[35,190], qfield:[110,280], travel:1500, seeds:8 },
   CH125: { zh:"挑战赛125", en:"Challenger 125", tier:3, rounds:5, pts:[0,13,25,45,75,125], prize:[1.6e3,2.6e3,4.2e3,7e3,12e3,22e3],
@@ -213,13 +251,13 @@ D.LEVELS = {
            q:2, qpts:[0,0], qbonus:0, qprize:[0,0], cut:1300, qcut:99999, field:[500,1600], qfield:[1100,2800], travel:700, seeds:8 },
   FINALS:{ zh:"年终总决赛", en:"Year-End Finals", tier:5, rounds:0, travel:0 },
   OLY:   { zh:"奥运会", en:"Olympics", tier:5, rounds:6, travel:0 },
-  JSLAM: { zh:"少年大满贯", en:"Junior Grand Slam", tier:3, junior:true, rounds:6, pts:[25,60,120,200,370,600,1000], cut:50, qcut:130, field:[1,64], qfield:[50,200], travel:1500, q:2, qpts:[0,10], qbonus:15, seeds:16 },
-  J500:  { zh:"J500", en:"J500", tier:3, junior:true, rounds:6, pts:[15,30,60,100,180,300,500], cut:100, qcut:300, field:[1,140], qfield:[90,400], travel:1300, q:2, qpts:[0,5], qbonus:8, seeds:16 },
-  J300:  { zh:"J300", en:"J300", tier:2, junior:true, rounds:5, pts:[8,20,40,75,150,300], cut:220, qcut:99999, field:[30,240], qfield:[150,700], travel:1100, q:2, qpts:[0,2], qbonus:4, seeds:8 },
-  J200:  { zh:"J200", en:"J200", tier:2, junior:true, rounds:5, pts:[5,13,26,50,100,200], cut:400, qcut:99999, field:[60,420], qfield:[300,1000], travel:1000, q:2, qpts:[0,1], qbonus:2, seeds:8 },
-  J100:  { zh:"J100", en:"J100", tier:2, junior:true, rounds:5, pts:[3,7,13,25,50,100], cut:700, qcut:99999, field:[120,700], qfield:[500,1500], travel:900, q:2, qpts:[0,0], qbonus:1, seeds:8 },
-  J60:   { zh:"J60", en:"J60", tier:1, junior:true, rounds:5, pts:[2,4,8,15,30,60], cut:99999, field:[200,1100], travel:700, seeds:8 },
-  J30:   { zh:"J30", en:"J30", tier:1, junior:true, rounds:5, pts:[1,2,4,8,15,30], cut:99999, field:[350,1800], travel:600, seeds:8 },
+  JSLAM: { zh:"青少年大满贯", en:"Junior Grand Slam", tier:3, junior:true, rounds:6, pts:[25,60,120,200,370,600,1000], cut:50, qcut:130, field:[1,64], qfield:[50,200], travel:1500, q:2, qpts:[0,10], qbonus:15, seeds:16 },
+  J500:  { zh:"J500", en:"J500", tier:3, junior:true, rounds:6, pts:[15,45,90,150,250,350,500], cut:100, qcut:300, field:[1,140], qfield:[90,400], travel:1300, q:2, qpts:[0,5], qbonus:8, seeds:16 },
+  J300:  { zh:"J300", en:"J300", tier:2, junior:true, rounds:5, pts:[30,60,100,140,210,300], cut:220, qcut:99999, field:[30,240], qfield:[150,700], travel:1100, q:2, qpts:[0,2], qbonus:4, seeds:8 },
+  J200:  { zh:"J200", en:"J200", tier:2, junior:true, rounds:5, pts:[18,36,60,100,140,200], cut:400, qcut:99999, field:[60,420], qfield:[300,1000], travel:1000, q:2, qpts:[0,1], qbonus:2, seeds:8 },
+  J100:  { zh:"J100", en:"J100", tier:2, junior:true, rounds:5, pts:[5,10,20,36,60,100], cut:700, qcut:99999, field:[120,700], qfield:[500,1500], travel:900, q:2, qpts:[0,0], qbonus:1, seeds:8 },
+  J60:   { zh:"J60", en:"J60", tier:1, junior:true, rounds:5, pts:[3,6,12,22,36,60], cut:99999, field:[200,1100], travel:700, seeds:8 },
+  J30:   { zh:"J30", en:"J30", tier:1, junior:true, rounds:5, pts:[2,3,6,11,18,30], cut:99999, field:[350,1800], travel:600, seeds:8 },
   NAT:   { zh:"全国青少年赛", en:"National Juniors", tier:1, kid:true, rounds:4, travel:250 },
   NCAA:  { zh:"NCAA", en:"NCAA", tier:2, college:true, rounds:6, travel:0 }
 };
@@ -295,8 +333,8 @@ D.CAL_W = {
   33:{lv:"T500", n:"蒙特雷", nEn:"Monterrey", s:"hard", wks:1, c:"MEX"},
   34:{lv:"SLAM", n:"美网", nEn:"US Open", s:"hard", wks:2, c:"USA", slam:3, big:1},
   37:{lv:"T500", n:"首尔", nEn:"Seoul", s:"hard", wks:1, c:"KOR"},
-  38:{lv:"T1000", n:"中网", nEn:"China Open", s:"hard", wks:2, c:"CHN", big:1, pair:"cn"},
-  40:{lv:"T1000", n:"武网", nEn:"Wuhan Open", s:"hard", wks:1, c:"CHN", pair:"cn"},
+  38:{lv:"T1000", n:"中网", nEn:"China Open", s:"hard", wks:2, c:"CHN", big:1},
+  40:{lv:"T1000", n:"武网", nEn:"Wuhan Open", s:"hard", wks:1, c:"CHN"},
   41:{lv:"T500", n:"宁波", nEn:"Ningbo", s:"hard", wks:1, c:"CHN"},
   42:{lv:"T500", n:"东京", nEn:"Tokyo", s:"hard", wks:1, c:"JPN"},
   43:{lv:"T250", n:"香港", nEn:"Hong Kong", s:"hard", wks:1, c:"HKG"},
@@ -342,8 +380,8 @@ D.SEGMENTS = [
 D.FOCUS = {
   rank:  { zh:"冲排名", en:"Chase ranking", play:0.85, grow:0.85, inj:1.25, pop:1.0, tip:"多报比赛、能报就报高级别，资格赛也去冲：积分涨得快，伤病和身体消耗也更大", tipEn:"Enter everything, as high a level as you can, qualifying included: points come fast, but so do wear and injuries." },
   bal:   { zh:"均衡", en:"Balanced",   play:0.62, grow:1.0,  inj:1.0,  pop:1.0, tip:"比赛和训练各占一半，按排名自动选最合适的级别", tipEn:"Half matches, half training; the best event level is picked for your ranking." },
-  tech:  { zh:"加练技术", en:"Extra practice", play:0.58, grow:1.25, inj:1.1,  pop:0.9, tip:"比赛照常、训练量加大：成长更快，但更累，伤病略增", tipEn:"Normal schedule, heavier training: faster growth, more fatigue, slightly more injuries." },
-  rest:  { zh:"休养", en:"Recover",   play:0.15, grow:0.6,  inj:0.45, pop:0.9, tip:"少打比赛、只挑有把握的：降低疲劳和伤病，适合伤后调整", tipEn:"Fewer events, only ones you can win: less fatigue and injury risk. Good after an injury." },
+  tech:  { zh:"加练技术", en:"Extra practice", play:0.58, grow:1.25, inj:1.1,  pop:0.9, tip:"比赛照常、训练量加大：成长更快，伤病略增", tipEn:"Normal schedule, heavier training: faster growth, slightly more injuries." },
+  rest:  { zh:"休养", en:"Recover",   play:0.15, grow:0.6,  inj:0.45, pop:0.9, tip:"少打小比赛（大满贯照打）：伤病风险减半、受伤好得更快，休养一年职业寿命约加 0.3 年；代价是积分少、成长慢", tipEn:"Fewer small events (you still play the Slams): half the injury risk, faster recovery, and about 0.3 extra career years per year of rest. Costs ranking points and growth" },
   biz:   { zh:"商业", en:"Commercial",   play:0.40, grow:0.6,  inj:0.9,  pop:1.8, tip:"多参加商业活动，人气和赞助更高", tipEn:"More commercial work: higher popularity and sponsorship." },
   study: { zh:"学业", en:"Studies",   play:0.45, grow:0.85, inj:0.9,  pop:1.0, tip:"NCAA 期间兼顾课程", tipEn:"Keep up with classes during NCAA." },
   big:   { zh:"只打大赛", en:"Big events only", play:0.9, grow:0.9, inj:0.7, pop:1.1, tip:"只打大满贯、总决赛、奥运、重点 1000 赛和主场比赛（一年约 8–10 站）：身体消耗小，职业生涯更长；排名看大赛成绩", tipEn:"Slams, Year-End Finals, Olympics, the key 1000s and home events only (about 8–10 a year): less wear, longer career; your ranking rides on big-event results." }
@@ -382,12 +420,25 @@ D.GROW_FLOOR = 0.25;
 D.TRAIN_MULT = 1.8;
 D.YR_P = 0.3; D.YR_MAX = 6;
 D.LEG_ADJ = 1.6;
-D.SLAM_LATE = 3.0;
-D.LEG_ADJ_F = 0.4; D.SLAM_LATE_F = 3.6; D.P_F = 0.1;
+D.SLAM_LATE = 1.75;
+D.SLAM_FORM = 2.0;
+D.HUNT = 0.35; D.HUNT_MAX = 3.5;
+D.STYLE_EDGE = 1.2;
+D.STYLE_BEATS = {
+  craft: ["baseline", "bhSolid"],
+  baseline: ["fhAttack", "bigServe"],
+  fhAttack: ["counter", "craft"],
+  counter: ["serveVolley", "netRusher"],
+  bhSolid: ["bigServe", "serveVolley"],
+  bigServe: ["fhAttack", "counter"],
+  serveVolley: ["baseline", "craft"],
+  netRusher: ["craft", "bhSolid"]
+};
+D.LEG_ADJ_F = 0.4; D.SLAM_LATE_F = 2.85; D.P_F = 0.1;
 D.ONEOFF = [
-  { k:"camp",    zh:"季前集训营", en:"Preseason camp",   cost:8000,    per:"year", tip:"训练重点提升（每年一次）", tipEn:"Boosts your training focus (once a year)" },
-  { k:"spa",     zh:"理疗疗养周", en:"Recovery week",   cost:6000,    per:"year", tip:"休息一周，疲劳清零（每年一次）", tipEn:"A week off; fatigue reset (once a year)" },
-  { k:"gig",     zh:"商业站台", en:"Sponsor appearance",     cost:0,       per:"year", tip:"出席一场商业活动赚一笔，人气越高赚得越多；占用一周，有点累（每年一次）", tipEn:"Get paid for a commercial event; bigger name, bigger fee. Takes a week and tires you a bit (once a year)" },
+  { k:"camp",    zh:"季前集训营", en:"Preseason camp",   cost:8000,    per:"year", lim:1, tip:"训练重点提升（每年一次）", tipEn:"Boosts your training focus (once a year)" },
+  { k:"spa",     zh:"理疗疗养周", en:"Recovery week",   cost:6000,    per:"year", lim:1, tip:"休息一周，之后两个月伤病风险减半（每年一次）", tipEn:"A week off; half the injury risk for the next two months (once a year)" },
+  { k:"gig",     zh:"商业站台", en:"Sponsor appearance",     cost:0,       per:"year", lim:1, tip:"出席一场商业活动赚一笔，人气越高赚得越多；占用一周（每年一次）", tipEn:"Get paid for a commercial event; bigger name, bigger fee. Takes a week (once a year)" },
   { k:"charity", zh:"成立慈善基金", en:"Start a charity foundation", cost:500000,  per:"once", grp:"give", tip:"人气大涨，结局留名（一生一次）", tipEn:"Big popularity boost and a line in your legacy (once per career)" },
   { k:"academy", zh:"创办网球学院", en:"Open a tennis academy", cost:3000000, per:"once", grp:"give", tip:"人气大涨，退役后的事业（一生一次）", tipEn:"Big popularity boost and a business after you retire (once per career)" }
 ];
@@ -412,13 +463,13 @@ D.LUX_BK = {
   center:  { k:"srv",  d:1.0, t:"有了自己的训练中心，你可以随时用高速摄像机拆解发球动作。", tEn:"With your own training center, you can break down your serve on a high-speed camera any time." }
 };
 D.OFFPLAN = [
-  { k:"rest",  zh:"彻底休息", en:"Full rest",       tip:"疲劳清零，身体损耗减少", tipEn:"Fatigue reset, less wear on the body" },
-  { k:"fit",   zh:"度假 + 体能", en:"Vacation + fitness",    tip:"疲劳清零，身体提升", tipEn:"Fatigue reset, fitness up" },
-  { k:"tech",  zh:"度假 + 技术", en:"Vacation + technique",    tip:"疲劳清零，训练重点提升", tipEn:"Fatigue reset, training focus up" },
-  { k:"camp",  zh:"热带集训营", en:"Tropical training camp",     tip:"$25,000：疲劳清零，身体、技术、心理都有提升", tipEn:"$25,000: fatigue reset; fitness, technique and mental all improve" },
-  { k:"elite", zh:"强化训练", en:"Intensive block",       tip:"$120,000：高原 + 专项强化，疲劳减半，身体和训练重点提升明显", tipEn:"$120,000: altitude plus targeted work. Fatigue halved, big gains in fitness and training focus" },
-  { k:"biz",   zh:"商业与公益", en:"Business & charity",     tip:"人气和收入，疲劳只降一部分", tipEn:"Popularity and income; fatigue only partly recovers" },
-  { k:"teach", zh:"公益教学", en:"Kids' clinics",       tip:"给孩子们上网球课：疲劳清零、人气小涨，教别人的时候偶尔会对自己的技术有新领悟", tipEn:"Teach kids tennis: fatigue reset, a small popularity bump, and teaching sometimes sparks new ideas about your own game" }
+  { k:"rest",  zh:"彻底休息", en:"Full rest",       tip:"新赛季前两个月伤病减半，职业寿命略增", tipEn:"Half the injuries for the first two months; a slightly longer career" },
+  { k:"fit",   zh:"度假 + 体能", en:"Vacation + fitness",    tip:"身体提升", tipEn:"Fitness up" },
+  { k:"tech",  zh:"度假 + 技术", en:"Vacation + technique",    tip:"训练重点提升", tipEn:"Training focus up" },
+  { k:"camp",  zh:"热带集训营", en:"Tropical training camp",     tip:"$25,000：身体、技术、心理都有提升", tipEn:"$25,000: fitness, technique and mental all improve" },
+  { k:"elite", zh:"强化训练", en:"Intensive block",       tip:"$120,000：高原 + 专项强化，身体和训练重点提升明显", tipEn:"$120,000: altitude plus targeted work. Big gains in fitness and training focus" },
+  { k:"biz",   zh:"商业与公益", en:"Business & charity",     tip:"人气和收入提升", tipEn:"More popularity and income" },
+  { k:"teach", zh:"公益教学", en:"Kids' clinics",       tip:"给孩子们上网球课：人气小涨，教别人的时候偶尔会对自己的技术有新领悟", tipEn:"Teach kids tennis: a small popularity bump, and teaching sometimes sparks new ideas about your own game" }
 ];
 D.TAX = { free: 100000, rate: 0.35 };
 D.LIVING = [ [20, 9000], [100, 4000], [200, 1600], [99999, 600] ];
@@ -549,6 +600,10 @@ D.SCHOOLS = [
 ];
 
 D.OPP_SHIFT = 3.5;
+D.OLYMPICS = {
+  1988:["首尔","Seoul","hard"], 1992:["巴塞罗那","Barcelona","clay"], 1996:["亚特兰大","Atlanta","hard"], 2000:["悉尼","Sydney","hard"], 2004:["雅典","Athens","hard"],
+  2008:["北京","Beijing","hard"], 2012:["伦敦","London","grass"], 2016:["里约","Rio","hard"], 2021:["东京","Tokyo","hard"], 2024:["巴黎","Paris","clay"], 2028:["洛杉矶","Los Angeles","hard"], 2032:["布里斯班","Brisbane","hard"]
+};
 D.PTS_BY_RANK.forEach(function(p){ if(p[0] >= 20) p[1] *= 0.85; });
 [D.OVR_BY_RANK, D.JOVR_BY_RANK].forEach(function(tab){ tab.forEach(function(p){ p[1] += D.OPP_SHIFT; }); });
 
@@ -565,15 +620,17 @@ D.ACHIEVEMENTS = [
   { k:"olyGold", e:"🥇",     zh:"奥运金牌", en:"Olympic gold",       d:"拿到奥运会单打金牌", dEn:"Win Olympic singles gold" },
   { k:"dslam", e:"🤝",       zh:"双打大满贯", en:"Doubles Slam",     d:"拿到大满贯双打冠军", dEn:"Win a Grand Slam doubles title" },
   { k:"dblTop10", e:"👯",    zh:"双打专家", en:"Doubles specialist",       d:"双打排名进入前 10", dEn:"Reach the doubles top 10" },
+  { k:"goldSlam", e:"🥇",    zh:"金满贯", en:"Golden Slam",         d:"四大满贯都拿过冠军，再加一枚奥运单打金牌", dEn:"Win all four Slams plus Olympic singles gold" },
+  { k:"masters", e:"👑",     zh:"金大师 / 金皇冠", en:"Golden Masters",  d:"集齐全部 1000 赛的冠军", dEn:"Win every 1000-level event at least once" },
   { k:"ncaa", e:"🎓",        zh:"全美大学冠军", en:"NCAA champion",   d:"拿到 NCAA 单打冠军", dEn:"Win the NCAA singles title" },
-  { k:"junior", e:"🌱",      zh:"少年大满贯", en:"Junior Grand Slam",     d:"拿到少年大满贯冠军", dEn:"Win a Junior Grand Slam title" },
-  { k:"hof", e:"🏛",         zh:"名人堂", en:"Hall of Fame",         d:"入选网球名人堂", dEn:"Get inducted into the Tennis Hall of Fame" },
+  { k:"junior", e:"🌱",      zh:"青少年大满贯", en:"Junior Grand Slam",     d:"拿到青少年大满贯冠军", dEn:"Win a Junior Grand Slam title" },
+  { k:"hof", e:"🏛",         zh:"名人堂", en:"Hall of Fame",         d:"退役五年后入选网球名人堂", dEn:"Get inducted into the Tennis Hall of Fame five years after retiring" },
   { k:"forty", e:"🧓",       zh:"四十不惑", en:"Still going at 40",       d:"打到 40 岁才退役", dEn:"Play on until 40 before retiring" },
-  { k:"pioneer", e:"🚩",     zh:"开拓者", en:"Trailblazer",         d:"来自网球小国或小地区，打进世界前 100", dEn:"Reach the world top 100 from a small tennis nation" },
+  { k:"pioneer", e:"🚩",     zh:"开拓者", en:"Trailblazer",         d:"从网球还没兴起的国家或地区打进世界前 100（年代越早，符合的地方越多）", dEn:"Reach the world top 100 from a place where pro tennis was still rare (more places count in earlier eras)" },
   { k:"giant", e:"🗡",       zh:"屠龙", en:"Giant killer",           d:"击败一代名将", dEn:"Beat an all-time great" },
   { k:"rival", e:"⚔️",       zh:"一生之敌", en:"Rival for life",       d:"和宿敌交手 15 次以上", dEn:"Face your Rival 15+ times" },
   { k:"transfer", e:"🛂",    zh:"异乡人", en:"New flag",         d:"转籍后代表新的国家出战", dEn:"Switch and represent a new country" },
-  { k:"comeback", e:"🌈",    zh:"风波之后", en:"Back from the ban",       d:"经历禁赛风波后重新回到赛场", dEn:"Return to the tour after a ban scandal" },
+  { k:"comeback", e:"🌈",    zh:"风波之后", en:"Back from the ban",       d:"误服禁药被禁赛，复出后又打了一年以上", dEn:"Come back from an accidental doping ban and play on for more than a year" },
   { k:"jet", e:"✈️",         zh:"空中飞人", en:"Jet-setter",       d:"买下私人飞机", dEn:"Buy a private jet" },
   { k:"giver", e:"💗",       zh:"回馈网球", en:"Giving back",       d:"同时成立慈善基金和网球学院", dEn:"Start both a charity foundation and a tennis academy" },
   { k:"pastLife", e:"🔮",    zh:"前世今生", en:"Past lives",       d:"在赛场上遇到「上一局的自己」", dEn:"Meet your self from a previous run on court" }
@@ -616,5 +673,48 @@ D.lvName = function(lv, female){
 D.monthName = function(m){ return (TC.isEn() ? D.MONTH_EN : D.MONTH_ZH)[m]; };
 D.titleName = function(st, sh){ var t = (TC.isEn() ? D.TITLES_EN : D.TITLES)[st]; return t ? t[sh] : ""; };
 D.playstyleName = function(k){ return (TC.isEn() ? D.PLAYSTYLES_EN[k] : D.PLAYSTYLES[k]) || D.PLAYSTYLES[k] || k; };
+
+D.NAMES_ADD2 = {
+  "zh":{"m":["泽宇","俊熙","书豪","景行","思源","承志","博雅","致远","明哲","子昂","浩宇","昊天","一鸣","修远","望舒","绍辉","建宏","兆丰","怀瑾","松涛"],"mR":["Zeyu","Junxi","Shuhao","Jingxing","Siyuan","Chengzhi","Boya","Zhiyuan","Mingzhe","Ziang","Haoyu","Haotian","Yiming","Xiuyuan","Wangshu","Shaohui","Jianhong","Zhaofeng","Huaijin","Songtao"],
+    "f":["若曦","芷晴","云舒","锦瑟","采薇","宛如","初夏","沐瑶","亦菡","安宁","书瑶","晚晴","听雨","幼薇","惠然","素心","丹青","梓萱","心怡","凌霜"],"fR":["Ruoxi","Zhiqing","Yunshu","Jinse","Caiwei","Wanru","Chuxia","Muyao","Yihan","Anning","Shuyao","Wanqing","Tingyu","Youwei","Huiran","Suxin","Danqing","Zixuan","Xinyi","Lingshuang"],
+    "l":["钱","尹","黎","易","常","武","乔","贺","赖","龚","文","庞","樊","兰","殷","施","陶","洪","翟","安","颜","倪","严","牛","温","芦","季","俞","章","鲁"],"lR":["Qian","Yin","Li","Yi","Chang","Wu","Qiao","He","Lai","Gong","Wen","Pang","Fan","Lan","Yin","Shi","Tao","Hong","Zhai","An","Yan","Ni","Yan","Niu","Wen","Lu","Ji","Yu","Zhang","Lu"]},
+  "ja":{"m":["海翔","彰","隆之","直树","凉太","和也","宽太","真司","律","奏"],"mR":["Kaito","Akira","Takayuki","Naoki","Ryota","Kazuya","Kanta","Shinji","Ritsu","Kanade"],"f":["真由","沙织","绫乃","千夏","咲良","夕子","纱季","日和","弥生","梨花"],"fR":["Mayu","Saori","Ayano","Chinatsu","Sakura","Yuuko","Saki","Hiyori","Yayoi","Rika"],"l":["森田","内田","高田","中山","福田","藤原","松尾","久保","野村","菊地","大塚","千叶","岩崎","樱井","安藤"],"lR":["Morita","Uchida","Takada","Nakayama","Fukuda","Fujiwara","Matsuo","Kubo","Nomura","Kikuchi","Otsuka","Chiba","Iwasaki","Sakurai","Ando"]},
+  "ko":{"m":["镇宇","东炫","成浩","智勋","贤洙","恩成","尚民","承贤"],"mR":["Jin-woo","Dong-hyun","Sung-ho","Ji-hoon","Hyun-soo","Eun-sung","Sang-min","Seung-hyun"],"f":["河娜","美善","允雅","恩静","珠熙","瑞英","娜莉","贤贞"],"fR":["Ha-na","Mi-sun","Yun-ah","Eun-jung","Joo-hee","Seo-young","Na-ri","Hyun-jung"],"l":["闵","严","池","元","千","方","孔","咸","卞","廉"],"lR":["Min","Eom","Ji","Won","Cheon","Bang","Kong","Ham","Byun","Yeom"]},
+  "en":{"m":["Aidan","Bradley","Callum","Dominic","Everett","Felix","Gavin","Hugo","Jonah","Keith","Leo","Mitchell","Neil","Owen","Quentin","Rhys","Scott","Tobias"],"f":["Alana","Beatrice","Cecilia","Delia","Erin","Fiona","Gemma","Holly","Imogen","Josie","Keira","Lydia","Miriam","Nora","Paige","Rowena","Stella","Tessa"],"l":["Ashby","Barrow","Colby","Deacon","Ellery","Farley","Garland","Hadley","Ingram","Kendrick","Langley","Merrick","Nash","Orton","Pryor","Radcliffe","Selby","Thatcher","Upton","Wexler","Yates","Holloway","Prescott","Whitlock"]},
+  "es":{"m":["Agustín","Bruno","Claudio","Damián","Ezequiel","Gonzalo","Joaquín","Maximiliano","Nicolás","Santiago"],"f":["Abril","Belén","Catalina","Elisa","Florencia","Irene","Josefina","Lorena","Micaela","Pilar"],"l":["Acosta","Benavides","Cisneros","Duarte","Echeverría","Fuentes","Galván","Herrero","Ibarra","Ledesma","Mansilla","Navas","Olmedo","Pizarro","Quiroga","Rosales","Sandoval","Toledo","Urrutia","Zamora"]},
+  "it":{"m":["Corrado","Edoardo","Flavio","Giorgio","Jacopo","Leonardo","Massimo","Pietro","Riccardo","Vittorio"],"f":["Arianna","Beatrice","Chiara","Eleonora","Flavia","Ginevra","Marta","Noemi","Silvia","Valentina"],"l":["Barone","Caruso","Donati","Farina","Gentile","Lombardi","Marchetti","Pellegrini","Riva","Santoro","Testa","Valenti","Vitale","Zanetti","Moretti","Ricci"]},
+  "fr":{"m":["Adrien","Bastien","Cédric","Émile","Fabrice","Grégoire","Martin","Olivier","Quentin","Yann"],"f":["Anaïs","Camille","Élodie","Florence","Inès","Juliette","Margaux","Océane","Pauline","Sylvie"],"l":["Arnaud","Besson","Chevalier","Delmas","Étienne","Ferrand","Guillot","Hubert","Jacquet","Lambert","Maillard","Navarro","Perrin","Renaud","Tessier","Vidal"]},
+  "de":{"m":["Anton","Bernd","Dominik","Fabian","Georg","Henrik","Julius","Leon","Moritz","Torben"],"f":["Anneke","Birte","Clara","Dorothea","Friederike","Greta","Johanna","Katharina","Merle","Svenja"],"l":["Adler","Brandt","Conrad","Ebert","Fuchs","Grimm","Hartmann","Jansen","Krüger","Lehmann","Neumann","Otto","Pohl","Richter","Sommer","Vogt"]},
+  "ru":{"m":["Arseny","Denis","Gleb","Ignat","Kirill","Makar","Platon","Timofei"],"f":["Arina","Bogdana","Elina","Kira","Larisa","Milana","Polina","Zlata"],"l":{"m":["Afanasiev","Belov","Danilov","Egorov","Filatov","Gusev","Isaev","Kovalev","Loginov","Markov","Nazarov","Panov"],"f":["Afanasieva","Belova","Danilova","Egorova","Filatova","Guseva","Isaeva","Kovaleva","Loginova","Markova","Nazarova","Panova"]}},
+  "cz":{"m":["Adam","Dominik","Filip","Jiří","Lukáš","Vojtěch"],"f":["Adéla","Barbora","Dominika","Klára","Petra","Tereza"],"l":{"m":["Bartoš","Havel","Kopecký","Marek","Navrátil","Pokorný","Říha","Souček","Tichý","Vávra"],"f":["Bartošová","Havlová","Kopecká","Marková","Navrátilová","Pokorná","Říhová","Součková","Tichá","Vávrová"]}},
+  "pl":{"m":["Bartosz","Jakub","Krzysztof","Michał","Piotr","Wojciech"],"f":["Agata","Ewelina","Iwona","Magda","Natalia","Zofia"],"l":{"m":["Borkowski","Chmielewski","Domański","Kubiak","Lis","Malinowski","Nowicki","Pawlak","Sadowski","Zawadzki"],"f":["Borkowska","Chmielewska","Domańska","Kubiak","Lis","Malinowska","Nowicka","Pawlak","Sadowska","Zawadzka"]}}
+};
+Object.keys(D.NAMES_ADD2).forEach(function(k){
+  var b = D.NAMES[k], a = D.NAMES_ADD2[k];
+  var put = function(x, xr, y, yr){ y.forEach(function(v, i){ if(x.indexOf(v) < 0){ x.push(v); if(xr) xr.push(yr[i]); } }); };
+  put(b.m, b.mR, a.m, a.mR); put(b.f, b.fR, a.f, a.fR);
+  if(Array.isArray(b.l)) put(b.l, b.lR, a.l, a.lR); else a.l.m.forEach(function(v, i){ if(b.l.m.indexOf(v) < 0){ b.l.m.push(v); b.l.f.push(a.l.f[i]); } });
+});
+D.NAME_BAN = ("吴亦凡|Wu Yifan|李云迪|Li Yundi|张哲瀚|Zhang Zhehan|邓伦|Deng Lun|郑爽|Zheng Shuang|范冰冰|Fan Bingbing|李易峰|Li Yifeng|柯震东|房祖名|陈冠希|Chen Guanxi|罗志祥|Luo Zhixiang|王力宏|Wang Lihong|黄海波|Huang Haibo|高云翔|Gao Yunxiang|蔡徐坤|Cai Xukun|霍尊|Huo Zun|张恒|Zhang Heng|薇娅|李佳琦|Li Jiaqi|吴谢宇|Wu Xieyu|林森浩|Lin Senhao|林生斌|Lin Shengbin|马加爵|药家鑫|劳荣枝|Lao Rongzhi|许家印|Xu Jiayin|贾跃亭|Jia Yueting|孙杨|Sun Yang|宋祖德|毕福剑|赵立新|赵薇|Zhao Wei|高晓松|Gao Xiaosong|宋冬野|" +
+  "习近平|Xi Jinping|李强|Li Qiang|李克强|Li Keqiang|胡锦涛|Hu Jintao|温家宝|Wen Jiabao|江泽民|Jiang Zemin|毛泽东|Mao Zedong|邓小平|Deng Xiaoping|周恩来|Zhou Enlai|薄熙来|Bo Xilai|周永康|Zhou Yongkang|王岐山|蒋介石|马英九|Ma Yingjeou|蔡英文|Cai Yingwen|赖清德|Lai Qingde|陈水扁|Chen Shuibian|李登辉|Li Denghui|韩国瑜|Han Guoyu|宋楚瑜|柯文哲|Ke Wenzhe|林郑月娥|黄之锋|彭丽媛|Peng Liyuan|" +
+  "张一鸣|Zhang Yiming|马云|Ma Yun|马化腾|雷军|Lei Jun|王思聪|Wang Sicong|王健林|任正非|刘强东|Liu Qiangdong|林俊杰|Lin Junjie|周杰伦|Zhou Jielun|王俊凯|Wang Junkai|王源|Wang Yuan|易烊千玺|王一博|Wang Yibo|肖战|Xiao Zhan|鹿晗|Lu Han|张艺兴|Zhang Yixing|黄子韬|Huang Zitao|杨洋|Yang Yang|李现|刘亦菲|Liu Yifei|杨幂|Yang Mi|赵丽颖|Zhao Liying|吴磊|Wu Lei|张震|胡歌|Hu Ge|李小龙|Li Xiaolong|成龙|Cheng Long|李连杰|章子怡|巩俐|周迅|Zhou Xun|林志玲|Lin Zhiling|林书豪|Lin Shuhao|姚明|Yao Ming|刘翔|Liu Xiang|易建联|Yi Jianlian|林丹|Lin Dan|马龙|Ma Long|张继科|Zhang Jike|樊振东|Fan Zhendong|丁俊晖|苏炳添|孙颖莎|Sun Yingsha|王楚钦|全红婵|谷爱凌|郎平|" +
+  "李娜|Li Na|郑钦文|Zheng Qinwen|郑洁|Zheng Jie|晏紫|彭帅|Peng Shuai|张帅|Zhang Shuai|王蔷|Wang Qiang|王欣瑜|Wang Xinyu|王雅繁|Wang Yafan|王曦雨|Wang Xiyu|袁悦|Yuan Yue|朱琳|Zhu Lin|张之臻|Zhang Zhizhen|吴易昺|Wu Yibing|商竣程|李婷|Li Ting|孙甜甜|谢淑薇|Xie Shuwei|詹咏然|卢彦勋|" +
+  "锦织圭|Kei Nishikori|大坂直美|伊达公子|西冈良仁|杉山爱|Chung Hyeon|Kwon Soonwoo|安倍晋三|Shinzo Abe|岸田文雄|金正恩|Kim Jong-un|金正日|Kim Jong-il|尹锡悦|文在寅|朴槿惠|李在明|Lee Jae-myung|" +
+  "Roger Federer|Rafael Nadal|Novak Djokovic|Andy Murray|Carlos Alcaraz|Jannik Sinner|Alexander Zverev|Daniil Medvedev|Casper Ruud|Taylor Fritz|Frances Tiafoe|Tommy Paul|Ben Shelton|Holger Rune|Andrey Rublev|Karen Khachanov|Alexei Popyrin|Nick Kyrgios|Dominic Thiem|Matteo Berrettini|Lorenzo Musetti|Fabio Fognini|David Ferrer|David Nalbandian|Fernando Gonzalez|Fernando González|Fernando Verdasco|Feliciano López|Juan Martín del Potro|Juan Carlos Ferrero|Carlos Moyá|Gustavo Kuerten|Pete Sampras|Andre Agassi|Jim Courier|Michael Chang|Andy Roddick|John McEnroe|Jimmy Connors|Arthur Ashe|Boris Becker|Michael Stich|Tommy Haas|Stefan Edberg|Björn Borg|Mats Wilander|Ivan Lendl|Goran Ivanišević|Marin Čilić|Marat Safin|Yevgeny Kafelnikov|Nikolay Davydenko|Mikhail Youzhny|Lleyton Hewitt|Pat Rafter|Rod Laver|Ken Rosewall|Stefanos Tsitsipas|Grigor Dimitrov|Richard Gasquet|Gaël Monfils|Gilles Simon|Arthur Fils|Yannick Noah|Henri Leconte|Nicolás Massú|Nicolás Almagro|Nicolás Jarry|Cristian Garín|Francisco Cerúndolo|Sebastián Báez|Diego Schwartzman|Guillermo Vilas|Guillermo Coria|Gastón Gaudio|" +
+  "Serena Williams|Venus Williams|Steffi Graf|Martina Navratilova|Martina Hingis|Monica Seles|Chris Evert|Billie Jean King|Margaret Court|Maria Sharapova|Naomi Osaka|Iga Świątek|Aryna Sabalenka|Coco Gauff|Jessica Pegula|Elena Rybakina|Mirra Andreeva|Madison Keys|Sloane Stephens|Lindsay Davenport|Jennifer Capriati|Emma Navarro|Emma Raducanu|Katie Boulter|Johanna Konta|Simona Halep|Monica Niculescu|Sorana Cîrstea|Petra Kvitová|Karolína Plíšková|Markéta Vondroušová|Barbora Krejčíková|Karolína Muchová|Jana Novotná|Hana Mandlíková|Lucie Šafářová|Ana Ivanović|Jelena Janković|Justine Henin|Kim Clijsters|Elise Mertens|Garbiñe Muguruza|Paula Badosa|Arantxa Sánchez|Conchita Martínez|Jasmine Paolini|Francesca Schiavone|Flavia Pennetta|Roberta Vinci|Sara Errani|Camila Giorgi|Amélie Mauresmo|Marion Bartoli|Mary Pierce|Caroline Garcia|Alizé Cornet|Kristina Mladenovic|Angelique Kerber|Sabine Lisicki|Julia Görges|Andrea Petkovic|Laura Siegemund|Victoria Azarenka|Svetlana Kuznetsova|Elena Dementieva|Dinara Safina|Vera Zvonareva|Anastasia Myskina|Anna Kournikova|Daria Kasatkina|Veronika Kudermetova|Agnieszka Radwańska|Magdalena Fręch|Caroline Wozniacki|Ons Jabeur|Samantha Stosur|Ashleigh Barty|Daria Gavrilova|Bianca Andreescu|Leylah Fernandez|Eugenie Bouchard|Gabriela Sabatini|Maria Bueno|Beatriz Haddad Maia|" +
+  "Donald Trump|Joe Biden|Barack Obama|Hillary Clinton|Kamala Harris|George Bush|Vladimir Putin|Dmitry Medvedev|Viktor Orbán|Emmanuel Macron|Marine Le Pen|François Hollande|Angela Merkel|Olaf Scholz|Adolf Hitler|Giorgia Meloni|Silvio Berlusconi|Benito Mussolini|Boris Johnson|Margaret Thatcher|Pedro Sánchez|Francisco Franco|Andrzej Duda|Václav Havel|Nicolás Maduro|Elon Musk|Jeffrey Epstein|Harvey Weinstein|Ted Bundy|Charles Manson|Jeffrey Dahmer|Oscar Pistorius|Emma Watson|Emma Stone|Taylor Swift|Justin Bieber|Lionel Messi|Diego Maradona|Cristiano Ronaldo|Andrés Escobar|Pablo Escobar|Diego Luna|Salma Hayek|Audrey Hepburn|Grace Kelly|Diana Spencer|Julia Roberts|Chris Evans|Ryan Reynolds").split("|");
+D.PIONEER = {
+  m: { IND:9999, TPE:9999, HKG:9999, SGP:9999, PHI:9999, INA:9999, THA:9999, VIE:9999, MEX:9999, TUR:9999, EGY:9999, NGR:9999, PAK:9999, MON:9999, CYP:9999, PER:9999, ECU:9999, URU:9999,
+       EST:9999, LAT:9999, LTU:9999, GEO:9999, TUN:9999, COL:9999, KOR:9999, ISR:9999, NZL:9999, CHN:1995, GRE:1997, KAZ:1980, JPN:1985, BUL:1988, UKR:1975, BLR:1975, NOR:1970, DEN:1975, POR:1980, POL:1978, BRA:1960, AUT:1960, SUI:1955 },
+  f: { IND:9999, HKG:9999, SGP:9999, PHI:9999, INA:9999, THA:9999, VIE:9999, MEX:9999, EGY:9999, NGR:9999, PAK:9999, MON:9999, CYP:9999, PER:9999, ECU:9999, URU:9999,
+       TPE:9999, TUR:9999, EST:9999, LTU:9999, GEO:9999, ISR:9999, CHI:9999, NOR:9999, NZL:9999, TUN:9999, POR:9999, CHN:1980, KAZ:1985, KOR:1975, COL:1985, POL:1985, GRE:1985, SRB:1970, LAT:1965, UKR:1972, JPN:1955, BRA:1985, AUT:1965, BUL:1960 }
+};
+D.isPioneer = function(code, gender, birthYear){ var y = D.PIONEER[gender === "f" ? "f" : "m"][code]; return !!y && birthYear <= y; };
+D.DOPING_P = 0.00006;
+D.DOM = { form: 1.6, same: 0.45, sameMax: 3.5, m: 0.07, mMax: 3, st0: 12, st: 0.12, stMax: 6 };
+D.PRODIGY = 0.8;
+D.DBL = { mate: 2, cap: 95, big: 0.6, opp: 1.6, only: -1.6 };
+D.FLAG = { USA:"US", ESP:"ES", FRA:"FR", ITA:"IT", GER:"DE", GBR:"GB", AUS:"AU", CHN:"CN", JPN:"JP", KOR:"KR", SRB:"RS", ARG:"AR", BRA:"BR", CAN:"CA", NZL:"NZ", KAZ:"KZ", POL:"PL", CZE:"CZ", NED:"NL", BEL:"BE", NOR:"NO", DEN:"DK", GRE:"GR", CHI:"CL", POR:"PT", CRO:"HR", SUI:"CH", AUT:"AT", HUN:"HU", ROU:"RO", LAT:"LV", TUN:"TN", COL:"CO", SWE:"SE", IND:"IN", SGP:"SG", PHI:"PH", INA:"ID", THA:"TH", VIE:"VN", MEX:"MX", TUR:"TR", EGY:"EG", NGR:"NG", PAK:"PK", MON:"MC", CYP:"CY", PER:"PE", ECU:"EC", URU:"UY", BUL:"BG", GEO:"GE", LTU:"LT", EST:"EE" };
+D.flag = function(c){ var f = D.FLAG[c]; return f ? String.fromCodePoint(0x1F1E6 + f.charCodeAt(0) - 65, 0x1F1E6 + f.charCodeAt(1) - 65) : ""; };
 
 })();
