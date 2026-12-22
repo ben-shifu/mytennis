@@ -2036,7 +2036,7 @@ function summary(g){
     height: g.p.height, hand: g.p.hand, bh: g.p.bh, style: playstyleNm(playStyleNow(g)),
     ye1: g.st.ye1 || 0, calSlam: g.st.calSlam || 0, golden: !!g.st.golden, maxStreak: g.st.maxStreak || 0,
     careerSlam: g.flags.careerSlam || 0, careerGold: g.flags.careerGold || 0, masters: g.flags.masters || 0, mastersNm: mastersNm(g), m1000: masters(g).n, m1000All: masters(g).all.length, sun: g.st.sun || 0, dwk1: g.st.dwk1 || 0, beatLegend: g.flags.beatLegend || null,
-    firstYear: g.birthYear + 12, lastYear: g.over ? g.over.y : g.year, gender2: g.gender, proYear: g.proY || null
+    firstYear: g.birthYear + 12, lastYear: g.over ? g.over.y : g.year, gender2: g.gender, proYear: g.proY || null, replay: !!g.replay
   };
 }
 function eraChamps(g){

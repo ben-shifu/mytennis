@@ -239,6 +239,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .end-foot { margin-bottom: 90px; }
 .code-row { margin-top: 10px; }
 .code-row .f-input { text-transform: uppercase; letter-spacing: 1px; }
+.rtag { display: inline-block; padding: 0 8px; border: 1px solid var(--muted); border-radius: 10px; font-size: 11px; font-weight: 500; line-height: 18px; color: var(--muted); vertical-align: middle; white-space: nowrap; }
 .end-code { margin-top: 4px; user-select: text; -webkit-user-select: text; }
 .goal { font-size: 12.5px; color: var(--accent); margin-top: 6px; }
 .goal:empty { display: none; }

@@ -1306,10 +1306,12 @@ function endGame(){
   }
   setTimeout(buildCards, 30);
 }
+function replayChip(on){ return on ? ' <span class="rtag">' + Z("开局码重玩", "Start-code replay") + '</span>' : ""; }
+function replayLine(s){ return s.replay ? Z("这局是用开局码重玩的", "Replayed from a start code") : ""; }
 function fillEndTexts(){
   var s = endData.s;
-  $("endSub").textContent = s.name + " · " + s.title + (s.hof.inducted ? Z(" · 名人堂", " · Hall of Fame") : "");
-  $("endCode").textContent = G.startCode ? Z("开局码 ", "Start code ") + G.startCode + (G.replay ? Z(" · 重玩局，不计入排行榜", " · replay, not ranked") : Z(" · 发给朋友，可以玩同一个开局", " · share it so friends can play the same start")) : "";
+  $("endSub").innerHTML = esc(s.name + " · " + s.title + (s.hof.inducted ? Z(" · 名人堂", " · Hall of Fame") : "")) + replayChip(s.replay);
+  $("endCode").textContent = G.startCode ? Z("开局码 ", "Start code ") + G.startCode + (G.replay ? Z(" · 不计入排行榜", " · not ranked") : Z(" · 发给朋友，可以玩同一个开局", " · share it so friends can play the same start")) : "";
   renderEndStats(s); renderEndHub();
   setEndStatus("", "");
   $("cardTabs").innerHTML = ""; $("cardStrip").innerHTML = '<p class="muted small">' + Z('正在生成分享卡…', 'Making your share cards…') + '</p>'; $("cardStrip").style.height = "";
@@ -1455,6 +1457,7 @@ function noteContent(s, withTags){
   var x = endData.extra, L = [], rv = (s.rivals || {}).rival;
   L.push(pickOne(storyOf(s)[1]), "");
   L.push("🎾 " + s.name + " · " + (s.nation0 ? Z(s.nation0 + "→" + s.country, TC.ctyNmZh(s.nation0) + " → " + s.country) : s.country) + " · " + Z("「" + s.title + "」", "\"" + s.title + "\""));
+  if(s.replay) L.push("🔁 " + replayLine(s));
   topMoments(x.moments, 5).forEach(function(m){ L.push(m.e + " " + Z(m.a + " 岁，", "Age " + m.a + ": ") + m.t); });
   if(rv && rv.t >= 8) L.push("⚔️ " + Z("和宿敌 " + rv.n + " 打了 " + rv.t + " 场，" + rv.w + " 胜 " + rv.l + " 负", rv.t + " matches against rival " + rv.n + ": " + rv.w + "–" + rv.l));
   if(x.ach.n) L.push("🏅 " + Z("这局达成 " + x.ach.n + " 个成就" + (x.ach.n > Math.min(6, x.ach.list.length) ? "，包括" : "："), x.ach.n + " achievement" + (x.ach.n > 1 ? "s" : "") + (x.ach.n > Math.min(6, x.ach.list.length) ? ", including " : ": ")) + x.ach.list.slice(0, 6).map(function(a){ return a.t; }).join(Z("、", ", ")));
@@ -1501,7 +1504,7 @@ function postComment(){
   if(!commentMt){ notInApp(); return; }
   if(!card.ref || /^data:/.test(card.ref)){ savePending(); return; }
   if(!window.confirm(Z("晒到评论区时，小工具会先关闭，再打开评论区。确定吗？", "The app will close and open the comments. Continue?"))) return;
-  var line = pickOne(storyOf(s)[1]) + " " + endData.extra.dare;
+  var line = pickOne(storyOf(s)[1]) + (s.replay ? Z("（" + replayLine(s) + "）", " (" + replayLine(s) + ")") : "") + " " + endData.extra.dare;
   commentMt.interactionOpenApi({ payload: { action: "post_comment", content: line, media_bean: [{ media_type: "image", cover_image_url: card.ref }], miniToolSnapshotInfo: snapshotOf(s) }, saveToAlbum: false }).then(function(r){
     if(r && r.routed === false) setEndStatus("err", Z("评论区没有打开，请稍后再试。", "The comments didn't open — please try again later."));
   }, function(err){ setEndStatus("err", Z("无法打开评论区：", "Couldn't open the comments: ") + errText(err)); });
@@ -1650,7 +1653,7 @@ function showArchive(){
     var a = r0[0], lf = achLeft(r0[1]), tot = D.ACHIEVEMENTS.length;
     a = archRecs = Array.isArray(a) ? a : [];
     var careers = a.length ? a.map(function(r, i){
-      return '<div class="card arch"><h3>' + esc(r.name) + ' · ' + esc(r.title) + '</h3><p>' + esc(r.country) + Z(' · 最高 ', ' · best ') + (r.best ? "#" + r.best : Z("无排名", "unranked")) + Z(' · 大满贯 ', ' · Slams ') + r.slams + Z(' · 冠军 ', ' · titles ') + r.titles + Z(' · ' + r.retire + ' 岁退役', ' · retired at ' + r.retire) + (r.code ? '<br>' + Z('开局码 ', 'Start code ') + esc(r.code) + (r.replay ? Z(' · 重玩局', ' · replay') : '') : '') + '</p>' +
+      return '<div class="card arch"><h3>' + esc(r.name) + ' · ' + esc(r.title) + replayChip(r.replay) + '</h3><p>' + esc(r.country) + Z(' · 最高 ', ' · best ') + (r.best ? "#" + r.best : Z("无排名", "unranked")) + Z(' · 大满贯 ', ' · Slams ') + r.slams + Z(' · 冠军 ', ' · titles ') + r.titles + Z(' · ' + r.retire + ' 岁退役', ' · retired at ' + r.retire) + (r.code ? '<br>' + Z('开局码 ', 'Start code ') + esc(r.code) : '') + '</p>' +
         (r.id ? '<button class="btn" data-career="' + i + '">' + Z("📖 查看生涯", "📖 View career") + '</button>' : '<p class="small">' + Z("更新前完成的生涯，没有留下明细。", "Finished before the update, so no details were kept.") + '</p>') + '</div>';
     }).join("") : '<div class="card"><p class="muted">' + Z('还没有完成的生涯。最近 10 局会保存在这里', 'No finished careers yet. Your last 10 careers are kept here') + (store.mode === "xhs" || store.mode === "web" ? "" : Z("（当前环境不能持久保存）", " (not saved in this environment)")) + Z('。', '.') + '</p></div>';
     var poster = '<div class="card arch"><h3>' + Z("🎁 全成就限定海报", "🎁 Limited poster") + '</h3>' + (r0[2] ? '<img id="posterImg" class="poster" alt="' + Z("限定海报", "Limited poster") + '" /><button id="btnPoster" class="btn primary">' + Z("💾 保存海报", "💾 Save poster") + '</button><p id="posterMsg" class="status" role="status"></p>' : '<p>' + Z("成就已解锁 " + (tot - lf) + " / " + tot + "，还差 " + lf + " 个，集齐后在这里领取。", (tot - lf) + " / " + tot + " achievements unlocked — " + lf + " to go, then claim it here.") + '</p><div class="pbar"><i style="width:' + ((tot - lf) / tot * 100).toFixed(1) + '%"></i></div><div class="ach sil">' + D.ACHIEVEMENTS.map(function(x){ return '<span class="' + (r0[1][x.k] ? "got" : "") + '" title="' + esc(TC.nm(x, "d")) + '"><em>' + x.e + '</em>' + esc(TC.nm(x)) + '</span>'; }).join("") + '</div>') + '</div>';
@@ -1672,7 +1675,7 @@ function showCareer(r){
     show("vList"); $("listTitle").textContent = r.name;
     if(!d || !d.rec){ $("listBody").innerHTML = '<div class="card"><p class="muted">' + Z("这一局的明细没有读到，可能已被系统清理。", "This career's details couldn't be loaded; they may have been cleared.") + '</p></div>'; return; }
     var ach = D.ACHIEVEMENTS.filter(function(x){ return (d.ach || []).indexOf(x.k) >= 0; });
-    $("listBody").innerHTML = '<div class="card arch"><h3>' + Z("「" + esc(r.title) + "」", "“" + esc(r.title) + "”") + '</h3><p>' + esc(r.country) + Z(' · 最高 ', ' · best ') + (r.best ? "#" + r.best : Z("无排名", "unranked")) + Z(' · 冠军 ', ' · titles ') + r.titles + Z(' · 奖金 ', ' · prize money ') + fmt(r.prize || 0) + Z(' · ' + r.retire + ' 岁退役', ' · retired at ' + r.retire) + '</p>' + (d.eu ? '<p class="eu">' + esc(d.eu) + '</p>' : "") + '</div>' +
+    $("listBody").innerHTML = '<div class="card arch"><h3>' + Z("「" + esc(r.title) + "」", "“" + esc(r.title) + "”") + replayChip(r.replay) + '</h3><p>' + esc(r.country) + Z(' · 最高 ', ' · best ') + (r.best ? "#" + r.best : Z("无排名", "unranked")) + Z(' · 冠军 ', ' · titles ') + r.titles + Z(' · 奖金 ', ' · prize money ') + fmt(r.prize || 0) + Z(' · ' + r.retire + ' 岁退役', ' · retired at ' + r.retire) + '</p>' + (d.eu ? '<p class="eu">' + esc(d.eu) + '</p>' : "") + '</div>' +
       '<div class="card"><div class="hub-tabs" id="arTabs"></div><div id="arBody"></div></div>' +
       (d.mo && d.mo.length ? '<div class="card"><div class="hub-h"><b>' + Z("关键时刻", "Key moments") + '</b></div>' + d.mo.map(function(m){ return '<div class="mo"><span>' + Z(m.a + " 岁", "Age " + m.a) + '</span>' + esc(m.e + " " + m.t) + '</div>'; }).join("") + '</div>' : "") +
       (ach.length ? '<div class="card"><div class="hub-h"><b>' + Z("本局成就", "Achievements") + '</b><span>' + ach.length + '</span></div><div class="ach">' + ach.map(function(x){ return '<span class="got">' + x.e + " " + esc(x.k === "masters" && d.mn ? d.mn : TC.nm(x)) + '</span>'; }).join("") + '</div></div>' : "");

@@ -183,18 +183,25 @@ function pill(c, x, y, center){
   c.fillStyle = "#1a1a1a"; c.fillText(t, center ? x : x + 16, y + 28);
   return pw;
 }
+function replayTxt(){ return Z("开局码重玩", "Start-code replay"); }
+function replayW(c, s){ if(!s || !s.replay) return 0; c.font = f("600", 22); return c.measureText(replayTxt()).width + 32; }
+function replayTag(c, x, y, s, col){
+  var w = replayW(c, s); if(!w) return;
+  c.save(); c.textAlign = "left"; c.strokeStyle = c.fillStyle = col || "rgba(232,234,237,.72)"; c.lineWidth = 2;
+  rr(c, x + 1, y + 1, w - 2, 40, 20); c.stroke(); c.fillText(replayTxt(), x + 16, y + 29); c.restore();
+}
 function slamLabel(res){
   if(res < 0 || res === undefined) return "—";
   return (isEn() ? ["R1","R2","R3","R16","QF","SF","Final","Champion"] : ["第1轮","第2轮","第3轮","16强","8强","4强","亚军","冠军"])[res] || "—";
 }
 var W = 1080, PADX = 90;
 function newCanvas(h){ var cv = document.createElement("canvas"); cv.width = W; cv.height = h; return cv; }
-function header(c, label){
+function header(c, label, s){
   var x = PADX, y = 130, t = Z("网球生涯模拟器 · ", "My Tennis Career · ") + label;
-  c.font = f("700", 24); var pw = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32;
-  c.fillStyle = "#e8eaed"; fit(c, t, "700", 34, W - 2 * x - 18 - pw, 24); c.fillText(t, x, y);
+  c.font = f("700", 24); var pw = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32, rw = replayW(c, s);
+  c.fillStyle = "#e8eaed"; fit(c, t, "700", 34, W - 2 * x - 18 - pw - (rw ? rw + 12 : 0), 24); c.fillText(t, x, y);
   var tw = c.measureText(t).width;
-  pill(c, x + tw + 18, y - 32);
+  pill(c, x + tw + 18, y - 32); replayTag(c, x + tw + 18 + pw + 12, y - 32, s);
   return y;
 }
 function section(c, t, y){ c.fillStyle = "#e8eaed"; c.font = f("700", 30); c.fillText(t, PADX, y); return y + 46; }
@@ -240,7 +247,7 @@ function boxSlams(c, y, names, counts, best){
 }
 
 function drawOverview(s, extra){
-  var cv = newCanvas(3400), c = cv.getContext("2d"), x = PADX, y = header(c, Z("生涯档案", "Career"));
+  var cv = newCanvas(3400), c = cv.getContext("2d"), x = PADX, y = header(c, Z("生涯档案", "Career"), s);
   var dbl = s.dblMode === "double", en = isEn();
   y += 110;
   fit(c, s.name, "800", 84, W - 2 * x); c.fillStyle = "#ffffff"; c.fillText(s.name, x, y);
@@ -367,7 +374,7 @@ var ATTR_EN = { srv:"Serve", fh:"Forehand", bh:"Backhand", net:"Net", vari:"Vari
 function attrN(k){ return isEn() ? ATTR_EN[k] : ATTR_ZH[k]; }
 var ATTR_ORDER = ["srv","fh","bh","net","vari","body","mnt"];
 function drawPlayer(s){
-  var cv = newCanvas(1440), c = cv.getContext("2d"), x = PADX, y = header(c, Z("球员卡", "Player Card")), en = isEn();
+  var cv = newCanvas(1440), c = cv.getContext("2d"), x = PADX, y = header(c, Z("球员卡", "Player Card"), s), en = isEn();
   var dbl = s.dblMode === "double", A = s.peakA || {};
   y += 40;
   var cx0 = x + 110, cy0 = y + 110;
@@ -489,7 +496,7 @@ function mapPoints(s){
   return Object.keys(cities).map(function(k){ return cities[k]; }).sort(function(a, b){ return b.w - a.w || b.cnt - a.cnt; });
 }
 function drawMap(s){
-  var cv = newCanvas(2000), c = cv.getContext("2d"), x = PADX, y = header(c, Z("冠军地图", "Title Map"));
+  var cv = newCanvas(2000), c = cv.getContext("2d"), x = PADX, y = header(c, Z("冠军地图", "Title Map"), s);
   var pts = mapPoints(s), total = pts.reduce(function(t, p){ return t + p.cnt; }, 0), ccs = {};
   pts.forEach(function(p){ ccs[p.cc] = 1; });
   y += 100;
@@ -534,7 +541,7 @@ function drawMap(s){
 }
 
 function drawRivals(s){
-  var cv = newCanvas(2200), c = cv.getContext("2d"), x = PADX, y = header(c, Z("我的时代", "My Era"));
+  var cv = newCanvas(2200), c = cv.getContext("2d"), x = PADX, y = header(c, Z("我的时代", "My Era"), s);
   y += 100;
   var y0 = s.proYear || s.firstYear;
   var era = Z("我的时代：" + y0 + " 到 " + s.lastYear + " 年", "My era: " + y0 + "–" + s.lastYear);
@@ -598,7 +605,8 @@ function drawHof(s){
   c.textAlign = "center";
   var en = isEn();
   c.textAlign = "center";
-  pill(c, W / 2, 120, true);
+  c.font = f("700", 24); var hp = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32, hr = replayW(c, s), hs = hr ? (hr + 12) / 2 : 0;
+  pill(c, W / 2 - hs, 120, true); replayTag(c, W / 2 - hs + hp / 2 + 12, 120, s, "#b8a77a");
   c.fillStyle = "#c9a646"; c.font = f("700", en ? 30 : 34); c.fillText(Z("网 球 名 人 堂", "TENNIS HALL OF FAME"), W / 2, 240);
   var big = Z("入选证书", "Certificate of Induction");
   c.fillStyle = "#f3e3b0"; if(en) fit(c, big, "900", 64, 520, 40); else c.font = f("900", 88); c.fillText(big, W / 2, en ? 340 : 350);
@@ -704,7 +712,7 @@ function drawCover(s, extra){
   c.fillStyle = "#2a2a2a"; c.beginPath(); c.arc(x - 1.6 * z, y - 28.2 * z, .5 * z, 0, 7); c.arc(x + 1.6 * z, y - 28.2 * z, .5 * z, 0, 7); c.fill(); c.strokeStyle = "#2a2a2a"; c.lineWidth = .5 * z; c.beginPath(); c.arc(x, y - 27.2 * z, 1.6 * z, .25, Math.PI - .25); c.stroke();
   if(win){ var q = y - 36 * z; c.fillStyle = "#ffcf3f"; c.beginPath(); c.moveTo(x - 6 * z, q - 9 * z); c.lineTo(x + 6 * z, q - 9 * z); c.quadraticCurveTo(x + 5.6 * z, q - .5 * z, x, q); c.quadraticCurveTo(x - 5.6 * z, q - .5 * z, x - 6 * z, q - 9 * z); c.fill(); c.fillRect(x - .9 * z, q - z, 1.8 * z, 3 * z); rr(c, x - 4 * z, q + 1.6 * z, 8 * z, 2 * z, 6); c.fill(); c.strokeStyle = "#ffcf3f"; c.lineWidth = 1.1 * z; [-1, 1].forEach(function(d){ c.beginPath(); c.arc(x + d * 6.2 * z, q - 6 * z, 2.3 * z, 0, Math.PI * 2); c.stroke(); }); c.fillStyle = "rgba(255,255,255,.45)"; c.fillRect(x - 3.8 * z, q - 7.6 * z, 1.3 * z, 4.6 * z); }
   else { c.strokeStyle = "#f5f5f5"; c.lineWidth = 1.1 * z; c.beginPath(); c.moveTo(x + 6.3 * z, y - 31 * z); c.lineTo(x + 9 * z, y - 37 * z); c.stroke(); c.beginPath(); if(c.ellipse) c.ellipse(x + 11.4 * z, y - 42 * z, 3.7 * z, 5 * z, .42, 0, Math.PI * 2); else c.arc(x + 11.4 * z, y - 42 * z, 4.4 * z, 0, Math.PI * 2); c.fillStyle = "rgba(255,255,255,.16)"; c.fill(); c.stroke(); }
-  c.textAlign = "left"; var gn = Z("网球生涯模拟器", "My Tennis Career"); c.font = f("700", 24); var pw0 = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32; c.font = f("800", 34); var gw = c.measureText(gn).width, gx = (W - pw0 - 16 - gw) / 2; c.fillStyle = "#ffffff"; c.fillText(gn, gx, 91); pill(c, gx + gw + 16, 58); c.textAlign = "center";
+  c.textAlign = "left"; var gn = Z("网球生涯模拟器", "My Tennis Career"); c.font = f("700", 24); var pw0 = c.measureText(Z("娱乐模拟", "Just for fun")).width + 32; c.font = f("800", 34); var gw = c.measureText(gn).width, rw0 = replayW(c, s), gx = (W - pw0 - 16 - gw - (rw0 ? rw0 + 12 : 0)) / 2; c.font = f("800", 34); c.fillStyle = "#ffffff"; c.fillText(gn, gx, 91); pill(c, gx + gw + 16, 58); replayTag(c, gx + gw + 16 + pw0 + 12, 58, s, "rgba(255,255,255,.85)"); c.textAlign = "center";
   c.fillStyle = "#ffffff"; fit(c, hd[0], "800", 66, W - 120, 40); c.fillText(hd[0], W / 2, 196);
   c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 24; c.shadowOffsetY = 8; c.fillStyle = TH[2]; var bp = fit(c, hd[1], "900", 210, W - 90, 90); c.fillText(hd[1], W / 2, 236 + bp * .82); c.restore();
   var ny = 236 + bp * .82 + 84, who = s.name + Z("「" + s.title + "」", ' "' + s.title + '"'); c.fillStyle = "#ffffff"; fit(c, who, "700", 44, W - 120, 28); c.fillText(who, W / 2, ny);
