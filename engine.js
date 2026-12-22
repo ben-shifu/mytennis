@@ -1055,8 +1055,9 @@ function playEvent(g, ev){
     for(var r = 0; r < L.rounds; r++){
       var o = drawOpp(g, L.field, r, L.seeds, L.rounds, jun, rankNow);
       var late = ev.lv === "SLAM" && r >= L.rounds - 3, edge = 0;
-      if(late) o.ovr += ((women ? D.SLAM_LATE_F : D.SLAM_LATE) || 0) + RN(g) * D.SLAM_FORM + Math.min(D.HUNT_MAX, g.tt.SLAM * D.HUNT);
+      if(late) o.ovr += ((women ? D.SLAM_LATE_F : D.SLAM_LATE) || 0) + RN(g) * (women ? D.SLAM_FORM_F : D.SLAM_FORM) + Math.min(women ? D.HUNT_MAX_F : D.HUNT_MAX, g.tt.SLAM * (women ? D.HUNT_F : D.HUNT));
       else if(!jun && L.tier >= 4 && r >= L.rounds - 2) o.ovr += Math.min(1.5, (g.tt.T1000 + g.tt.T500 + g.tt.T250) * 0.04);
+      if(women && ev.lv === "T1000" && r >= L.rounds - 3) o.ovr += D.M_LATE_F;
       if(!jun) o.ovr += upsetBoost(g, ev, late, L.tier);
       if(!jun && L.tier >= 4){ edge = styleEdge(mySt, oppStyle(g, o.st)); o.ovr -= edge * D.STYLE_EDGE * (late ? 1.5 : 1); }
       var m = simMatch(g, me, sideOf(oppAttrs(g, o.ovr, o.st), false), ev.s, bo, women, false);

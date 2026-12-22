@@ -434,7 +434,8 @@ D.STYLE_BEATS = {
   serveVolley: ["baseline", "craft"],
   netRusher: ["craft", "bhSolid"]
 };
-D.LEG_ADJ_F = 0.4; D.SLAM_LATE_F = 2.85; D.P_F = 0.1;
+D.LEG_ADJ_F = 0.4; D.SLAM_LATE_F = 1.75; D.P_F = 0.1;
+D.SLAM_FORM_F = 1.2; D.HUNT_F = 0.175; D.HUNT_MAX_F = 1.75; D.M_LATE_F = 1.6;
 D.ONEOFF = [
   { k:"camp",    zh:"季前集训营", en:"Preseason camp",   cost:8000,    per:"year", lim:1, tip:"训练重点提升（每年一次）", tipEn:"Boosts your training focus (once a year)" },
   { k:"spa",     zh:"理疗疗养周", en:"Recovery week",   cost:6000,    per:"year", lim:1, tip:"休息一周，之后两个月伤病风险减半（每年一次）", tipEn:"A week off; half the injury risk for the next two months (once a year)" },
