@@ -94,21 +94,41 @@
     ["copy", "", null]
   ];
   function socialRow(o){
-    var en = o.lang === "en", e = encodeURIComponent, host = document.querySelector("#vEnd .share-top"), box = document.getElementById("socialRow");
+    var en = o.lang === "en", e = encodeURIComponent, host = document.querySelector("#vEnd .share-top"), box = o.box || document.getElementById("socialRow"), tail = o.box ? "-home" : "";
     if(!box){ box = document.createElement("div"); box.id = "socialRow"; box.className = "social"; host.insertBefore(box, document.getElementById("endStatus")); }
     box.innerHTML = "";
     SOCIAL.forEach(function(p){
+      if(o.box && p[0] === "instagram") return;
       var a = document.createElement(p[2] ? "a" : "button");
       a.className = "btn"; a.textContent = p[1] || (en ? "Copy link" : "复制链接");
-      if(p[2]){ a.href = p[2](e(o.text), e(shareLink(p[0])), e(o.title)); a.target = "_blank"; a.rel = "noopener noreferrer"; }
-      else { a.type = "button"; a.addEventListener("click", function(){ if(p[0] === "copy") copyPost(o, en); else toInstagram(o, en); }); }
+      if(p[2]){ a.href = p[2](e(o.text), e(shareLink(p[0] + tail)), e(o.title)); a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      else { a.type = "button"; a.addEventListener("click", function(){ if(p[0] === "copy") copyPost(o, en, "link" + tail); else toInstagram(o, en); }); }
       box.appendChild(a);
     });
   }
-  function copyPost(o, en){
-    copy(o.text + "\n" + shareLink("link")).then(function(c){
+  function homeShare(lang){
+    var en = lang === "en", as = document.getElementById("authorStart"), box = document.getElementById("homeShare");
+    if(!as) return;
+    if(!box){
+      box = document.createElement("div"); box.id = "homeShare"; box.className = "home-share";
+      box.innerHTML = "<p></p><div class=\"social\"></div><p class=\"status\" role=\"status\"></p>";
+      as.parentNode.insertBefore(box, as);
+    }
+    var row = box.children[1], st = box.children[2], title = en ? "My Tennis Career" : "网球生涯模拟器";
+    var text = en ? "I'm playing My Tennis Career 🎾 Start at 12, chase a Grand Slam. How far can you go?" : "我在玩《网球生涯模拟器》🎾 从 12 岁开始，一路打到大满贯。你能走多远？";
+    var status = function(c, m){ st.className = "status " + c; st.textContent = m; };
+    box.children[0].textContent = en ? "Share the game with a friend" : "分享给朋友一起玩"; status("", "");
+    socialRow({ lang: lang, box: row, text: text, title: en ? title + ": start at 12 and chase a Grand Slam (free browser game)" : title, status: status });
+    if(navigator.share){
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = en ? "📤 Share" : "📤 分享";
+      b.addEventListener("click", function(){ b.disabled = true; window.TC_WEB.share([], title, text).then(function(r){ b.disabled = false; status(r === "none" ? "err" : "ok", r === "shared" ? (en ? "Thanks for sharing!" : "谢谢分享！") : r === "copied" ? (en ? "✅ Text and link copied." : "✅ 文字和链接已复制。") : r === "none" ? (en ? "Sharing isn't available in this browser." : "这个浏览器不支持分享。") : ""); }); });
+      row.insertBefore(b, row.firstChild);
+    }
+  }
+  function copyPost(o, en, from){
+    copy(o.text + "\n" + shareLink(from)).then(function(c){
       if(c) o.status("ok", en ? "✅ Text and link copied." : "✅ 文字和链接已复制。");
-      else o.status("err", (en ? "Couldn't copy. Here's the link: " : "复制失败，链接是：") + shareLink("link"));
+      else o.status("err", (en ? "Couldn't copy. Here's the link: " : "复制失败，链接是：") + shareLink(from));
     });
   }
   function toInstagram(o, en){
@@ -152,7 +172,7 @@
       } else if(this.replayLocked()){
         tip.textContent += en ? " Support Ben Shifu once with any amount to unlock replays (secure checkout by Stripe)." : " 赞赏 Ben师傅 一次（金额随意）即可解锁开局码重玩，由 Stripe 安全收款。";
       }
-      shareState(lang);
+      shareState(lang); homeShare(lang);
       if(!TIP_URL) return;
       var txt = lang === "en" ? "☕ Support Ben Shifu" : "☕ 请 Ben师傅 喝杯咖啡";
       var as = document.getElementById("authorStart"), home = document.getElementById("btnHome");

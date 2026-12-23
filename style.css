@@ -378,3 +378,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .social { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .social .btn { display: block; width: auto; margin: 0; padding: 10px 2px; font-size: 13px; line-height: 20px; text-align: center; text-decoration: none; color: inherit; white-space: nowrap; overflow: hidden; }
 .social .btn + .btn { margin-top: 0; }
+.home-share { margin-top: 16px; }
+.home-share > p:first-child { font-size: 14px; font-weight: 700; text-align: center; }
