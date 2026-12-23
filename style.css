@@ -250,6 +250,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .board .br:last-child { border-bottom: 0; }
 .board .br b { width: 36px; flex: none; color: var(--muted); }
 .board .br span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .br small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .board .br em { font-style: normal; color: var(--muted); font-size: 12.5px; }
 .board .me { color: var(--accent); }
 .arch { padding: 12px 14px; }

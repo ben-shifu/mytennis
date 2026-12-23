@@ -67,7 +67,24 @@
       : canEarn() ? (r === "none" ? (en ? "Sharing isn't available in this browser." : "这个浏览器不支持分享。") : en ? "One free replay per day." : "每天可以得 1 次。")
       : (en ? "Today's free replay is used. Share again tomorrow for another." : "今天的免费重玩已用完，明天分享可以再得 1 次。");
   }
+  var BOARD_URL = "https://mytennis-board.benshifu.workers.dev";
+  function rnd(n){ var a = new Uint8Array(n), s = ""; (window.crypto || window.msCrypto).getRandomValues(a); for(var i = 0; i < n; i++) s += (a[i] % 36).toString(36); return s; }
+  function playerId(){ var p = raw("boardId"); if(!/^[a-z0-9]{24}$/.test(p || "")){ p = rnd(24); raw("boardId", p); } return p; }
+  function api(path, body){
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+    var opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+    if(ctl) opt.signal = ctl.signal;
+    return fetch(BOARD_URL + path, opt).then(function(r){
+      return r.json().then(function(d){ clearTimeout(tm); if(!r.ok) throw { errMsg: d && d.error || "HTTP " + r.status }; return d; });
+    }).catch(function(e){ clearTimeout(tm); throw e && e.errMsg ? e : { errMsg: "network" }; });
+  }
+  var board = !BOARD_URL ? null : {
+    getRankList: function(o){ return api("/top?period=" + o.period); },
+    getMyRank: function(o){ return api("/me", { pid: playerId(), period: o.period }); },
+    submitScore: function(o){ return api("/score", { pid: playerId(), rid: rnd(16), name: o.name, cty: o.cty, score: o.score }); }
+  };
   window.TC_WEB = {
+    board: board,
     unlockUrl: TIP_URL,
     replayLocked: function(){ return !!this.unlockUrl && !raw("replayPaid"); },
     beforeReplay: function(lang, code){

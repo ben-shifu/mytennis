@@ -1288,10 +1288,10 @@ function endGame(){
   var good = (s.best && s.best <= 100) || s.titles > 0 || (s.dblMode === "double" && s.dbest && s.dbest <= 100);
   if(!G.replay) sGet("tc_pity").then(function(n){ return sSet("tc_pity", good ? 0 : Math.min(5, (typeof n === "number" ? n : 0) + 1)); });
   endData.hooks = renderHooks(s).catch(function(){ return null; });
-  var replay = !!G.replay;
+  var replay = !!G.replay, who = { name: s.name, cty: G.country };
   hofP.then(function(){
     if(replay) showLocalHof($("endBoard"), Z("这是用开局码开的重玩局，成绩不计入排行榜和名人堂。下面是你的本地名人堂。", "This was a replay from a start code, so it doesn't count toward the leaderboard or Hall of Fame. Here's your local Hall of Fame."));
-    else submitAndShowBoard(s.score);
+    else submitAndShowBoard(s.score, who);
   });
   $("btnShare").classList.add("hidden"); $("btnComment").classList.add("hidden");
   if(!WEB){
@@ -1586,17 +1586,18 @@ function boardTabs(box, mt, period, withMine){
 function renderBoardInto(box, list, mine){
   if(!list.length){ box.innerHTML = '<p class="muted small">' + Z('还没有人上榜。', 'Nobody on the board yet.') + '</p>'; return; }
   box.innerHTML = list.slice(0, 50).map(function(it){
-    return '<div class="br"><b>' + it.rank + '</b><span>' + esc(it.nickname || Z("匿名球员", "Anonymous")) + '</span><em>' + decodeLine(it.score) + '</em></div>';
-  }).join("") + (mine ? '<p class="small muted" style="margin-top:8px">' + esc(mine) + '</p>' : "");
+    return '<div class="br"><b>' + it.rank + '</b><span>' + esc(it.nickname || Z("匿名球员", "Anonymous")) + (it.cty ? "<small>" + esc(TC.cName(it.cty)) + "</small>" : "") + '</span><em>' + decodeLine(it.score) + '</em></div>';
+  }).join("") + (mine ? '<p class="small muted" style="margin-top:8px">' + esc(mine) + '</p>' : "") +
+    (WEB ? '<p class="small muted" style="margin-top:8px">' + Z("打完一局会公开球员名、国家/地区和成绩；每个浏览器只显示最好的一局。榜单按 UTC 时间重置。", "Finishing a career posts your player's name, country and results here. Only your best career in this browser is shown. Boards reset at 00:00 UTC.") + '</p>' : "");
 }
 function localNote(){ return WEB ? Z("下面是这台设备上的个人名人堂（前 10 局）。", "Your personal Hall of Fame on this device (top 10 careers).") : Z("排行榜需要在小红书 App 内使用，下面是你的本地名人堂。", "The leaderboard works inside the Xiaohongshu app — here's your local Hall of Fame."); }
-function submitAndShowBoard(score){
+function boardTool(method){ return WEB ? Promise.resolve(WEB.board || null) : toolFor(9510, method); }
+function submitAndShowBoard(score, who){
   var box = $("endBoard");
-  if(WEB){ showLocalHof(box, localNote()); return; }
-  toolFor(9510, "submitScore").then(function(mt){
+  boardTool("submitScore").then(function(mt){
     if(!mt || typeof mt.getRankList !== "function"){ showLocalHof(box, localNote()); return; }
     box.innerHTML = '<p class="muted small">' + Z('正在提交成绩…', 'Submitting your score…') + '</p>';
-    return mt.submitScore({ board: 1, score: score }).then(function(){ boardCache = {}; boardTabs(box, mt, "day", true); }).catch(function(err){
+    return mt.submitScore(WEB ? { score: score, name: who.name, cty: who.cty } : { board: 1, score: score }).then(function(){ boardCache = {}; boardTabs(box, mt, "day", true); }).catch(function(err){
       var c = err && err.errCode;
       if(c === 1005) showLocalHof(box, Z("排行榜暂未开放，下面是你的本地名人堂。", "The leaderboard isn't open yet — here's your local Hall of Fame."));
       else showLocalHof(box, Z("排行榜暂时连不上（" + errText(err) + "），下面是本地名人堂。", "Can't reach the leaderboard (" + errText(err) + ") — here's your local Hall of Fame."));
@@ -1614,8 +1615,7 @@ function showLocalHof(box, note){
 function showBoardList(){
   show("vList"); $("listTitle").textContent = Z("排行榜", "Leaderboard");
   var box = $("listBody"); box.innerHTML = '<div class="card"><div id="lb" class="board"><p class="muted small">' + Z('加载中…', 'Loading…') + '</p></div></div>';
-  if(WEB){ showLocalHof($("lb"), localNote()); return; }
-  toolFor(9510, "getRankList").then(function(mt){
+  boardTool("getRankList").then(function(mt){
     if(!mt){ showLocalHof($("lb"), localNote()); return; }
     boardTabs($("lb"), mt, "day", typeof mt.getMyRank === "function");
   });
@@ -1704,7 +1704,7 @@ initStore().then(function(){ return sGet("tc_settings"); }).then(function(s){
   applyLang();
   applyTheme();
   refreshStart();
-  toolFor(9510, "getRankList").then(function(mt){ $("btnBoard").classList.toggle("hidden", !mt); });
+  boardTool("getRankList").then(function(mt){ $("btnBoard").classList.toggle("hidden", !mt); });
   $("btnStart").disabled = false;
 }).catch(function(){ applyLang(); applyTheme(); $("btnStart").disabled = false; $("startStatus").textContent = ""; });
 applyLang();
