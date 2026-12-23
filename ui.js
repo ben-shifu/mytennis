@@ -1317,6 +1317,8 @@ function fillEndTexts(){
   $("cardTabs").innerHTML = ""; $("cardStrip").innerHTML = '<p class="muted small">' + Z('正在生成分享卡…', 'Making your share cards…') + '</p>'; $("cardStrip").style.height = "";
   $("shareInvite").textContent = inviteText(s);
   $("endNear").textContent = nearMiss(s);
+  if(WEB && WEB.socialRow) WEB.socialRow({ lang: TC.lang, text: shortText(s), title: noteTitle(s), status: setEndStatus,
+    cover: function(){ if(notReady()) return null; var c = endData.cover || endData.cards[0]; return { url: c.url, name: fileName(c) }; } });
 }
 function relabelEnd(){
   if(!G || !endData) return;
@@ -1325,15 +1327,23 @@ function relabelEnd(){
   if(lastAch) renderAchList(lastAch.ach, lastAch.fresh);
   setTimeout(buildCards, 30);
 }
+function shortText(s){
+  var dbl = s.dblMode === "double", n = dbl ? s.dslams || 0 : s.slamCount, b = dbl ? s.dbest : s.best, dz = dbl ? Z("双打", "doubles ") : "", g = Z("《网球生涯模拟器》", "My Tennis Career");
+  var a = !dbl && (s.golden || s.calSlam) ? Z("我在" + g + "一年包揽四大满贯", "I won all four Slams in one year in " + g)
+    : n ? Z("我在" + g + "拿了 " + n + " 座" + dz + "大满贯", "I won " + n + " " + dz + "Slam" + (n > 1 ? "s" : "") + " in " + g)
+    : b ? Z("我在" + g + "打到" + dz + "世界第 " + b, "I reached " + dz + "world No. " + b + " in " + g)
+    : Z("我在" + g + "打完了一生，没拿到世界排名", "I played a whole career in " + g + " and never got a ranking");
+  return a + (s.replay ? Z("（开局码重玩）", " (start-code replay)") : "") + " 🎾 " + dareOf(s);
+}
 function inviteText(s){ return "👇 " + Z("晒出来问问朋友：", "Share it and ask your friends: ") + dareOf(s); }
 function cardLabel(it){ return TC.isEn() && it.en ? it.en : it.zh; }
 function buildCards(){
-  var list = TC.cardList(endData.s), i = 0, mine = endData;
+  var list = TC.cardList(endData.s), i = 0, mine = endData, run = mine.run = (mine.run || 0) + 1;
   (function next(){
-    if(endData !== mine || mine.cards === null) return;
+    if(endData !== mine || mine.run !== run || mine.cards === null) return;
     if(i >= list.length && !mine.posterDone){
       mine.posterDone = 1;
-      (mine.hooks || Promise.resolve(null)).then(function(p){ if(endData !== mine) return; if(p && p.isNew){ try { mine.cards.unshift(posterCard(p)); } catch(e){ if(window.console) console.warn("poster", e); } } next(); });
+      (mine.hooks || Promise.resolve(null)).then(function(p){ if(endData !== mine || mine.run !== run) return; if(p && p.isNew){ try { mine.cards.unshift(posterCard(p)); } catch(e){ if(window.console) console.warn("poster", e); } } next(); });
       return;
     }
     if(i >= list.length){ endData.ready = true; endData.cover = makeCover(endData); renderCardStrip(); prepareSave(); setEndStatus("ok", Z("已生成 " + endData.cards.length + " 张分享卡，左右滑动查看。", endData.cards.length + " share cards ready — swipe to browse.")); return; }

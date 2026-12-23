@@ -374,3 +374,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .btn:not(:disabled):hover, .chip:not(:disabled):hover, .sp:hover, .seg-b:hover, .m-opt:not(:disabled):hover, .row-link:hover { filter: brightness(.96); }
   .t-dark .btn:not(:disabled):hover, .t-dark .chip:not(:disabled):hover, .t-dark .sp:hover, .t-dark .m-opt:not(:disabled):hover, .t-dark .row-link:hover { filter: brightness(1.15); }
 }
+/* Social share buttons on the end page (web only, all sizes) */
+.social { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.social .btn { display: block; width: auto; margin: 0; padding: 10px 2px; font-size: 13px; line-height: 20px; text-align: center; text-decoration: none; color: inherit; white-space: nowrap; overflow: hidden; }
+.social .btn + .btn { margin-top: 0; }

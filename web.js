@@ -83,8 +83,52 @@
     getMyRank: function(o){ return api("/me", { pid: playerId(), period: o.period }); },
     submitScore: function(o){ return api("/score", { pid: playerId(), rid: rnd(16), name: o.name, cty: o.cty, score: o.score }); }
   };
+  function shareLink(from){ return location.origin + location.pathname + "?from=" + from; }
+  var SOCIAL = [
+    ["x", "X", function(t, u){ return "https://x.com/intent/tweet?text=" + t + "&url=" + u; }],
+    ["threads", "Threads", function(t, u){ return "https://www.threads.com/intent/post?text=" + t + "&url=" + u; }],
+    ["whatsapp", "WhatsApp", function(t, u){ return "https://wa.me/?text=" + t + "%20" + u; }],
+    ["instagram", "Instagram", null],
+    ["facebook", "Facebook", function(t, u){ return "https://www.facebook.com/sharer/sharer.php?u=" + u; }],
+    ["reddit", "Reddit", function(t, u, h){ return "https://www.reddit.com/submit?url=" + u + "&title=" + h; }],
+    ["copy", "", null]
+  ];
+  function socialRow(o){
+    var en = o.lang === "en", e = encodeURIComponent, host = document.querySelector("#vEnd .share-top"), box = document.getElementById("socialRow");
+    if(!box){ box = document.createElement("div"); box.id = "socialRow"; box.className = "social"; host.insertBefore(box, document.getElementById("endStatus")); }
+    box.innerHTML = "";
+    SOCIAL.forEach(function(p){
+      var a = document.createElement(p[2] ? "a" : "button");
+      a.className = "btn"; a.textContent = p[1] || (en ? "Copy link" : "复制链接");
+      if(p[2]){ a.href = p[2](e(o.text), e(shareLink(p[0])), e(o.title)); a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      else { a.type = "button"; a.addEventListener("click", function(){ if(p[0] === "copy") copyPost(o, en); else toInstagram(o, en); }); }
+      box.appendChild(a);
+    });
+  }
+  function copyPost(o, en){
+    copy(o.text + "\n" + shareLink("link")).then(function(c){
+      if(c) o.status("ok", en ? "✅ Text and link copied." : "✅ 文字和链接已复制。");
+      else o.status("err", (en ? "Couldn't copy. Here's the link: " : "复制失败，链接是：") + shareLink("link"));
+    });
+  }
+  function toInstagram(o, en){
+    var im = o.cover(), f = null; if(!im) return;
+    try { f = [new File([dataUrlToBlob(im.url)], im.name, { type: "image/jpeg" })]; } catch(e){ f = null; }
+    var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    function save(){
+      window.TC_WEB.download(im.url, im.name);
+      copy(o.text + "\n" + shareLink("instagram")).then(function(c){
+        o.status("ok", en ? "Cover image download started" + (c ? " and caption copied" : "") + ". Open Instagram and post it from there." : "封面图已开始下载" + (c ? "，文案已复制" : "") + "。打开 Instagram 就可以发了。");
+      });
+    }
+    if(phone && f && navigator.share && navigator.canShare && navigator.canShare({ files: f })){
+      navigator.share({ files: f }).then(function(){ o.status("ok", en ? "Share sheet opened." : "已打开系统分享。"); }, function(e){ if(!e || e.name !== "AbortError") save(); });
+      o.status("", en ? "Choose Instagram in the share sheet." : "请在系统分享里选 Instagram。");
+    } else save();
+  }
   window.TC_WEB = {
     board: board,
+    socialRow: socialRow,
     unlockUrl: TIP_URL,
     replayLocked: function(){ return !!this.unlockUrl && !raw("replayPaid"); },
     beforeReplay: function(lang, code){
