@@ -73,11 +73,11 @@ D.COUNTRIES = [
 
 D.NAMES = {
   zh:{ cjk:true,
-       m:["子豪","浩然","宇轩","一鸣","嘉豪","博文","俊杰","天佑","思远","明哲","晨阳","泽宇","子墨","景行","奕辰","沐阳","皓轩","承泽","书恒","弘毅","睿哲","亦凡"],
-       f:["欣怡","子涵","雨桐","诗琪","梓萱","可欣","一诺","佳怡","思彤","若曦","婉清","语嫣","安然","书瑶","静姝","沐晴","以宁","芷若","梦琪","晓萌","心悦","舒窈"],
+       m:["子恒","浩然","宇轩","一鸣","嘉言","博文","俊熙","天朗","思远","明哲","晨阳","泽宇","子墨","景行","奕辰","沐阳","皓轩","承泽","书恒","弘毅","睿哲","亦舟"],
+       f:["欣怡","子衿","雨桐","诗琪","梓萱","可欣","一诺","佳怡","思彤","若曦","婉清","语嫣","安然","书瑶","静姝","沐晴","以宁","芷若","梦琪","晓萌","心悦","舒窈"],
        l:["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","马","朱","胡","郭","林","何","高","罗","郑","梁","谢","宋","唐","许","韩","冯","邓","曹","彭","曾"],
-       mR:["Zihao","Haoran","Yuxuan","Yiming","Jiahao","Bowen","Junjie","Tianyou","Siyuan","Mingzhe","Chenyang","Zeyu","Zimo","Jingxing","Yichen","Muyang","Haoxuan","Chengze","Shuheng","Hongyi","Ruizhe","Yifan"],
-       fR:["Xinyi","Zihan","Yutong","Shiqi","Zixuan","Kexin","Yinuo","Jiayi","Sitong","Ruoxi","Wanqing","Yuyan","Anran","Shuyao","Jingshu","Muqing","Yining","Zhiruo","Mengqi","Xiaomeng","Xinyue","Shuyao"],
+       mR:["Ziheng","Haoran","Yuxuan","Yiming","Jiayan","Bowen","Junxi","Tianlang","Siyuan","Mingzhe","Chenyang","Zeyu","Zimo","Jingxing","Yichen","Muyang","Haoxuan","Chengze","Shuheng","Hongyi","Ruizhe","Yizhou"],
+       fR:["Xinyi","Zijin","Yutong","Shiqi","Zixuan","Kexin","Yinuo","Jiayi","Sitong","Ruoxi","Wanqing","Yuyan","Anran","Shuyao","Jingshu","Muqing","Yining","Zhiruo","Mengqi","Xiaomeng","Xinyue","Shuyao"],
        lR:["Wang","Li","Zhang","Liu","Chen","Yang","Zhao","Huang","Zhou","Wu","Xu","Sun","Ma","Zhu","Hu","Guo","Lin","He","Gao","Luo","Zheng","Liang","Xie","Song","Tang","Xu","Han","Feng","Deng","Cao","Peng","Zeng"] },
   en:{ m:["Jack","Liam","Noah","Ethan","Mason","Lucas","Oliver","Henry","Owen","Ryan","Tyler","Caleb","Miles","Grant","Logan","Wyatt","Connor","Dylan","Brandon","Cole","Hunter","Reid"],
        f:["Emma","Olivia","Ava","Mia","Chloe","Grace","Ella","Lily","Zoe","Ruby","Hannah","Claire","Maya","Nora","Paige","Sienna","Harper","Quinn","Brooke","Tessa","Avery","Jenna"],
@@ -384,7 +384,8 @@ D.FOCUS = {
   rest:  { zh:"休养", en:"Recover",   play:0.15, grow:0.6,  inj:0.45, pop:0.9, tip:"少打小比赛（大满贯照打）：伤病风险减半、受伤好得更快，休养一年职业寿命约加 0.3 年；代价是积分少、成长慢", tipEn:"Fewer small events (you still play the Slams): half the injury risk, faster recovery, and about 0.3 extra career years per year of rest. Costs ranking points and growth" },
   biz:   { zh:"商业", en:"Commercial",   play:0.40, grow:0.6,  inj:0.9,  pop:1.8, tip:"多参加商业活动，人气和赞助更高", tipEn:"More commercial work: higher popularity and sponsorship." },
   study: { zh:"学业", en:"Studies",   play:0.45, grow:0.85, inj:0.9,  pop:1.0, tip:"NCAA 期间兼顾课程", tipEn:"Keep up with classes during NCAA." },
-  big:   { zh:"只打大赛", en:"Big events only", play:0.9, grow:0.9, inj:0.7, pop:1.1, tip:"只打大满贯、总决赛、奥运、重点 1000 赛和主场比赛（一年约 8–10 站）：身体消耗小，职业生涯更长；排名看大赛成绩", tipEn:"Slams, Year-End Finals, Olympics, the key 1000s and home events only (about 8–10 a year): less wear, longer career; your ranking rides on big-event results." }
+  big:   { zh:"只打大赛", en:"Big events only", play:0.9, grow:0.9, inj:0.7, pop:1.1, tip:"只打大满贯、总决赛、奥运、1000 赛和团体赛，不打 500 和 250：身体消耗小，职业生涯更长；排名看大赛成绩", tipEn:"Only the Slams, Year-End Finals, Olympics, 1000s and team events, no 500s or 250s: less wear, longer career; your ranking rides on big-event results." },
+  fill:  { zh:"补齐缺项", en:"Fill the gap", play:0.6, grow:0.95, inj:0.95, pop:1.0, tip:"只差一两站就集齐：赛程优先那几站，赛前两周不打小比赛、专门备战，状态小幅提升，不保证夺冠", tipEn:"One or two trophies short of the set: those events come first, no small events for two weeks before, and a slight boost when you get there. No guarantees." }
 };
 
 D.SPEND = {
@@ -440,8 +441,8 @@ D.ONEOFF = [
   { k:"camp",    zh:"季前集训营", en:"Preseason camp",   cost:8000,    per:"year", lim:1, tip:"训练重点提升（每年一次）", tipEn:"Boosts your training focus (once a year)" },
   { k:"spa",     zh:"理疗疗养周", en:"Recovery week",   cost:6000,    per:"year", lim:1, tip:"休息一周，之后两个月伤病风险减半（每年一次）", tipEn:"A week off; half the injury risk for the next two months (once a year)" },
   { k:"gig",     zh:"商业站台", en:"Sponsor appearance",     cost:0,       per:"year", lim:1, tip:"出席一场商业活动赚一笔，人气越高赚得越多；占用一周（每年一次）", tipEn:"Get paid for a commercial event; bigger name, bigger fee. Takes a week (once a year)" },
-  { k:"charity", zh:"成立慈善基金", en:"Start a charity foundation", cost:500000,  per:"once", grp:"give", tip:"人气大涨，结局留名（一生一次）", tipEn:"Big popularity boost and a line in your legacy (once per career)" },
-  { k:"academy", zh:"创办网球学院", en:"Open a tennis academy", cost:3000000, per:"once", grp:"give", tip:"人气大涨，退役后的事业（一生一次）", tipEn:"Big popularity boost and a business after you retire (once per career)" }
+  { k:"charity", zh:"成立慈善基金", en:"Start a charity foundation", cost:500000,  per:"once", grp:"give", tip:"人气大涨，结局留名（一生一次）；之后每年按比例自动捐款，可以抵税", tipEn:"Big popularity boost and a line in your legacy (once per career); afterwards a share of your income is donated each year, tax-deductible" },
+  { k:"academy", zh:"创办网球学院", en:"Open a tennis academy", cost:3000000, per:"once", grp:"give", tip:"人气大涨，退役后的事业（一生一次）；头两年每年投入 $300,000，之后开始盈利", tipEn:"Big popularity boost and a business after you retire (once per career); costs $300,000 a year for two years, then turns a profit" }
 ];
 D.LUXURY = [
   { k:"trip",    zh:"环球旅行", en:"World trip",       cost:80000,    rep:true },
@@ -453,7 +454,9 @@ D.LUXURY = [
   { k:"yacht",   zh:"游艇", en:"Yacht",           cost:5000000 },
   { k:"museum",  zh:"个人网球博物馆", en:"Personal tennis museum", cost:2000000,  pop:1 },
   { k:"center",  zh:"私人训练中心", en:"Private training center",   cost:1500000 },
-  { k:"jet", e:"✈️",     zh:"私人飞机", en:"Private jet",       cost:20000000 }
+  { k:"jet", e:"✈️",     zh:"私人飞机", en:"Private jet",       cost:20000000 },
+  { k:"tech",    zh:"投资科技公司", en:"Back a tech startup", cost:2000000 },
+  { k:"event",   zh:"赛事股份", en:"Stake in a tournament", cost:10000000 }
 ];
 D.LUX_BK = {
   parents: { k:"mnt",  d:1.0, t:"爸妈搬进了新房子，再也不用为你操心。你在关键分上前所未有地放松。", tEn:"Mom and Dad moved into their new house and stopped worrying about you. You've never been calmer on big points." },
@@ -613,7 +616,7 @@ D.ACHIEVEMENTS = [
   { k:"tourTitle", e:"🏆",   zh:"巡回赛冠军", en:"Tour champion",     d:"拿到 250 赛及以上冠军", dEn:"Win a title at 250 level or above" },
   { k:"top100", e:"💯",      zh:"百强之一", en:"Top 100",       d:"世界排名进入前 100", dEn:"Reach the world top 100" },
   { k:"top10", e:"🔟",       zh:"十大高手", en:"Top 10",       d:"世界排名进入前 10", dEn:"Reach the world top 10" },
-  { k:"no1", e:"👑",         zh:"世界第一", en:"World No. 1",       d:"登上世界第一", dEn:"Become world No. 1" },
+  { k:"no1", e:"🔝",         zh:"世界第一", en:"World No. 1",       d:"登上世界第一", dEn:"Become world No. 1" },
   { k:"slam", e:"🎾",        zh:"大满贯冠军", en:"Slam champion",     d:"拿到大满贯单打冠军", dEn:"Win a Grand Slam singles title" },
   { k:"career", e:"💎",      zh:"全满贯", en:"Career Grand Slam",         d:"四大满贯都拿过冠军", dEn:"Win all four Slams" },
   { k:"slam10", e:"🐐",      zh:"十冠王", en:"Ten-Slam club",         d:"拿到 10 个大满贯", dEn:"Win 10 Slams" },
@@ -621,7 +624,7 @@ D.ACHIEVEMENTS = [
   { k:"olyGold", e:"🥇",     zh:"奥运金牌", en:"Olympic gold",       d:"拿到奥运会单打金牌", dEn:"Win Olympic singles gold" },
   { k:"dslam", e:"🤝",       zh:"双打大满贯", en:"Doubles Slam",     d:"拿到大满贯双打冠军", dEn:"Win a Grand Slam doubles title" },
   { k:"dblTop10", e:"👯",    zh:"双打专家", en:"Doubles specialist",       d:"双打排名进入前 10", dEn:"Reach the doubles top 10" },
-  { k:"goldSlam", e:"🥇",    zh:"金满贯", en:"Golden Slam",         d:"四大满贯都拿过冠军，再加一枚奥运单打金牌", dEn:"Win all four Slams plus Olympic singles gold" },
+  { k:"goldSlam", e:"💫",    zh:"金满贯", en:"Golden Slam",         d:"四大满贯都拿过冠军，再加一枚奥运单打金牌", dEn:"Win all four Slams plus Olympic singles gold" },
   { k:"masters", e:"👑",     zh:"金大师 / 金皇冠", en:"Golden Masters",  d:"集齐全部 1000 赛的冠军", dEn:"Win every 1000-level event at least once" },
   { k:"ncaa", e:"🎓",        zh:"全美大学冠军", en:"NCAA champion",   d:"拿到 NCAA 单打冠军", dEn:"Win the NCAA singles title" },
   { k:"junior", e:"🌱",      zh:"青少年大满贯", en:"Junior Grand Slam",     d:"拿到青少年大满贯冠军", dEn:"Win a Junior Grand Slam title" },
@@ -634,7 +637,21 @@ D.ACHIEVEMENTS = [
   { k:"comeback", e:"🌈",    zh:"风波之后", en:"Back from the ban",       d:"误服禁药被禁赛，复出后又打了一年以上", dEn:"Come back from an accidental doping ban and play on for more than a year" },
   { k:"jet", e:"✈️",         zh:"空中飞人", en:"Jet-setter",       d:"买下私人飞机", dEn:"Buy a private jet" },
   { k:"giver", e:"💗",       zh:"回馈网球", en:"Giving back",       d:"同时成立慈善基金和网球学院", dEn:"Start both a charity foundation and a tennis academy" },
-  { k:"pastLife", e:"🔮",    zh:"前世今生", en:"Past lives",       d:"在赛场上遇到「上一局的自己」", dEn:"Meet your self from a previous run on court" }
+  { k:"pastLife", e:"🔮",    zh:"前世今生", en:"Past lives",       d:"在赛场上遇到「上一局的自己」", dEn:"Meet your self from a previous run on court" },
+  { k:"triple", e:"🎯", zh:"三线冠军", en:"Triple threat", d:"单打、双打、混双都拿过大满贯", dEn:"Win Slams in singles, doubles and mixed" },
+  { k:"teamCup", e:"🏅", zh:"为国捧杯", en:"For the team", d:"拿到任意一项团体赛冠军", dEn:"Win any team championship" },
+  { k:"allSurf", e:"🗺", zh:"全场地", en:"All-court champion", d:"硬地、红土、草地都拿过大满贯单打冠军", dEn:"Win singles Slams on hard, clay and grass" },
+  { k:"city5", e:"🏰", zh:"一城之主", en:"King of the city", d:"同一站巡回赛单打夺冠 5 次", dEn:"Win the same tour event five times in singles" },
+  { k:"horse", e:"🐎", zh:"黑马", en:"Dark horse", d:"从资格赛打进大满贯 16 强，并且至少赢过一名种子", dEn:"Go from qualifying to the last 16 at a Slam, beating at least one seed" },
+  { k:"ageless", e:"🕰", zh:"不老传说", en:"Ageless", d:"35 岁以后拿到大满贯单打冠军", dEn:"Win a singles Slam at 35 or older" },
+  { k:"crownless", e:"🪄", zh:"无冕之王", en:"Crown without a Slam", d:"还没拿过大满贯，就登上世界第一", dEn:"Reach world No. 1 before winning a Slam" },
+  { k:"threeRU", e:"🥈", zh:"三亚", en:"Always the runner-up", d:"输掉 3 次大满贯单打决赛", dEn:"Lose three Slam singles finals" },
+  { k:"scout", e:"🔭", zh:"伯乐", en:"Star maker", d:"你的巡回教练靠你的成绩成了名帅", dEn:"Your results turn your touring coach into a star coach" },
+  { k:"couple", e:"💞", zh:"网坛CP", en:"Tennis duo", d:"和另一半一起拿到双打或团体赛冠军", dEn:"Win a doubles or team title with your partner" },
+  { k:"gala", e:"🎖", zh:"年会不停", en:"Awards season", d:"拿过 3 种不同的年度奖项", dEn:"Win three different season awards" },
+  { k:"decade", e:"🧭", zh:"十年之约", en:"Ten years together", d:"职业生涯里和同一位教练合作满 10 年", dEn:"Work with the same coach for ten years as a pro" },
+  { k:"dblCareer", e:"💠", zh:"单双全满贯", en:"Double Career Slam", d:"四大满贯的单打和双打冠军全部集齐", dEn:"Win all four Slams in both singles and doubles" },
+  { k:"hero", e:"🎆", zh:"民族英雄", en:"National hero", d:"奥运单打金牌、奥运双打金牌、混合团体赛冠军、男子或女子团体赛冠军，一生集齐", dEn:"Win Olympic gold in singles and doubles, plus the mixed team title and the men's or women's team title" }
 ];
 
 D.RARITY = [[1,0.002],[10,0.008],[50,0.03],[100,0.043],[200,0.085],[500,0.42],[1000,0.85]];

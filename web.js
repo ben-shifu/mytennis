@@ -1,5 +1,6 @@
 (function(){
-  window.TC_DEFAULT_LANG = "en";
+  window.TC_DEFAULT_LANG = /[?&]lang=zh(&|$)/.test(location.search) ? "zh" : "en";
+  var IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
   window.TC_NO_CHN_BOOST = true;
   var PREFIX = "tennisCareer:";
   function ls(){ try { var s = window.localStorage, k = PREFIX + "__t"; s.setItem(k, "1"); s.removeItem(k); return s; } catch(e){ return null; } }
@@ -17,7 +18,7 @@
   if(logCard) logCard.parentNode.id = "logCard";
   if(againCard) againCard.parentNode.id = "againCard";
   twoCols(["#vGame > .scene-card", "#attrs", "#foldFocus", "#foldMoney"], ["#logCard", "#foldHub", "#foldRank", "#foldMap"]);
-  twoCols(["#vEnd > .share-top", "#vEnd > .end-card"], ["#endHook", "#foldEndHub", "#foldEnd", "#endBoardCard", "#againCard"]);
+  twoCols(["#vEnd > .share-top", "#vEnd > .end-card"], ["#endHook", "#endAfterCard", "#foldEndHub", "#foldEnd", "#endBoardCard", "#againCard"]);
   function dataUrlToBlob(url){
     var parts = url.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg", bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
     for(var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
@@ -41,7 +42,7 @@
   }
   function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function freeReplays(){ return Number(raw("shareReplays")) || 0; }
-  function canEarn(){ return freeReplays() < 1 && raw("shareDay") !== today(); }
+  function canEarn(){ return !IN_WECHAT && freeReplays() < 1 && raw("shareDay") !== today(); }
   function earn(r){
     if((r === "shared" || r === "copied") && window.TC_WEB.replayLocked() && canEarn()){ raw("shareReplays", "1"); raw("shareDay", today()); }
     return r;
@@ -61,7 +62,7 @@
     }
     shareState.lang = lang;
     var locked = W.replayLocked(), n = freeReplays();
-    b.classList.toggle("hidden", !locked || !canEarn()); s.classList.toggle("hidden", !locked);
+    b.classList.toggle("hidden", !locked || !canEarn()); s.classList.toggle("hidden", !locked || (IN_WECHAT && n < 1));
     b.textContent = en ? "Share the game · get 1 free replay" : "分享游戏 · 得 1 次免费重玩";
     s.textContent = n > 0 ? (r === "copied" ? (en ? "Link copied, paste it to a friend. " : "链接已复制，粘贴给朋友就行。") : "") + (en ? "🎁 You have 1 free replay. Enter a code and tap Replay." : "🎁 你有 1 次免费重玩，输入开局码后点「重玩这一局」。")
       : canEarn() ? (r === "none" ? (en ? "Sharing isn't available in this browser." : "这个浏览器不支持分享。") : en ? "One free replay per day." : "每天可以得 1 次。")
@@ -83,7 +84,7 @@
     getMyRank: function(o){ return api("/me", { pid: playerId(), period: o.period }); },
     submitScore: function(o){ return api("/score", { pid: playerId(), rid: rnd(16), name: o.name, cty: o.cty, score: o.score }); }
   };
-  function shareLink(from){ return location.origin + location.pathname + "?from=" + from; }
+  function shareLink(from){ return location.origin + location.pathname + "?from=" + from + (window.TC && TC.lang === "zh" ? "&lang=zh" : ""); }
   var SOCIAL = [
     ["x", "X", function(t, u){ return "https://x.com/intent/tweet?text=" + t + "&url=" + u; }],
     ["threads", "Threads", function(t, u){ return "https://www.threads.com/intent/post?text=" + t + "&url=" + u; }],
@@ -199,7 +200,7 @@
     share: function(images, title, text){ return doShare(images, title, text).then(earn).then(function(r){ shareState(shareState.lang); return r; }); }
   };
   function doShare(images, title, text){
-      var url = location.href.split("#")[0].split("?")[0];
+      var url = location.href.split("#")[0].split("?")[0] + (window.TC && TC.lang === "zh" ? "?lang=zh" : "");
       var files = [];
       try { files = images.map(function(im){ return new File([dataUrlToBlob(im.url)], im.name, { type: "image/jpeg" }); }); } catch(e){ files = []; }
       var full = text + "\n" + url;

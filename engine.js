@@ -690,7 +690,7 @@ function payYearly(g, k){
   var prev = g.paid[k] && g.paid[k].y === g.year ? g.paid[k].tier : 0;
   if(tier <= prev) return;
   var cost = S.opts[tier].cost - S.opts[prev].cost, boost = S.opts[tier].boost - S.opts[prev].boost;
-  g.money -= cost;
+  g.money -= cost; addSpent(g, cost);
   g.paid[k] = { y: g.year, tier: tier };
   var keys = k === "equip" ? ["srv","fh","bh"] : ["mnt"];
   var gains = keys.map(function(a){ var v0 = g.p.a[a]; H.addAttr(g, a, boost); return g.p.a[a] - v0 < 0.05 ? "" : gainText(a, v0, g.p.a[a]); }).filter(Boolean);
@@ -728,9 +728,19 @@ function updateSponsor(g, quiet){
     if((g.jrank && g.jrank <= 150 && g.phase === "junior") || (g.rank && g.rank <= 400)) fedM = fed * (g.rank && g.rank <= 100 ? 3000 : 1500);
   }
   g.fedM = Math.round(fedM);
-  if(!quiet && s !== old && (s > 0 || old > 0)) log(g, s > 0 ? Z("💼 赞助合同更新：" + fmtMoney(s) + " / 年", "💼 New sponsorship deal: " + fmtMoney(s) + " / year") : Z("💼 赞助合同到期，暂时没有新的赞助商。", "💼 Your sponsorship runs out, with no new sponsor for now."), "money");
+  if(!quiet && s !== old && (s > 0 || old > 0)) log(g, s > 0 ? Z("💼 今年的日常赞助：" + fmtMoney(s) + " / 年", "💼 This year's regular sponsorship: " + fmtMoney(s) + " / year") : Z("💼 今年暂时没有日常赞助。", "💼 Your sponsorship runs out, with no new sponsor for now."), "money");
 }
-function addMoney(g, d){ g.money += d; if(d > 0) g.st.earn += d; }
+function addMoney(g, d){ g.money += d; if(d > 0) g.st.earn += d; else addSpent(g, -d); }
+function acct(g){
+  var s = g.st; if(s.spent !== undefined) return s;
+  if(!s.w && !s.l && !s.earn){ s.spon = 0; s.spent = 0; return s; }
+  s.spon = (g.yhist || []).reduce(function(a, y){ return a + (y.spon || 0); }, 0) + (g.flags.megaSum || 0);
+  s.spent = Math.max(0, D.FAMILY[g.fam].fund + (s.earn || 0) - g.money - (s.tax || 0) - (g.lf && g.lf.donT || 0)); s.est = 1;
+  return s;
+}
+function addSpent(g, x){ if(x > 0) acct(g).spent += x; }
+function addSpon(g, x){ acct(g).spon += x; addMoney(g, x); }
+TC.acct = acct;
 
 function evObj(g, lv, name, surf, wks, extra){
   var ev = { lv: lv, n: name, s: surf, wks: wks || 1 };
@@ -888,10 +898,23 @@ function slamSoon(g){ var cal = calOf(g); for(var d = 1; d <= 2; d++){ var w = (
 
 function skip250(g, lv, c, n, year){ return !!g.rank && g.rank <= 10 && lv === "T250" && c !== g.country && !(g.wonEv && g.wonEv[n] === year - 1); }
 function skipQ(g, lv, entry){ return entry === "q" && lv === "T500" && !!g.rank && g.rank <= D.LEVELS.T250.cut; }
-function wantM(g, ev){
-  if(ev.lv !== "T1000") return false;
-  var M = masters(g, g.dblMode === "double"); return M.all.indexOf(ev.n) >= 0 && !M.won[ev.n] && M.all.length - M.n <= 4;
+function fillList(g){
+  if(g.phase !== "pro") return [];
+  var d = g.dblMode === "double", cnt = [0,0,0,0], out = [], M = masters(g, d);
+  if(d) cnt = g.dslamN || cnt; else g.slams.forEach(function(s){ cnt[s.slam]++; });
+  var ms = D.SLAM_ZH.filter(function(n, i){ return !cnt[i]; }), mm = M.all.filter(function(n){ return !M.won[n]; });
+  if(ms.length && ms.length <= 2) out = out.concat(ms);
+  if(mm.length && mm.length <= 2) out = out.concat(mm);
+  return out;
 }
+function fillHit(g, ev){ return g.focus === "fill" && (ev.lv === "SLAM" || ev.lv === "T1000") && fillList(g).indexOf(ev.lv === "SLAM" ? D.SLAM_ZH[ev.slam] : ev.n) >= 0; }
+function fillSoon(g){
+  if(g.focus !== "fill") return false;
+  var L = fillList(g), cal = calOf(g);
+  for(var d = 1; d <= 2; d++){ var c = cal[(g.wk + d) % 52]; if(c && L.indexOf(c.lv === "SLAM" ? D.SLAM_ZH[c.slam] : c.n) >= 0) return true; }
+  return false;
+}
+var PREP = 0.9;
 function needPts(g){
   if(g.focus === "rank") return true;
   var h = g.hist || [], age = ageOf(g), old = null;
@@ -916,7 +939,7 @@ function chooseEvent(g, opts, proWeight){
       if(g.rank <= 120 && (ev.lv === "CH50" || ev.lv === "CH75")) return;
     }
     if(!L.junior && g.phase === "junior" && g.jrank && g.jrank <= 10 && ev.lv === "M15") return;
-    if(!L.junior && g.focus === "big" && !(ev.lv === "SLAM" || ev.big || (L.tier >= 4 && ev.c === g.country) || wantM(g, ev))) return;
+    if(!L.junior && g.focus === "big" && ev.lv !== "SLAM" && ev.lv !== "T1000") return;
     var est = estimate(g, ev, entry);
     var w = L.junior ? 1 : proWeight;
     var v = est.pts * w * (1 + L.tier * 0.04) * (L.tier >= 4 && entry === "main" ? 2.4 : L.tier >= 4 ? 1.3 : 1);
@@ -950,8 +973,8 @@ function styleFrom(a, bh1){
   var spread = Math.max(a.srv, a.fh, a.bh, a.net, a.vari) - Math.min(a.srv, a.fh, a.bh, a.net, a.vari);
   return spread < 6 ? "allCourt" : "baseline";
 }
-function playerSide(g, dbl, partner, surf){
-  var a = {}, src = g.p.a, sm = surf ? surfMod(g, surf) : 0;
+function playerSide(g, dbl, partner, surf, plus){
+  var a = {}, src = g.p.a, sm = (surf ? surfMod(g, surf) : 0) + (plus || 0);
   KEYS.forEach(function(k){ a[k] = src[k] + sm; });
   if(g.transferUntil && absWeek(g) < g.transferUntil) a.mnt -= 3;
   a.lefty = g.p.hand === "L"; a.bh1 = g.p.bh === "1";
@@ -1038,7 +1061,7 @@ function playEvent(g, ev){
   var bo = ev.lv === "SLAM" && !women ? 5 : 3;
   var jun = !!L.junior;
   var rankNow = jun ? g.jrank : g.rank;
-  var me = playerSide(g, false, null, ev.s), mySt = playStyleNow(g);
+  var me = playerSide(g, false, null, ev.s, fillHit(g, ev) ? PREP : 0), mySt = playStyleNow(g), seedHit = null;
   var ms = 0, lostTo = null, lostStr = "", qual = false, qres = -1, finalStr = "", finalOpp = null, name0 = evName(g, ev);
   if(ev.entry === "q"){
     for(var q = 0; q < L.q; q++){
@@ -1062,6 +1085,7 @@ function playEvent(g, ev){
       if(!jun && L.tier >= 4){ edge = styleEdge(mySt, oppStyle(g, o.st)); o.ovr -= edge * D.STYLE_EDGE * (late ? 1.5 : 1); }
       var m = simMatch(g, me, sideOf(oppAttrs(g, o.ovr, o.st), false), ev.s, bo, women, false);
       ms++; g.fatigue += bo === 5 ? 3.5 : 2.5;
+      if(qual && ev.lv === "SLAM" && m.win && o.rank <= 32 && !seedHit) seedHit = o.n;
       if(late && edge && r >= L.rounds - 2) styleNote(g, ev, r, L.rounds, m.win, edge, o, mySt);
       if(!jun && (L.tier >= 4 || (L.tier === 3 && r >= L.rounds - 2))) drama(g, m, o, ev, bo);
       var tourLv = !jun && L.tier >= 4;
@@ -1089,6 +1113,7 @@ function playEvent(g, ev){
         break; }
     }
   }
+  if(seedHit && res >= L.rounds - 4 && !g.flags.horse) g.flags.horse = { y: g.year, n: evName(g, ev), o: seedHit };
   if(ev.entry === "q" && !qual) g.wStreak = 0;
   g.st.ym += ms;
   if(g.p.sx) g.p.sx[ev.s] = (g.p.sx[ev.s] || 0) + ms * 0.004;
@@ -1271,7 +1296,7 @@ function eraChamp(g, cal){
   if(!best) return;
   g.champs = g.champs || {};
   var c = g.champs[best.n] || (g.champs[best.n] = { c: best.c, s: 0, f: 0, lg: best.lg && best.real ? 1 : 0 });
-  if(isS) c.s++; else c.f++;
+  if(isS){ c.s++; c.y = g.year; } else c.f++;
 }
 function markMap(g, tier){
   var seg = segOf(g.wk), key = g.year * 10 + seg;
@@ -1296,7 +1321,7 @@ function playDoubles(g, ev, only){
     g.partner = { n: uniqueName(g, pc), c: pc, ovr: prOvr, chem: RN(g) };
   }
   var pa = oppAttrs(g, g.partner.ovr + g.partner.chem, undefined);
-  var me = playerSide(g, true, pa, ev.s);
+  var me = playerSide(g, true, pa, ev.s, fillHit(g, ev) ? PREP : 0);
   var rounds = Math.max(3, L.rounds - 1), res = 0, lost = null, ls = "";
   var field = [Math.max(1, Math.round(L.field[0] * 0.7)), L.field[1]];
   for(var i = 0; i < rounds; i++){
@@ -1320,7 +1345,7 @@ function playDoubles(g, ev, only){
   if(prize > 0){ addMoney(g, prize); g.st.prize += prize; addTaxable(g, prize); }
   var name = evName(g, ev);
   if(res === rounds){
-    g.dtt++; g.dttL = g.dttL || {}; g.dttL[ev.lv] = (g.dttL[ev.lv] || 0) + 1; if(ev.lv === "SLAM"){ g.dslams++; addPop(g, 5); g.fx = g.fx || "dslam"; g.dslamN = g.dslamN || [0,0,0,0]; g.dslamN[ev.slam]++; }
+    g.dtt++; g.dttL = g.dttL || {}; g.dttL[ev.lv] = (g.dttL[ev.lv] || 0) + 1; if(ev.lv === "SLAM"){ g.dslams++; addPop(g, 5); if(g.dblMode === "double") g.fx = "slam"; g.dslamN = g.dslamN || [0,0,0,0]; g.dslamN[ev.slam]++; }
     pushWin(g, { n: ev.n, lv: ev.lv, y: g.year, c: ev.c || null, d: 1, p: g.partner.n, s: ls });
     if(exDbl) exResolve(g, "dbl");
     log(g, Z("🏆 " + name + " 双打冠军（搭档 " + g.partner.n + "）", "🏆 " + name + " doubles champion (with " + g.partner.n + ")") + (pts ? " · +" + Math.round(pts) + Z(" 分", " pts") : "") + (prize ? " · +" + fmtMoney(prize) : ""), "title", { hl: ev.lv === "SLAM" || ev.lv === "T1000" });
@@ -1462,7 +1487,7 @@ function playDblOlympics(g, mate){
   for(var r = 0; r < 5; r++){ m = dblMatch(g, me, [1, 80], r, 5, oy.s, "OLY", r === 4); if(!m.win) break; res++; }
   if(res === 5) medal = "金牌"; else if(res === 4) medal = "银牌"; else if(res === 3){ m = dblMatch(g, me, [3, 20], 0, 1, oy.s, "OLY", false); if(m.win) medal = "铜牌"; }
   if(medal){
-    (g.dmedals = g.dmedals || []).push({ y: g.year, m: medal, a: Math.floor(ageOf(g)), p: mate.n, s: m.str, c: g.country }); addPop(g, medal === "金牌" ? 7 : 4); markMap(g, 6);
+    (g.dmedals = g.dmedals || []).push({ y: g.year, m: medal, a: Math.floor(ageOf(g)), p: mate.n, s: m.str, c: g.country }); addPop(g, medal === "金牌" ? 7 : 4); markMap(g, 6); if(medal === "金牌" && g.dblMode === "double") g.fx = "slam";
     log(g, "🥇 " + Z(oy.n + "网球双打" + medal + "！（搭档 " + mate.n + "）", oy.n + ": doubles " + medalNm(medal) + " medal! (with " + mate.n + ")"), "title", { hl: true });
   } else log(g, "👥 " + Z(oy.n + "双打：" + (res === 3 ? "第四名" : roundZh(5, res)) + "（搭档 " + mate.n + "）", oy.n + " doubles: " + (res === 3 ? "fourth place" : roundZh(5, res)) + " (with " + mate.n + ")"), "match", { hl: true });
 }
@@ -1492,7 +1517,7 @@ function playOlympics(g){
     if(mb.win){ medal = "铜牌"; g.st.w++; g.st.tw = (g.st.tw || 0) + 1; } else { g.st.l++; g.st.tl = (g.st.tl || 0) + 1; }
   }
   if(medal){
-    g.medals.push({ y: g.year, m: medal, a: Math.floor(ageOf(g)), o: lastO.n, s: lastS, c: g.country }); if(medal === "金牌") g.tt.OLY++;
+    g.medals.push({ y: g.year, m: medal, a: Math.floor(ageOf(g)), o: lastO.n, s: lastS, c: g.country }); if(medal === "金牌"){ g.tt.OLY++; g.fx = "slam"; }
     addPop(g, medal === "金牌" ? 10 : 6);
     log(g, Z("🥇 " + oy.n + "网球单打" + medal + "！", "🥇 " + oy.n + ": singles " + medalNm(medal) + " medal!"), "title", { hl: true }); markMap(g, 6); goldCheck(g);
   } else log(g, Z("🎾 " + oy.n + "：" + roundZh(6, res) + "，负 " + oppLabel(lost), "🎾 " + oy.n + ": " + roundZh(6, res) + ", lost to " + oppLabel(lost)), "match", { hl: true });
@@ -1609,6 +1634,7 @@ function step(g){
   if(canEarly(g) && !g.flags.earlyAsked){ g.flags.earlyAsked = 1; g.flags.path = 1; queue(g, "path", { early: true }); }
   if(!g.flags.base14 && age >= 13.3){ g.flags.base14 = 1; queue(g, "base14", {}); }
 
+  if(TC.life && !g.over) TC.life.before(g);
   var played = false, ms = 0, calW = calOf(g)[wk], wasOut = g.inj ? "inj" : g.ban ? "ban" : g.busy > 0 ? "busy" : "", injPart = g.inj && g.inj.part, wcW = null;
   if(g.busy > 0 && ((calW && (calW.lv === "SLAM" || calW.lv === "FINALS" || (calW.lv === "T1000" && g.phase === "pro" && g.rank && g.rank <= cutOf("T1000", calW.wks)))) || olyDue(g, wk)) && !(g.scene && absWeek(g) - g.scene.w < (g.scene.wks || 1))){ g.busy = 0; if(wasOut === "busy") wasOut = ""; }
   if(g.inj){
@@ -1684,6 +1710,7 @@ function step(g){
           if(go && !big && ((g.st.yev || 0) >= yCap || (g.segEv || 0) >= 3)) go = false;
           var lead = big ? 0 : slamSoon(g);
           if(go && lead && g.flags["lead" + lead]) go = false;
+          if(go && !big && fillSoon(g)) go = false;
           if(go && lead) g.flags["lead" + lead] = 1;
           if(go){ ms = playEvent(g, ev); played = true; g.busy = (ev.wks || 1) - 1; g.st.yev = (g.st.yev || 0) + 1; g.segEv = (g.segEv || 0) + 1; }
         }
@@ -1703,7 +1730,8 @@ function step(g){
   g.pop = clamp(g.pop + (base - g.pop) * 0.006, 0, 100);
   var mc = monthlyCost(g), mi = monthlyIncome(g);
   addTaxable(g, g.sponsor / 52);
-  addMoney(g, (mi - mc) / 4.345);
+  acct(g).spon += g.sponsor / 12 / 4.345; addSpent(g, mc / 4.345);
+  g.money += (mi - mc) / 4.345; if(mi > mc) g.st.earn += (mi - mc) / 4.345;
   if(g.money < 0) moneyTrouble(g);
   else g.debtW = 0;
   updateRanks(g);
@@ -1716,6 +1744,8 @@ function step(g){
     var items = planItems(g, nw, ny);
     if(items.some(function(it){ return it.entry; })) queue(g, "plan", { items: items, seg: segOf(nw), y: ny });
   }
+  if(g.focus === "fill" && !fillList(g).length){ g.focus = "bal"; if(!g.over) log(g, Z("🧩 缺的都补齐了，本季重心回到「均衡」。", "🧩 The set is complete. Season focus goes back to Balanced."), "info"); }
+  if(TC.life && !g.over) TC.life.after(g, played);
   nextPending(g);
   return g.newLogs;
 }
@@ -1746,8 +1776,11 @@ function newYear(g){
   g.st.ym = 0; g.st.yw = 0; g.st.yev = 0; g.fatigue = 0;
   pruneH2H(g);
   payYearly(g, "equip"); payYearly(g, "psych");
-  var taxable = (g.st.yTax || 0) - D.TAX.free; g.st.yTax = 0;
-  if(taxable > 0){ var tax = Math.round(taxable * D.TAX.rate); g.money -= tax; g.st.tax = (g.st.tax || 0) + tax; log(g, Z("🧾 缴纳上一年度税款 " + fmtMoney(tax) + "（奖金与赞助超过 $100,000 的部分按 35%）", "🧾 Paid last year's tax: " + fmtMoney(tax) + " (35% on prize money and sponsorship above $100,000)"), "money"); }
+  var don = TC.life ? TC.life.donate(g, g.st.yTax || 0) : 0;
+  var taxable = (g.st.yTax || 0) - don - D.TAX.free; g.st.yTax = 0;
+  if(taxable > 0){ var tax = Math.round(taxable * D.TAX.rate); g.money -= tax; g.st.tax = (g.st.tax || 0) + tax; log(g, Z("🧾 缴纳上一年度税款 " + fmtMoney(tax) + "（奖金与赞助超过 $100,000 的部分按 35%" + (don ? "；慈善捐款 " + fmtMoney(don) + " 已抵扣" : "") + "）", "🧾 Paid last year's tax: " + fmtMoney(tax) + " (35% on prize money and sponsorship above $100,000" + (don ? "; " + fmtMoney(don) + " in donations deducted" : "") + ")"), "money"); }
+  else if(don) log(g, Z("💗 慈善基金捐出 " + fmtMoney(don) + "。", "💗 Your foundation gives " + fmtMoney(don) + "."), "money");
+  if(TC.life) TC.life.year(g);
   updateSponsor(g);
   if(g.dblMode === "double" && g.drank) log(g, Z("📅 " + g.year + " 赛季开始 · 双打世界排名 #" + g.drank + " · 存款 " + fmtMoney(g.money), "📅 " + g.year + " season starts · Doubles world #" + g.drank + " · Savings " + fmtMoney(g.money)), "year");
   else if(g.rank) log(g, Z("📅 " + g.year + " 赛季开始 · 世界排名 #" + g.rank + " · 存款 " + fmtMoney(g.money), "📅 " + g.year + " season starts · World #" + g.rank + " · Savings " + fmtMoney(g.money)), "year");
@@ -1814,11 +1847,13 @@ function retire(g, reason){
   var t = reason === "body" ? Z("身体告诉你，是时候了。", "your body tells you it's time.") : reason === "injury" ? Z("伤病让你离开赛场超过两年，你决定告别。", "after more than two years out injured, you say goodbye.") :
           reason === "money" ? Z("长期负债让你无力负担巡回赛，你选择了退役。", "years of debt mean you can't afford the tour anymore. You retire.") : reason === "quit" ? Z("你决定放下职业网球，开始新的生活。", "you put pro tennis down and start a new life.") : Z("你宣布退役。", "you announce your retirement.");
   log(g, Z("🎬 " + Math.floor(age) + " 岁，" + t, "🎬 At " + Math.floor(age) + ", " + t), "retire", { hl: true });
+  if(TC.life) TC.life.retire(g);
   queue(g, "ask", { age: 99 });
 }
 
 function aiSeason(g){
   var age = ageOf(g), s = g.spend;
+  var keepF = g.fset ? g.focus : null;
   if(g.phase === "college") g.focus = "bal";
   else if(g.fatigue > 62) g.focus = "rest";
   else if(g.phase === "pro" && age >= 32 && (g.tt.SLAM || (g.best && g.best <= 20)) && R(g) < 0.4) g.focus = "big";
@@ -1826,6 +1861,7 @@ function aiSeason(g){
   else if(age < 15) g.focus = "tech";
   else if(age < 21) g.focus = R(g) < 0.5 ? "tech" : "bal";
   else g.focus = R(g) < 0.6 ? "rank" : "bal";
+  if(keepF && !(keepF === "study" && g.phase !== "college")) g.focus = keepF;
   var ks = KEYS.slice().sort(function(a, b){ return (g.p.a[a] - g.p.cap[a]) - (g.p.a[b] - g.p.cap[b]); });
   g.train = [ks[0]];
   var inc = monthlyIncome(g), cost = monthlyCost(g);
@@ -1916,6 +1952,7 @@ function h2h(g, o, win, x){
   if(x){
     var i = win ? 0 : 1;
     if(x.lv === "SLAM"){ (r.s || (r.s = [0, 0]))[i]++; if(x.fin) (r.f || (r.f = [0, 0]))[i]++; }
+    if(x.lv === "FINALS" && x.left === 1) r.yf = (r.yf || 0) + 1;
     if(x.u){ r.u = r.u || {}; (r.u[x.u] || (r.u[x.u] = [0, 0]))[i]++; }
     r.x = { n: x.n, y: g.year, k: x.left, w: i ? 0 : 1, s: x.s };
   }
@@ -1927,8 +1964,9 @@ function exMeet(g, o, win){
   var t, i = x.met - 1, nm = o.n;
   var TW = [Z("碰上 " + nm + "，你赢了，可赛后握手只碰了一下指尖，镜头拍得一清二楚——矛盾更深了。", "You beat " + nm + ", but the handshake was barely a fingertip, and the cameras caught it all. The feud deepens."),
             Z("又一次赢了 " + nm + "，你全程没有看对方的包厢。记者问起，你只说了句「下一个问题」。", "Another win over " + nm + ". You never once looked at their box. Asked about it, you said: \"Next question.\""),
-            Z("再胜 " + nm + "，网上吵翻了天，有人说你这场是打给前任看的。", "You beat " + nm + " again and the internet explodes. Some say that match was a message to your ex.")];
-  var TL = [Z("输给了 " + nm + "。看台上，你的前任在为对方鼓掌，网上关于你们三个人的段子又多了一轮。", "Lost to " + nm + ". Your ex was in the stands cheering for them, and the memes about the three of you keep coming."),
+            Z("再胜 " + nm + "，网上吵翻了天，有人说你这场是打给" + (x.who || "前任") + "看的。", "You beat " + nm + " again and the internet explodes. Some say that match was a message to " + (x.who || "your ex") + ".")];
+  var ez = x.who ? "你的前任 " + x.who + " " : "你的前任", ee = x.who ? "Your ex " + x.who : "Your ex";
+  var TL = [Z("输给了 " + nm + "。看台上，" + ez + "在为对方鼓掌，网上关于你们三个人的段子又多了一轮。", "Lost to " + nm + ". " + ee + " was in the stands cheering for them, and the memes about the three of you keep coming."),
             Z("又输给 " + nm + "，热搜标题写着「情场赛场双失意」，你把手机扔到了一边。", "Lost to " + nm + " again. The headline reads \"Unlucky in love, unlucky on court.\" You toss your phone aside.")];
   var CW = [Z("赢下了 " + nm + "，网前握手时你们都笑了笑，好像也没那么尴尬了。", "Beat " + nm + ". You both smiled at the net. Maybe it's not so awkward after all."), Z("又赢了 " + nm + "，赛后对方拍了拍你的肩膀：「下次我会赢回来。」", "Beat " + nm + " again. Afterwards they patted your shoulder: \"I'll get you next time.\"")];
   var CL = [Z("输给了 " + nm + "，赛后你走过去说了句「打得好」，这次是真心的。", "Lost to " + nm + ". You walked over and said \"well played,\" and this time you meant it."), Z("又输给 " + nm + "，你在更衣室里给自己打气：至少这次没人拿你开玩笑了。", "Lost to " + nm + " again. In the locker room you remind yourself: at least nobody's joking about it anymore.")];
@@ -2025,7 +2063,7 @@ function summary(g){
     title: titleNm(st, sh), styleKey: st, shapeKey: sh, slamBest: g.slamBest.slice(),
     msg: g.msg, stars: g.log.filter(function(e){ return e.s; }).map(function(e){ return { a: e.a, t: e.t }; }),
     cohort: cohortFates(g), score: score(g), seed: g.seed, ncaa: !!g.flags.ncaa, degree: !!g.flags.degree,
-    academy: !!g.flags.academy, charity: g.flags.charity || 0, tax: g.st.tax || 0,
+    academy: !!g.flags.academy, charity: g.flags.charity || 0, tax: g.st.tax || 0, spon: Math.round(acct(g).spon), spent: Math.round(g.st.spent), est: g.st.est || 0, exm: g.st.exm || 0,
     tw: g.st.tw || 0, tl: g.st.tl || 0, eulogy: eulogy(g), msgQ: g.msgQ || {},
     dw: g.st.dw || 0, dl: g.st.dl || 0, dblMode: mainRole(g) === "double" ? "double" : g.dbest ? "both" : "single", rec: g.rec || null, rivals: rivals(g),
     megaSum: g.flags.megaSum || 0, megaAge: g.flags.megaAge || 0,
@@ -2036,6 +2074,7 @@ function summary(g){
     height: g.p.height, hand: g.p.hand, bh: g.p.bh, style: playstyleNm(playStyleNow(g)),
     ye1: g.st.ye1 || 0, calSlam: g.st.calSlam || 0, golden: !!g.st.golden, maxStreak: g.st.maxStreak || 0,
     careerSlam: g.flags.careerSlam || 0, careerGold: g.flags.careerGold || 0, masters: g.flags.masters || 0, mastersNm: mastersNm(g), m1000: masters(g).n, m1000All: masters(g).all.length, sun: g.st.sun || 0, dwk1: g.st.dwk1 || 0, beatLegend: g.flags.beatLegend || null,
+    lf: TC.life ? TC.life.sum(g) : null, homeC: TC.homeOf(g),
     firstYear: g.birthYear + 12, lastYear: g.over ? g.over.y : g.year, gender2: g.gender, proYear: g.proY || null, replay: !!g.replay
   };
 }
@@ -2054,7 +2093,7 @@ function playstyleNm(k){ if(D.playstyleName) return D.playstyleName(k); return (
 function cohortAlive(age){ return curve(D.COHORT_ALIVE.map(function(x){ return [x[0], x[1]]; }), age); }
 
 var H = {
-  R: R, RN: RN, RI: RI, pick: pick, clamp: clamp, log: log, queue: queue, addPop: addPop, addMoney: addMoney,
+  R: R, RN: RN, RI: RI, pick: pick, clamp: clamp, log: log, queue: queue, addPop: addPop, addMoney: addMoney, addSpon: addSpon, addSpent: addSpent,
   curR: curR, curBest: curBest, fmtMoney: fmtMoney, ageOf: ageOf, ovrOf: ovrOf, attrZh: attrZh, genName: genName, randCountry: randCountry,
   cName: cName, retire: retire, KEYS: KEYS, absWeek: absWeek, playEvent: playEvent, playOlympics: playOlympics, playDblOlympics: playDblOlympics,
   updateSponsor: updateSponsor, monthlyCost: monthlyCost, monthlyIncome: monthlyIncome, markMap: markMap,
@@ -2063,10 +2102,12 @@ var H = {
     if(d > 0) raiseAttr(g, k, d);
     else g.p.a[k] = clamp(g.p.a[k] + d, 10, 99);
   },
-  countryOf: countryOf
+  countryOf: countryOf, hashSeed: hashSeed, playerSide: playerSide, simMatch: simMatch, sideOf: sideOf, oppAttrs: oppAttrs, curve: curve, winApprox: winApprox, npcAtRank: npcAtRank,
+  addTaxable: addTaxable, h2h: h2h, wpick: wpick, playsDbl: playsDbl, olyMate: olyMate, npcAge: npcAge, legendOvr: legendOvr, evName: evName, rivals: rivals, ctyName: ctyName, slamNm: slamNm, roundZh: roundZh, titleNm: titleNm,
+  nameFor: function(g, c, gd){ var sv = g.gender, n; g.gender = gd; n = uniqueName(g, c); g.gender = sv; return n; }
 };
 
-TC.cutOf = cutOf; TC.qcutOf = qcutOf; TC.homeOf = homeOf; TC.fixHome = fixHome; TC.ooLeft = ooLeft; TC.ooUse = ooUse; TC.rivals = rivals; TC.fixNames = fixNames; TC.backfillRec = backfillRec; TC.dedupeLives = dedupeLives; TC.condition = condition; TC.canEarly = canEarly; TC.mainRole = mainRole; TC.roundZh = roundZh; TC.slamNm = slamNm;
+TC.fillList = fillList; TC.cutOf = cutOf; TC.qcutOf = qcutOf; TC.homeOf = homeOf; TC.fixHome = fixHome; TC.ooLeft = ooLeft; TC.ooUse = ooUse; TC.rivals = rivals; TC.fixNames = fixNames; TC.backfillRec = backfillRec; TC.dedupeLives = dedupeLives; TC.condition = condition; TC.canEarly = canEarly; TC.mainRole = mainRole; TC.roundZh = roundZh; TC.slamNm = slamNm;
 TC.newGame = newGame;
 TC.step = step;
 TC.choose = choose;

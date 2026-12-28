@@ -26,10 +26,39 @@ function cohortFriend(g){
   var f = TC.cohortFates ? TC.cohortFates(g) : [];
   return f.length ? f[0].n : null;
 }
-function retiredFriend(g){ var me = TC.ageOf(g); for(var i = 0; i < (g.cohort || []).length; i++){ var n = g.npc[g.cohort[i]]; if(n && n.ra < me - 1) return n.n; } return null; }
 function money(H, x){ return H.fmtMoney(x); }
 function dz(g){ return g.dblMode === "double" ? "双打" : ""; }
 function de(g){ return g.dblMode === "double" ? "doubles " : ""; }
+function slamsOf(g){ var d = TC.mainRole(g) === "double", n = d ? (g.dslamN || [0, 0, 0, 0]).slice() : [0, 0, 0, 0]; if(!d) g.slams.forEach(function(s){ n[s.slam]++; }); return n; }
+function proudest(g){
+  var d = TC.mainRole(g) === "double", n = slamsOf(g), sum = n.reduce(function(a, b){ return a + b; }, 0), best = d ? g.dbest : g.best, i = n.indexOf(Math.max.apply(null, n)), med = (d ? g.dmedals : g.medals) || [], T = g.tt.SLAM + g.tt.FINALS + g.tt.T1000 + g.tt.T500 + g.tt.T250;
+  var gold = med.some(function(m){ return m.m === "金牌"; });
+  if(sum && n.every(function(x){ return x > 0; })) return Z("四大满贯，你一座都不会落下", "You'll win all four Slams. Every one");
+  if(gold) return Z("你会站上奥运会最高的领奖台", "You'll stand on top of the Olympic podium");
+  if(sum) return Z("你会捧起" + D.slamName(i, !!g.alias) + "的奖杯，是真的", "You'll lift the " + D.slamName(i, !!g.alias) + " trophy. For real");
+  if(best === 1) return Z("有一天，你会是世界第一", "One day you'll be No. 1 in the world");
+  if(g.flags.horse) return Z("没人看好你的那次，你赢到了最后 16 个人", "The time nobody believed in you, you'll reach the last 16");
+  if(g.flags.beatLegend) return Z("你会赢 " + g.flags.beatLegend.n + "，别太早庆祝", "You'll beat " + g.flags.beatLegend.n + ". Don't celebrate too early");
+  if(best && best <= 10) return Z("你会成为全世界最好的十个人之一", "You'll be one of the ten best in the world");
+  if(!d && T) return Z("你会拿到冠军，那天记得多笑一会儿", "You'll win a title. Smile a little longer that day");
+  if(best && best <= 100) return Z("你真的会打进世界前一百", "You really will make the top 100");
+  return "";
+}
+function regret(g){
+  var d = TC.mainRole(g) === "double", n = slamsOf(g), sum = n.reduce(function(a, b){ return a + b; }, 0), best = d ? g.dbest : g.best, bestR = Math.max.apply(null, (d ? g.dslamBest : g.slamBest) || [-1]), miss = [0, 1, 2, 3].filter(function(i){ return !n[i]; }), h = g.lf && g.lf.hard, rv = TC.H.rivals(g).rival;
+  var fin = !d && g.rec ? g.rec.s.fin.reduce(function(a, x){ return a + x[1]; }, 0) : 0;
+  if(sum && miss.length === 1) return Z("就差" + D.slamName(miss[0], !!g.alias) + "那一座，记得多练练那片场地", "Only " + (miss[0] === 2 && !g.alias ? "" : "the ") + D.slamName(miss[0], !!g.alias) + " got away. Practice a little more on that surface");
+  if(!sum && bestR === 6) return Z("那场大满贯决赛会输，别怪自己", "You'll lose that Slam final. Don't blame yourself");
+  if(!sum && best === 1) return Z("当上世界第一那天，也别忘了那座大满贯", "Even at No. 1, keep chasing that Slam");
+  if(!sum && bestR === 5) return Z("离大满贯决赛只差一场，再勇敢一点", "One win short of a Slam final. Be a little braver");
+  if(best && best > 1 && best <= 3) return Z("离世界第一只差一步，下次别回头看", "One step from No. 1. Next time, don't look back");
+  if(h && h.w >= 20) return Z(h.a + " 岁那年会受重伤，慢慢来，别急着回去", "You'll be badly hurt at " + h.a + ". Take your time coming back");
+  if(fin >= 3) return Z("会输掉 " + fin + " 场大满贯决赛，每一场都值得", "You'll lose " + fin + " Slam finals. Every one is worth it");
+  if(rv && rv.t >= 12) return Z("你会遇到 " + rv.n + "，好好珍惜这个对手", "You'll meet " + rv.n + ". Treasure a rival like that");
+  if(best && best > 10 && best <= 20) return Z("离前十只差一点，那几场硬仗再咬咬牙", "So close to the top 10. Hang on a little longer in the tough ones");
+  if(best && best > 100 && best <= 150) return Z("离前一百只差一点，别太早说累", "So close to the top 100. Don't say you're tired too soon");
+  return "";
+}
 function buildAsk(g, age, H){
   var cz = homeName(g, H), fam = g.fam, dm = age === 99 ? TC.mainRole(g) === "double" : g.dblMode === "double", rank = dm ? g.drank : g.rank, best = dm ? g.dbest : g.best, slams = dm ? g.dslams || 0 : g.tt.SLAM, DZ = dm ? "双打" : "", DE = dm ? "doubles " : "";
   var wk = g.p.weapon, weapon = H.attrZh(g.p.weapon), idol = idolOf(g, H), friend = cohortFriend(g);
@@ -51,6 +80,10 @@ function buildAsk(g, age, H){
   } else if(age === 18){
     if(g.inj){ q = Z("18 岁生日是在康复中心过的，" + g.inj.part + "的伤还没好。你最怕什么？", "You spend your 18th birthday in rehab; the " + TC.injPartName(g.inj.part) + " injury still hasn't healed. What scares you most?");
       a = [Z("怕伤好了，状态回不来", "That my game won't come back after the injury"), Z("怕被同龄人甩开", "Falling behind my peers"), Z("不怕，伤病只是逗号", "Nothing. An injury is a comma, not a full stop"), Z("怕让家里白白花钱", "That my family's money was wasted on me")]; }
+    else if(g.phase === "pro"){ var yp = g.year - (g.proY || g.year), rk = rank ? Z("，" + DZ + "世界排名第 " + rank, ", ranked " + DE + "No. " + rank + " in the world") : "";
+      q = Z("18 岁，同龄人刚要选择去向，你已经" + (yp >= 1 ? "在职业赛场打了" + (yp === 1 ? "一年" : yp === 2 ? "两年" : " " + yp + " 年") : "是职业球员了") + rk + "。现在最怕什么？",
+        "Age 18. Your friends are only now deciding what comes next, and you " + (yp >= 1 ? "already have " + (yp === 1 ? "a year" : yp === 2 ? "two years" : yp + " years") + " on the pro tour" : "are already a pro") + rk + ". What scares you most now?");
+      a = [Z("怕成长跟不上期待", "Not improving as fast as people expect"), Z("怕年纪轻轻就受大伤", "A serious injury this early"), Z("什么都不怕，这才刚开始", "Nothing. This is only the beginning"), Z("怕错过了普通人的 18 岁", "Missing out on being a normal 18-year-old")]; }
     else if(g.jrank && g.jrank <= 10 || (rank && rank <= 300)){ q = Z("18 岁，你" + (g.jbest ? "曾是青少年世界第 " + g.jbest : "已经打进职业前 300") + "，所有人都说你是下一个巨星。你最怕什么？",
         "Age 18. " + (g.jbest ? "You were junior world No. " + g.jbest : "You're already inside the pro top 300") + ", and everyone says you're the next big thing. What scares you most?");
       a = [Z("怕配不上这些期待", "Not living up to the hype"), Z("怕在职业赛场被一波带走", "Getting blown off court by the pros"), Z("什么都不怕，就等这一天", "Nothing. I've waited for this day"), Z("怕身体跟不上野心", "My body not keeping up with my ambition")]; }
@@ -85,9 +118,9 @@ function buildAsk(g, age, H){
     else if(reason === "injury") q = Z("伤病带走了你的网球，" + ra + " 岁的你在病床上做了决定。", "Injury took tennis from you. At " + ra + ", you made the call from a hospital bed. ") + tail;
     else if(reason === "quit") q = Z(ra + " 岁，你决定换一种活法。", "At " + ra + ", you decide to live a different life. ") + tail;
     else q = Z("最后一场比赛结束，" + (best ? "" + DZ + "最高世界第 " + best + " 的你" : "你") + "向看台挥了挥手。", "Your last match is over. " + (best ? "Career-high " + DE + "No. " + best + ", you" : "You") + " wave to the stands. ") + tail;
-    a = [slams ? Z("比你梦到的还要好", "It turns out better than you dreamed") : Z("谢谢你当年没有放弃", "Thank you for not giving up back then"),
+    a = [proudest(g) || Z("谢谢你当年没有放弃", "Thank you for not giving up back then"),
          fam === 0 ? Z("记得多给爸妈打电话", "Call Mom and Dad more often") : Z("多陪陪家人", "Spend more time with family"),
-         retiredFriend(g) ? Z("替早早离开的 " + retiredFriend(g) + " 多打了几年", "I played a few extra years for " + retiredFriend(g) + ", who left too early") : Z("输球那天，才是学东西的时候", "The days you lose are the days you learn"),
+         regret(g) || Z("输球那天，才是学东西的时候", "The days you lose are the days you learn"),
          Z("再来一次，我还选网球", "If I could do it again, I'd still choose tennis")];
   }
   return { q: q, a: a };
@@ -150,7 +183,8 @@ EV.offseason = {
   apply: function(g, p, idx, t, H){
     var KEYS = H.KEYS;
     function weakest(){ var ks = ["srv","fh","bh","net","vari"]; ks.sort(function(a, b){ return g.p.a[a] - g.p.a[b]; }); return ks[0]; }
-    if(g.brandUntil && g.year <= g.brandUntil && g.phase === "pro"){ g.fatigue += 4; H.addPop(g, 1); H.log(g, vary(g, [["📸 品牌合同：休赛期出席了一周商业活动。", "📸 Brand contract: you spent a week of the off-season on sponsor duties."], ["📸 品牌合同：拍了一周新装广告，同一个动作跳了八十次。", "📸 Brand contract: a week shooting the new kit, the same jump eighty times."], ["📸 品牌合同：跑了几座城市的门店，和球迷合影到脸僵。", "📸 Brand contract: store visits in several cities, smiling for photos until your face goes stiff."]]), "money"); }
+    var DL = g.phase === "pro" ? dealOn(g, H) : [];
+    if(DL.length){ g.fatigue += 4; H.addPop(g, 1); var dc = CATS[DL[g.year % DL.length].c] || CATS.sport; H.log(g, vary(g, [["📸 品牌合同：休赛期出席了一周商业活动。", "📸 Brand contract: you spent a week of the off-season on sponsor duties."], dc.a, ["📸 品牌合同：跑了几座城市的门店，和球迷合影到脸僵。", "📸 Brand contract: store visits in several cities, smiling for photos until your face goes stiff."]]), "money"); }
     if(idx === 3 && g.money < 25000){ idx = 1; H.log(g, Z("休赛期：钱不够去热带集训营，改为度假 + 体能。", "Off-season: not enough money for the tropical camp, so it's a holiday plus fitness instead."), "info"); }
     if(idx === 5 && g.money < 120000){ idx = 1; H.log(g, Z("休赛期：强化训练要 $120,000，钱不够，改为度假 + 体能。", "Off-season: the intensive camp costs $120,000 and you can't afford it, so it's a holiday plus fitness instead."), "info"); }
     if(idx === 5){
@@ -174,7 +208,7 @@ EV.offseason = {
     else if(idx === 1){ var b0 = g.p.a.body; H.addAttr(g, "body", 1 + (g.spend.fit ? 0.8 : 0)); g.fatigue = 0; H.log(g, vary(g, [["🏖 休赛期：度假两周，再练三周体能", "🏖 Off-season: two weeks of holiday, then three weeks of fitness"], ["🏃 休赛期：每天清晨跑沙滩，下午泡力量房", "🏃 Off-season: beach runs at dawn, weights in the afternoon"], ["🏃 休赛期：跟着田径队练了几周冲刺", "🏃 Off-season: a few weeks of sprints with a track team"], ["🚴 休赛期：换成骑车和游泳，把腿部力量重新打牢", "🚴 Off-season: cycling and swimming to rebuild your legs"]]) + Z("（" + H.gainText("body", b0, g.p.a.body) + "）。", " (" + H.gainText("body", b0, g.p.a.body) + ")."), "info"); }
     else if(idx === 2){ var ks = g.train.length ? g.train : [weakest()]; var gain = ks.map(function(k){ var v0 = g.p.a[k]; H.addAttr(g, k, g.train.length ? 1 : 1.5); return H.gainText(k, v0, g.p.a[k]); }); g.fatigue = 0; H.log(g, vary(g, [["🏖 休赛期：度假两周，再打磨技术", "🏖 Off-season: two weeks of holiday, then technical work"], ["🎯 休赛期：和教练关起门来抠动作，一筐一筐地喂球", "🎯 Off-season: behind closed doors with your coach, basket after basket"], ["🎯 休赛期：每天先看一小时录像，再上场改细节", "🎯 Off-season: an hour of video every day, then out to fix the details"], ["🎯 休赛期：找了三位风格完全不同的陪练轮流对打", "🎯 Off-season: three hitting partners with completely different styles"]]) + Z("（" + gain.join("、") + "）。", " (" + gain.join(", ") + ")."), "info"); }
     else if(idx === 3){ H.addMoney(g, -25000); g.fatigue = 0; H.addAttr(g, "body", 1); (g.train.length ? g.train : [weakest()]).forEach(function(k){ H.addAttr(g, k, 1); }); H.addAttr(g, "mnt", 0.5); g.fatigue = 0; H.log(g, vary(g, [["🌴 休赛期：去热带集训营练了一个月。", "🌴 Off-season: a month at a tropical training camp."], ["🌴 休赛期：在热带的湿热里一天两练，球衣能拧出水。", "🌴 Off-season: two sessions a day in tropical heat. You could wring out your shirt."], ["🌴 休赛期：集训营里来了好几位巡回赛球员，天天打对抗。", "🌴 Off-season: several tour players join your camp, and it's match play every day."], ["🌴 休赛期：集训营最后一天，教练组输给了你们，请全队吃了海鲜。", "🌴 Off-season: on the last day of camp the coaches lose to the players and buy everyone seafood."]]), "info"); }
-    else { H.addPop(g, 3); var m = Math.round(3000 + g.pop * (H.curR(g) && H.curR(g) <= 100 ? 2500 : 400)); H.addMoney(g, m); g.fatigue = Math.max(0, g.fatigue - 30); H.log(g, vary(g, [["📸 休赛期：商业与公益活动", "📸 Off-season: commercial and charity appearances"], ["📸 休赛期：打了几场表演赛，跑了几个品牌活动", "📸 Off-season: a few exhibitions and brand events"], ["📸 休赛期：飞了五座城市，行程比赛季还满", "📸 Off-season: five cities, a schedule busier than the season"]]) + Z("，收入 " + H.fmtMoney(m) + "。", ", earning " + H.fmtMoney(m) + "."), "money"); }
+    else { H.addPop(g, 3); var m = Math.round(3000 + g.pop * (H.curR(g) && H.curR(g) <= 100 ? 2500 : 400)); H.addSpon(g, m); g.fatigue = Math.max(0, g.fatigue - 30); H.log(g, vary(g, [["📸 休赛期：商业与公益活动", "📸 Off-season: commercial and charity appearances"], ["📸 休赛期：打了几场表演赛，跑了几个品牌活动", "📸 Off-season: a few exhibitions and brand events"], ["📸 休赛期：飞了五座城市，行程比赛季还满", "📸 Off-season: five cities, a schedule busier than the season"]]) + Z("，收入 " + H.fmtMoney(m) + "。", ", earning " + H.fmtMoney(m) + "."), "money"); }
   },
   auto: function(g, p, H){
     if(g.fatigue > 40 || H.ageOf(g) > 32) return 0;
@@ -220,16 +254,19 @@ EV.path = {
     var full = (g.jrank && g.jrank <= 100) || ovr >= 66 + D.OPP_SHIFT;
     var t0 = p.early ? Z((g.tt.JSLAM ? "你已经是青少年大满贯冠军" : "你登上过青少年世界第一") + "，经纪人建议你提前转职业：第一年有 3 张巡回赛正赛外卡，优先给本国的赛事。", (g.tt.JSLAM ? "You're already a Junior Grand Slam champion" : "You've been the junior world No. 1") + ", and your agent says it's time to turn pro early: you'd get 3 tour main-draw wildcards in your first year, home events first.") :
       Z("青少年生涯结束了" + (g.jbest ? "（最高青少年排名 #" + g.jbest + "）" : "") + "。站在 18 岁的岔路口，下一步怎么走？", "Your junior career is over" + (g.jbest ? " (career-high junior ranking #" + g.jbest + ")" : "") + ". At 18, you're at a crossroads. What's next?");
+    if(p.early) return { title: Z("人生岔路口", "Crossroads"), text: t0, options: [
+      { label: Z("转职业", "Turn pro"), sub: Z("马上开始积累职业积分和奖金；但要自己负担教练和巡回开销", "Start earning ranking points and prize money now, but you pay for your own coach and travel") },
+      { label: Z("继续打青少年", "Stay in juniors"), sub: Z("稳一点；想好了随时可以在「本季重心」里转职业", "Play it safe; you can turn pro any time from Season focus") } ] };
     return { title: Z("人生岔路口", "Crossroads"), text: t0, options: [
       { label: Z("转职业", "Turn pro"), sub: Z("马上开始积累职业积分和奖金；但要自己负担教练和巡回开销", "Start earning ranking points and prize money now, but you pay for your own coach and travel") },
       { label: Z("去美国读 NCAA", "Play NCAA college tennis in the US"), sub: ncaa ? (full ? Z("全额奖学金：四年免费的教练、体能和理疗，比赛经验和见识会让你更聪明、也更有名气；代价是晚几年冲职业排名，读书期间不能拿奖金", "Full scholarship: four years of free coaching, fitness and physio; the matches and experience make you smarter and better known. The cost: a later start on the pro rankings, and no prize money while in school") : Z("部分奖学金：同样有学校的团队和成长，代价是晚几年冲职业、不能拿奖金", "Partial scholarship: you still get the school's team and development, but a later pro start and no prize money")) : Z("没有收到录取", "No offers received"), disabled: !ncaa },
-      { label: p.early ? Z("继续打青少年", "Stay in juniors") : Z("放弃职业网球", "Give up pro tennis"), sub: p.early ? Z("稳一点；想好了随时可以在「本季重心」里转职业", "Play it safe; you can turn pro any time from Season focus") : Z("去读普通大学，网球成为爱好", "Go to a regular university; tennis becomes a hobby") }
+      { label: Z("放弃职业网球", "Give up pro tennis"), sub: Z("去读普通大学，网球成为爱好", "Go to a regular university; tennis becomes a hobby") }
     ] };
   },
   apply: function(g, p, idx, t, H){
     var ovr = H.ovrOf(g.p.a);
     var ncaa = (g.jrank && g.jrank <= 400) || ovr >= 58 + D.OPP_SHIFT || (g.rank && g.rank <= 900);
-    if(idx === 1 && !ncaa) idx = 0;
+    if(p.early){ if(idx === 1) idx = 2; } else if(idx === 1 && !ncaa) idx = 0;
     if(idx === 0){
       g.phase = "pro"; H.log(g, Z("🚀 你正式转为职业球员。", "🚀 You officially turn pro."), "info", { hl: true });
       if(p.early){ g.twc = { n: 3, until: H.absWeek(g) + 52 }; H.log(g, Z("🎟 巡回赛给了青少年冠军 3 张正赛外卡，一年内有效。", "🎟 The tour gives its junior champion 3 main-draw wildcards, good for one year."), "info", { hl: true }); }
@@ -247,7 +284,7 @@ EV.path = {
   },
   auto: function(g, p, H){
     var ovr = H.ovrOf(g.p.a);
-    if(p.early) return H.R(g) < 0.5 ? 0 : 2;
+    if(p.early) return H.R(g) < 0.5 ? 0 : 1;
     if(ovr >= 71 + D.OPP_SHIFT) return 0;
     if((g.jrank && g.jrank <= 400) || ovr >= 58 + D.OPP_SHIFT) return 1;
     return 0;
@@ -402,7 +439,7 @@ EV.olympics = {
       options: [ { label: Z("为国出战", "Play for your country"), sub: Z("人气大涨的机会", "A chance for a big popularity boost") }, { label: Z("放弃", "Skip it"), sub: Z("专心巡回赛积分", "Focus on tour points") } ] };
   },
   apply: function(g, p, idx, t, H){
-    if(idx === 0){ if(!p || !p.d || p.s) H.playOlympics(g); if(p && p.d) H.playDblOlympics(g, p.d); }
+    if(idx === 0){ if(!p || !p.d || p.s) H.playOlympics(g); if(p && p.d) H.playDblOlympics(g, p.d); if(TC.life) TC.life.olympics(g); }
     else H.log(g, Z("你放弃了奥运会。", "You skip the Olympics."), "info");
   },
   auto: function(){ return 0; }
@@ -427,11 +464,12 @@ EV.national = {
 };
 
 EV.coachQuit = {
-  render: function(g){ return { title: Z("教练要走", "Coach wants out"), text: Z("你的教练收到了另一位球员的邀请，提出要离开。", "Your coach has an offer from another player and wants to leave."), options: [
+  render: function(g, p){ var cn = TC.life && TC.life.coachName(g), pn = p && p.n ? TC.life.poNm(p) : ""; return { title: Z("教练要走", "Coach wants out"), text: cn && pn ? Z(cn + (/[A-Za-z]$/.test(cn) ? " " : "") + "约你喝咖啡，一直没动杯子。最后才说：「" + pn + (/[A-Za-z.]$/.test(pn) ? " " : "") + "的团队找过我了。」", cn + " asks you out for coffee and never touches the cup. Finally: \"" + pn + "'s team has been in touch.\"") : Z("你的教练收到了另一位球员的邀请，提出要离开。", "Your coach has an offer from another player and wants to leave."), options: [
     { label: Z("加薪挽留", "Pay more to keep them"), sub: Z("一次性 $" + (g.spend.coach >= 3 ? "40,000" : "8,000"), "One-off $" + (g.spend.coach >= 3 ? "40,000" : "8,000")) }, { label: Z("换一位新教练", "Hire a new coach"), sub: Z("适应期成长略慢", "Slightly slower progress while you adjust") }, { label: Z("先不请教练", "Go without a coach"), sub: Z("省钱", "Saves money") } ] }; },
   apply: function(g, p, idx, t, H){
-    if(idx === 0){ H.addMoney(g, g.spend.coach >= 3 ? -40000 : -8000); H.log(g, Z("🤝 你留住了教练。", "🤝 You keep your coach."), "info"); }
-    else if(idx === 1){ H.addAttr(g, "mnt", -0.5); H.log(g, Z("🔄 你换了一位新教练。", "🔄 You hire a new coach."), "info"); }
+    if(idx === 0){ H.addMoney(g, g.spend.coach >= 3 ? -40000 : -8000); var cn = TC.life && TC.life.coachName(g); H.log(g, cn && p && p.n ? Z("🤝 你留住了 " + cn + "。" + TC.life.poNm(p) + " 那边，等来的是一句「谢谢，不了」。", "🤝 You keep " + cn + ". " + TC.life.poNm(p) + " gets a polite \"thanks, but no.\"") : Z("🤝 你留住了教练。", "🤝 You keep your coach."), "info"); return; }
+    var on = TC.life && TC.life.coachName(g); if(on && p && p.n){ TC.life.poached(g, p); H.log(g, Z("💔 " + on + " 去了 " + TC.life.poNm(p) + " 的团队。", "💔 " + on + " joins " + TC.life.poNm(p) + "'s team."), "event", { hl: true }); }
+    if(idx === 1){ H.addAttr(g, "mnt", -0.5); if(TC.life) TC.life.swapCoach(g); if(g.spend.coach !== 2 || !TC.life || TC.life.coachName(g)) H.log(g, Z("🔄 你换了一位新教练。", "🔄 You hire a new coach."), "info"); }
     else { g.spend.coach = 0; H.log(g, Z("你暂时不请教练了。", "You go without a coach for now."), "info"); }
   },
   auto: function(g){ return g.money > 60000 ? 0 : 1; }
@@ -443,28 +481,70 @@ function brandAmt(g, H){
   var x = Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * k) * (g.dblMode === "double" ? 0.35 : 1) * (0.6 + g.pop / 100) * (0.8 + H.R(g) * 0.5), u = x >= 1e6 ? 100000 : 5000;
   return Math.round(x / u) * u;
 }
+function eqOpt(amt, H, nw){ return TC.life ? [{ label: Z("一半现金，一半换股份", "Half cash, half shares"), sub: Z("现在进账 " + H.fmtMoney(amt / 2) + "；", H.fmtMoney(amt / 2) + " now. ") + (nw ? Z("新公司风险大，可能涨好几倍，也可能归零，退役时揭晓", "A young company: could be worth many times more, could be zero. You find out when you retire") : Z("老牌公司比较稳，一般能涨到两倍左右，退役时揭晓", "A steady company: usually about double. You find out when you retire")) }] : []; }
+var CATS = TC.CATS = {
+  sport:  { zh:"运动品牌", en:"sportswear brand", t:["一家运动品牌想让你穿他们的球衣和球鞋", "A sportswear brand wants you in its kit and shoes"], n:["一家刚成立三年的运动品牌找到你，创始人亲自背来了一箱样鞋", "A sportswear brand that's only three years old finds you. The founder turns up in person with a box of sample shoes"],
+    a:["📸 品牌合同：拍了一周新装广告，同一个动作跳了八十次。", "📸 Brand contract: a week shooting the new kit, the same jump eighty times."] },
+  drink:  { zh:"饮品品牌", en:"drinks brand", t:["一家饮品品牌想把你的名字印在瓶身上", "A drinks brand wants your name on the bottle"], n:["一家刚起步的气泡水公司找到你，说全公司都在看你的比赛", "A brand-new sparkling water company finds you. The whole office, they say, watches your matches"],
+    a:["📸 饮品合同：拍了一周广告，一天喝了三十杯，还要每次都像第一口。", "📸 Drinks contract: a week of filming, thirty glasses a day, each one meant to look like the first sip."] },
+  fashion:{ zh:"时尚品牌", en:"fashion brand", t:["一家时尚品牌看中了你入场时的样子，想请你走秀、拍大片", "A fashion brand likes the way you walk on court, and wants you for its shows and campaigns"], n:["一位刚独立的年轻设计师找到你，想把你的比赛服改成日常能穿的样子", "A young designer who has just gone solo wants to turn your match wear into something for every day"],
+    a:["📸 时尚合同：去看了两场秀，拍了一组大片，学会了怎么站着不动。", "📸 Fashion contract: two shows, one photo shoot, and you've learned how to stand perfectly still."] },
+  beauty: { zh:"美妆品牌", en:"beauty brand", t:["一家美妆品牌想请你代言，广告语是「打满三盘也不脱妆」", "A beauty brand wants you as its face. The slogan: \"Still on at match point\""], n:["一个新的美妆品牌找到你，产品只有一支口红，颜色叫「赛点」", "A new beauty brand finds you. It makes exactly one lipstick, in a shade called Match Point"],
+    a:["📸 美妆合同：拍了一周广告，化妆师说你是第一个在椅子上睡着的代言人。", "📸 Beauty contract: a week of filming. The makeup artist says you're the first ambassador to fall asleep in the chair."] },
+  skin:   { zh:"护肤品牌", en:"skincare brand", t:["一家护肤品牌想请你代言防晒霜，说没有人比你晒得更久", "A skincare brand wants you for its sunscreen. Nobody, they say, spends longer in the sun"], n:["一家新的护肤品牌找到你，创始人是位皮肤科医生，也是你的球迷", "A new skincare brand finds you. The founder is a dermatologist, and a fan"],
+    a:["📸 护肤合同：在沙滩上拍了一周防晒广告，结果自己晒伤了。", "📸 Skincare contract: a week on the beach filming a sunscreen ad. You get sunburned."] },
+  watch:  { zh:"腕表品牌", en:"watch brand", t:["一家腕表品牌想让你捧杯的时候，手腕上戴着他们的表", "A watch brand wants its watch on your wrist when you lift the trophy"], n:["一家新的智能手表公司找到你，想用你的训练数据做一款网球手表", "A new smartwatch company wants to build a tennis watch from your training data"],
+    a:["📸 腕表合同：出席了几场晚宴，每次举杯都要记得露出左手。", "📸 Watch contract: a few gala dinners, remembering to show the wrist at every toast."] },
+  audio:  { zh:"耳机品牌", en:"headphone brand", t:["一家耳机品牌发现你每次出场都戴着耳机，想请你代言", "A headphone brand has noticed you always walk out with headphones on"], n:["几个大学生做的耳机品牌找到你，想知道你赛前都在听什么", "A headphone brand started by a few college students wants to know what you listen to before a match"],
+    a:["📸 耳机合同：公开了自己的赛前歌单，球迷吵了一个星期。", "📸 Headphone contract: you share your pre-match playlist. Fans argue about it for a week."] },
+  car:    { zh:"汽车品牌", en:"car brand", t:["一家汽车品牌想请你代言，第一支广告是把网球发进车窗", "A car brand wants you. In the first ad you serve a ball through the car window"], n:["一家新的电动车公司找到你，说第一批车里有一辆写着你的名字", "A new electric car company finds you. One of the first cars off the line, they say, has your name on it"],
+    a:["📸 汽车合同：发球进车窗的广告拍了四十七遍，碎了三块玻璃。", "📸 Car contract: forty-seven takes of serving through the car window. Three broken windows."] }
+};
+var DEAL_GAP = 156;
+function dealsOf(g, H){
+  if(!g.deals){ g.deals = []; if(g.brandUntil && g.brandUntil >= g.year) g.deals.push({ c: "sport", e: H.absWeek(g) + (g.brandUntil - g.year + 1) * 52 - g.wk }); }
+  return g.deals;
+}
+function dealOn(g, H, c){ var w = H.absWeek(g); return dealsOf(g, H).filter(function(d){ return d.e > w && (!c || d.c === c); }); }
+function sign(g, H, c, weeks){ g.deals = dealsOf(g, H).filter(function(d){ return d.c !== c; }); g.deals.push({ c: c, e: H.absWeek(g) + weeks }); }
+function offerOk(g, H, gap){ return !g.flags.brandW || H.absWeek(g) - g.flags.brandW >= gap; }
+function nextCat(g, H, big){
+  var K = big ? ["watch", "car", "fashion", "drink"] : Object.keys(CATS).filter(function(k){ return k !== (g.gender === "f" ? "skin" : "beauty"); }), used = g.flags.brandC || [];
+  if(!big && !used.length && !dealOn(g, H, "sport").length) return "sport";
+  K = K.filter(function(k){ return !dealOn(g, H, k).length && used.indexOf(k) < 0; });
+  if(!K.length) K = Object.keys(CATS).filter(function(k){ return k !== (g.gender === "f" ? "skin" : "beauty") && !dealOn(g, H, k).length && used[used.length - 1] !== k; });
+  return K[(H.hashSeed(g.seed + "|cat" + g.year) >>> 0) % K.length] || "sport";
+}
+function offered(g, H, c){ g.flags.brandW = H.absWeek(g); (g.flags.brandC = g.flags.brandC || []).push(c); }
+function catOf(p){ return CATS[p.c] || CATS.sport; }
+function newBrand(g, p, H){ if(p.nw === undefined) p.nw = TC.life && (H.hashSeed(g.seed + "|brand" + g.year) >>> 0) % 10 < 4 ? 1 : 0; return p.nw; }
 EV.mega = {
-  render: function(g, p){
+  render: function(g, p, H){
     var wan = Math.round(p.amt / 1e4).toLocaleString("en-US") + " 万美元", m = "$" + Math.round(p.amt / 1e6) + " million";
     return { title: Z("🤯 " + wan + "的大合同", "🤯 A " + m + " deal"),
-      text: p.n > 1 ? Z("经纪人半夜打来电话，声音都在抖：一家全球品牌想让你当首席代言人，五年，" + wan + "。「他们说，网球就等于你。」", "Your agent calls in the middle of the night, voice shaking: a global brand wants you as its lead ambassador. Five years, " + m + ". \"They said tennis is you.\"")
+      text: p.n > 1 || (p.c && p.c !== "sport") ? Z("经纪人半夜打来电话，声音都在抖：一家全球" + (p.c ? catOf(p).zh : "品牌") + "想让你当首席代言人，五年，" + wan + "。「他们说，网球就等于你。」", "Your agent calls in the middle of the night, voice shaking: a global " + (p.c ? catOf(p).en : "brand") + " wants you as its lead ambassador. Five years, " + m + ". \"They said tennis is you.\"")
+        : p.up ? Z("你代言的运动品牌不想等合同到期，提前找你续约：再追加五年，" + wan + "，还要为你推出个人系列。经纪人把合同推到你面前，让你自己数有几个零。", "The sportswear brand you already represent doesn't want to wait for your contract to run out. The offer: five more years, " + m + ", with your own signature line. Your agent slides it across the table and tells you to count the zeros.")
         : Z("经纪人把合同推到你面前，让你自己数有几个零。一家全球运动品牌想用五年、" + wan + "签下你，还要为你推出个人系列。", "Your agent slides the contract across the table and tells you to count the zeros. A global sportswear brand wants you for five years and " + m + ", with your own signature line."),
       options: [ { label: Z("签！", "Sign it!"), sub: Z("进账 " + wan + "，人气大涨；每年休赛期拿出一周做活动", m + " in the bank and a big popularity boost; one off-season week a year for sponsor events") },
-        { label: Z("婉拒，专心打球", "Turn it down, focus on tennis"), sub: Z("训练重点和心理提升，身边的人都惊呆了", "A boost to your training focus and mental game. Everyone around you is stunned") } ] };
+        { label: Z("婉拒，专心打球", "Turn it down, focus on tennis"), sub: Z("训练重点和心理提升，身边的人都惊呆了", "A boost to your training focus and mental game. Everyone around you is stunned") } ].concat(eqOpt(p.amt, H)) };
   },
   apply: function(g, p, idx, t, H){
     var wan = Math.round(p.amt / 1e4).toLocaleString("en-US") + " 万美元", m = "$" + Math.round(p.amt / 1e6) + " million";
-    if(idx === 0){ g.flags.megaSum = (g.flags.megaSum || 0) + p.amt; g.flags.megaAge = Math.floor(H.ageOf(g)); H.addMoney(g, p.amt); H.addPop(g, 8); g.brandUntil = g.year + 4; H.log(g, Z("🤯 你签下五年 " + wan + "的超级合同，登上了各大体育版头条。", "🤯 You sign a five-year, " + m + " deal. It's front-page sports news everywhere."), "money", { hl: true }); }
+    if(idx === 2){ TC.life.equity(g, p.amt, 0, p.c); H.log(g, Z("🚀 你没有要全部现金，一半换成了品牌方的股份。", "🚀 You take half in cash and the other half in shares of the brand."), "money"); }
+    if(idx === 0 || idx === 2){ g.flags.megaSum = (g.flags.megaSum || 0) + p.amt; g.flags.megaAge = Math.floor(H.ageOf(g)); H.addSpon(g, idx === 2 ? p.amt / 2 : p.amt); H.addPop(g, 8); var od = p.up ? dealOn(g, H, "sport")[0] : null; sign(g, H, p.c || "sport", 260 + (od ? od.e - H.absWeek(g) : 0)); H.log(g, Z("🤯 你签下五年 " + wan + "的超级合同，登上了各大体育版头条。", "🤯 You sign a five-year, " + m + " deal. It's front-page sports news everywhere."), "money", { hl: true }); }
     else { trainInstead(g, H); trainInstead(g, H); H.addAttr(g, "mnt", 1); H.log(g, Z("🙅 你婉拒了 " + wan + "的合同：「我只想好好打球。」", "🙅 You turn down " + m + ": \"I just want to play tennis.\""), "event", { hl: true }); }
   },
   auto: function(){ return 0; }
 };
 EV.brand = {
-  render: function(g, p, H){ return { title: Z("品牌找上门", "A brand comes calling"), text: Z("一家运动品牌想签下你，签约奖金 " + H.fmtMoney(p.amt) + "。合同三年，每年要出席几次商业活动。", "A sportswear brand wants to sign you, with a " + H.fmtMoney(p.amt) + " signing bonus. It's a three-year deal with a few sponsor appearances each year."), options: [
-    { label: Z("签约", "Sign"), sub: Z("钱和人气；每年休赛期要拿出一周做活动", "Money and popularity; one off-season week a year goes to sponsor events") }, { label: Z("拒绝", "Turn it down"), sub: Z("专心打球，训练重点小幅提升", "Focus on tennis: a small boost to your training focus") } ] }; },
+  render: function(g, p, H){ var nw = newBrand(g, p, H), c = catOf(p), en = c.en, amt = H.fmtMoney(p.amt); return { title: Z(c.zh + "找上门", "A " + en + " comes calling"),
+    text: Z(c[nw ? "n" : "t"][0] + "。签约奖金 " + amt + "，合同三年，每年要出席几次活动。" + (nw ? "对方说：「我们还小，但愿意拿股份和你一起往上走。」" : ""), c[nw ? "n" : "t"][1] + ". It's a three-year deal with a " + amt + " signing bonus and a few appearances each year." + (nw ? " \"We're small,\" they say, \"but we'll share the company with you.\"" : "")), options: [
+    { label: Z("签约", "Sign"), sub: Z("钱和人气；每年休赛期要拿出一周做活动", "Money and popularity; one off-season week a year goes to sponsor events") }, { label: Z("拒绝", "Turn it down"), sub: Z("专心打球，训练重点小幅提升", "Focus on tennis: a small boost to your training focus") } ].concat(eqOpt(p.amt, H, nw)) }; },
   apply: function(g, p, idx, t, H){
-    if(idx === 0){ H.addMoney(g, p.amt); H.addPop(g, 3); g.brandUntil = g.year + 2; H.log(g, Z("✍️ 你签下三年品牌合同，进账 " + H.fmtMoney(p.amt) + "。", "✍️ You sign a three-year brand deal worth " + H.fmtMoney(p.amt) + " up front."), "money", { hl: true }); }
-    else { trainInstead(g, H); H.log(g, Z("你拒绝了品牌邀约，把时间留给训练。", "You turn down the brand deal and spend the time training."), "info"); }
+    var nw = newBrand(g, p, H), c = catOf(p);
+    if(idx === 2){ TC.life.equity(g, p.amt, nw, p.c); H.addSpon(g, p.amt / 2); H.addPop(g, 3); sign(g, H, p.c || "sport", 156); H.log(g, Z("🚀 你和一家" + (nw ? "新兴" : "") + c.zh + "签下三年合同：" + H.fmtMoney(p.amt / 2) + " 现金，另一半换成了股份。", "🚀 You sign a three-year deal with a " + (nw ? "new " : "") + c.en + ": " + H.fmtMoney(p.amt / 2) + " in cash, the other half in shares."), "money", { hl: true }); }
+    else if(idx === 0){ H.addSpon(g, p.amt); H.addPop(g, 3); sign(g, H, p.c || "sport", 156); H.log(g, Z("✍️ 你和一家" + (nw ? "新兴" : "") + c.zh + "签下三年合同，进账 " + H.fmtMoney(p.amt) + "。", "✍️ You sign a three-year deal with a " + (nw ? "new " : "") + c.en + ", worth " + H.fmtMoney(p.amt) + " up front."), "money", { hl: true }); }
+    else { trainInstead(g, H); H.log(g, Z("你拒绝了" + c.zh + "的邀约，把时间留给训练。", "You turn down the " + c.en + " and spend the time training."), "info"); }
   },
   auto: function(){ return 0; }
 };
@@ -479,14 +559,15 @@ function exTarget(g){
   }
   return best;
 }
+TC.H.exTarget = exTarget;
 EV.exDrama = {
   render: function(g, p){
     var who = p.via === "dbl" ? Z("你的双打搭档 " + p.n, "your doubles partner " + p.n) : Z("同胞球员 " + p.n, "your compatriot " + p.n);
-    return { title: Z("前任的新恋情", "The ex moves on"), text: Z("你的前任公开了新恋情，对象正是" + who + "。消息上了热搜，下周你们还要在同一站比赛，球员餐厅里的空气都凝固了。", "Your ex has gone public with a new relationship — with " + who + ". It's all over social media, you're at the same event next week, and the players' lounge has gone very quiet."), options: [
+    return { title: Z("前任的新恋情", "The ex moves on"), text: (p.who ? Z("你和 " + p.who + " 分开" + (p.m < 12 ? "已经 " + p.m + " 个月了" : p.m < 18 ? "已经一年多了" : "快两年了") + "。今天" + (p.f ? "她" : "他") + "公开了新恋情，对象正是", "It's been " + (p.m < 12 ? p.m + " months" : p.m < 18 ? "over a year" : "almost two years") + " since you and " + p.who + " split up. Today " + (p.f ? "she" : "he") + " went public with someone new: ") + who : Z("你的前任公开了新恋情，对象正是", "Your ex has gone public with a new relationship — with ") + who) + Z("。消息上了热搜，下周你们还要在同一站比赛，球员餐厅里的空气都凝固了。", ". It's all over social media, you're at the same event next week, and the players' lounge has gone very quiet."), options: [
       { label: Z("大方送上祝福", "Wish them well, graciously"), sub: Z("体面，评论区会夸你格局大", "Classy; the comments will praise your maturity") }, { label: Z("保持距离，专心打球", "Keep your distance and focus on tennis"), sub: Z("不回应，不接话", "No comment, no reaction") }, { label: Z("发一条意味深长的动态", "Post something cryptic"), sub: Z("热度拉满，但关系可能更僵", "Maximum buzz, but things may get even frostier") } ] };
   },
   apply: function(g, p, idx, t, H){
-    g.exStory = { n: p.n, via: p.via, mode: ["calm", "cold", "tense"][idx] || "cold", y: g.year, met: 0 };
+    g.exStory = { n: p.n, via: p.via, mode: ["calm", "cold", "tense"][idx] || "cold", y: g.year, met: 0 }; if(p.who) g.exStory.who = p.who;
     if(idx === 0){ H.addPop(g, 1.5); H.addAttr(g, "mnt", 0.3); H.log(g, Z("💐 你在社交平台上送上祝福，评论区一片「格局打开了」。", "💐 You post your congratulations, and the comments fill up with \"what a class act\"."), "event", { hl: true }); }
     else if(idx === 2){
       H.addPop(g, 3); H.addAttr(g, "mnt", -0.5);
@@ -511,7 +592,7 @@ EV.bodyLimit = {
   },
   apply: function(g, p, idx, t, H){
     if(idx === 1){
-      g.lifeX = (g.lifeX || 0) + 1.6; g.focus = "big"; H.addAttr(g, "body", -2);
+      g.lifeX = (g.lifeX || 0) + 1.6; g.focus = "big"; g.fset = 1; H.addAttr(g, "body", -2);
       H.log(g, Z("🩺 你决定只挑大赛打，把力气留给最重要的比赛。", "🩺 You decide to play only the big events and save your body for the ones that matter most."), "event", { hl: true });
     } else if(idx === 2){
       var cost = p.cost || 25000; H.addMoney(g, -cost);
@@ -620,7 +701,7 @@ EV.ad = {
   render: function(g, p, H){ return { title: Z("广告邀约", "Ad offer"), text: Z("一个" + p.brand + "品牌想请你拍" + (g.year < 1995 ? "电视广告" : "广告大片") + "，酬劳 " + H.fmtMoney(p.amt) + "。", (/^[aeiou]/.test(p.brand) ? "An " : "A ") + p.brand + " brand wants you for " + (g.year < 1995 ? "a TV commercial" : "a big ad campaign") + ", paying " + H.fmtMoney(p.amt) + "."), options: [
     { label: Z("接拍", "Take it"), sub: Z("收入 + 人气", "Income and popularity") }, { label: Z("婉拒", "Decline"), sub: Z("专心训练，训练重点小幅提升", "Focus on training: a small boost to your training focus") } ] }; },
   apply: function(g, p, idx, t, H){
-    if(idx === 0){ H.addMoney(g, p.amt); H.addPop(g, 2.5); g.fatigue += 4; H.log(g, Z("🎬 你拍了一支" + p.brand + "广告，进账 " + H.fmtMoney(p.amt) + "。", "🎬 You shoot " + (/^[aeiou]/.test(p.brand) ? "an " : "a ") + p.brand + " ad and bank " + H.fmtMoney(p.amt) + "."), "money", { hl: true }); }
+    if(idx === 0){ H.addSpon(g, p.amt); H.addPop(g, 2.5); g.fatigue += 4; H.log(g, Z("🎬 你拍了一支" + p.brand + "广告，进账 " + H.fmtMoney(p.amt) + "。", "🎬 You shoot " + (/^[aeiou]/.test(p.brand) ? "an " : "a ") + p.brand + " ad and bank " + H.fmtMoney(p.amt) + "."), "money", { hl: true }); }
     else { trainInstead(g, H); H.log(g, Z("你婉拒了广告邀约，把时间留给训练。", "You turn down the ad offer and spend the time training."), "info"); }
   },
   auto: function(){ return 0; }
@@ -872,30 +953,31 @@ TC.rollEvents = function(g, H, played){
   }
   if(g.decCool > 0 || g.pend || g.queue.length || g.over) return;
   var wk = g.wk, cand = [];
-  if(ph === "pro" && H.curR(g) && H.curR(g) <= 100 && wk === 37 && !g.flags["nat" + g.year] && H.R(g) < (g.flags.baseDone && H.baseOpt(g).nat ? 0.4 : 0.25)){ g.flags["nat" + g.year] = 1; cand.push(["national", {}]); }
+  if(ph === "pro" && H.curR(g) && H.curR(g) <= 100 && wk === 37 && !g.flags["nat" + g.year] && H.R(g) < (g.flags.baseDone && H.baseOpt(g).nat ? 0.4 : 0.25)){ g.flags["nat" + g.year] = 1; if(!TC.life) cand.push(["national", {}]); }
   if(g.lastLoss >= 8 && ph !== "kid" && (g.flags.slumpN || 0) < 2 && (!g.flags.slumpY || g.year - g.flags.slumpY >= 2)){
     g.flags.slumpN = (g.flags.slumpN || 0) + 1; g.flags.slumpY = g.year; cand.push(["slump", {}]);
   }
   if(ph === "pro" && !g.flags.charity && !g.flags.askCharity && (g.tt.SLAM >= 1 || g.dslams >= 1 || (H.curR(g) && H.curR(g) <= 10)) && g.money > 800000){ g.flags.askCharity = 1; cand.push(["legacy", { k: "charity", why: Z("你已经站上了网坛顶端，很多人希望你回馈社会。", "You've made it to the top of tennis, and many people hope you'll give something back.") }]); }
   if(ph === "pro" && !g.flags.academy && !g.flags.askAcademy && H.ageOf(g) >= 30 && g.money > 4000000){ g.flags.askAcademy = 1; cand.push(["legacy", { k: "academy", why: Z("30 岁了，你开始考虑退役后的事业。", "At 30, you start thinking about a career after tennis.") }]); }
-  if(ph === "pro" && !g.flags.exAsk && age >= 21 && age <= 32 && g.rank && g.rank <= 300 && H.R(g) < 0.001){
+  if(ph === "pro" && !g.flags.exAsk && age >= 21 && age <= 32 && g.rank && g.rank <= 300 && H.R(g) < 0.001 && !TC.life){
     var ext = exTarget(g); if(ext){ g.flags.exAsk = 1; cand.push(["exDrama", ext]); }
   }
   var M = D.MEGA;
-  if(ph === "pro" && g.tt.SLAM >= 1 && g.rank && g.rank <= M.rank && g.pop >= M.pop && (g.flags.megaN || 0) < M.max && (!g.flags.megaY || g.year - g.flags.megaY >= M.gap) && H.R(g) < M.p){
+  if(ph === "pro" && g.tt.SLAM >= 1 && g.rank && g.rank <= M.rank && g.pop >= M.pop && (g.flags.megaN || 0) < M.max && (!g.flags.megaY || g.year - g.flags.megaY >= M.gap) && offerOk(g, H, 52) && H.R(g) < M.p){
+    var mc = g.flags.megaN ? nextCat(g, H, true) : "sport", up = mc === "sport" && dealOn(g, H, "sport").length ? 1 : 0; offered(g, H, mc);
     g.flags.megaN = (g.flags.megaN || 0) + 1; g.flags.megaY = g.year;
-    H.queue(g, "mega", { n: g.flags.megaN, amt: Math.round(Math.min(M.cap, M.base + H.R(g) * M.rnd + g.tt.SLAM * M.slam) / 1e6) * 1e6 }); g.decCool = 8; return;
+    H.queue(g, "mega", { n: g.flags.megaN, c: mc, up: up, amt: Math.round(Math.min(M.cap, M.base + H.R(g) * M.rnd + g.tt.SLAM * M.slam) / 1e6) * 1e6 }); g.decCool = 8; return;
   }
   if(H.R(g) < 0.016){
-    if(ph === "pro" && g.spend.coach >= 1 && H.ovrOf(g.p.a) > 70 + D.OPP_SHIFT && !g.flags.coachQuit){ g.flags.coachQuit = 1; cand.push(["coachQuit", {}]); }
-    if(ph === "pro" && H.curR(g) && H.curR(g) <= 150 && !(g.brandUntil && g.year <= g.brandUntil)) cand.push(["brand", { amt: brandAmt(g, H) }]);
+    if(ph === "pro" && g.spend.coach >= 1 && H.ovrOf(g.p.a) > 70 + D.OPP_SHIFT && !g.flags.coachQuit){ g.flags.coachQuit = 1; cand.push(["coachQuit", TC.life ? TC.life.poacher(g) : {}]); }
+    if(ph === "pro" && H.curR(g) && H.curR(g) <= 150 && offerOk(g, H, DEAL_GAP)) cand.push(["brand", { amt: brandAmt(g, H), c: nextCat(g, H) }]);
     if(g.pop >= 35 && ph === "pro" && (g.flags.showN || 0) < 2){ g.flags.showN = (g.flags.showN || 0) + 1; cand.push(["show", {}]); }
     if(ph === "pro") popCandidates(g, H).forEach(function(x){ cand.push(x); });
     if(g.pop >= 25 && (g.p.style === "topic" || g.p.style === "show") && !g.flags.topic){ g.flags.topic = 1; cand.push(["topic", {}]); }
     if((ph === "kid" || ph === "junior") && g.flags.base14 && age < 16 && g.spend.base < 2 && H.ovrOf(g.p.a) >= 50 + D.OPP_SHIFT + (age - 12) * 4 && !g.flags.scholOffer){ g.flags.scholOffer = 1; cand.push(["scholarship", {}]); }
   }
   if(cand.length){
-    var c = H.pick(g, cand);
+    var c = H.pick(g, cand); if(c[0] === "brand") offered(g, H, c[1].c);
     if(c[0] === "cover" || c[0] === "ad" || c[0] === "national"){ if(c[1].key) g.flags["cv_" + c[1].key] = (g.flags["cv_" + c[1].key] || 0) + 1; EV[c[0]].apply(g, c[1], 0, null, H); g.decCool = 4; }
     else { H.queue(g, c[0], c[1]); g.decCool = 8; }
   }

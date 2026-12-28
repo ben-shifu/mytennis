@@ -73,6 +73,7 @@
       <p id="startStatus" class="status" role="status" data-en="Loading…">正在准备…</p>
     </div>
     <p class="author" id="authorStart" data-en-html="Made by &lt;b&gt;Ben Shifu&lt;/b&gt;">由 <b>Ben师傅</b> 制作</p>
+    <p class="ver" id="verStart"></p>
     <footer class="disclaimer" data-en-html="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。<br />For entertainment only. All players and figures are fictional or approximate.</footer>
   </section>
 
@@ -112,7 +113,7 @@
       <div id="offChips" class="chips"></div>
       <p id="offTip" class="tip"></p>
       <div id="focusActions" class="focus-acts"></div>
-      <div class="sub-h" data-en="Singles / Doubles">单打 / 双打</div>
+      <div class="sub-h" data-en="Events">参赛项目</div>
       <div id="modeChips" class="chips"></div>
       <p id="modeTip" class="tip"></p>
     </details>
@@ -123,11 +124,8 @@
     </details>
 
     <div class="card">
-      <div class="card-h"><h2 data-en="Career log">生涯纪录</h2><span class="muted small" data-en="newest first">最新在前</span></div>
+      <div class="card-h"><h2 data-en="Career log">生涯纪录</h2><button id="logTop" class="link" data-en="Show earlier">展开更早</button></div>
       <div id="cond" class="cond"></div>
-      <button id="rowTeam" class="row-link"></button>
-      <button id="rowCohort" class="row-link"></button>
-      <div id="rowAlive" class="alive"></div>
       <div id="logList" class="log collapsed"></div>
       <button id="logToggle" class="btn log-toggle" data-en="Show earlier entries">展开更早的经历</button>
     </div>
@@ -145,6 +143,10 @@
       <div id="mapBody" class="map"></div>
       <div class="map-legend" id="mapLegend"></div>
     </details>
+    <div class="card">
+      <button id="rowCohort" class="row-link first"></button>
+      <div id="rowAlive" class="alive"></div>
+    </div>
     <footer class="disclaimer" data-en="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。</footer>
   </section>
 
@@ -168,10 +170,15 @@
     <div class="card" id="endHook">
       <p id="endNear" class="near"></p>
       <div class="card-h"><h2 data-en="Achievements">成就</h2><span id="achCount" class="muted small"></span></div>
+      <div id="endFeats" class="feats"></div>
       <div id="endAch" class="ach"></div>
       <p id="achPoster" class="tip"></p>
       <p id="titleCount" class="tip"></p>
       <button id="btnNext" class="btn primary big" data-en="Start the next life →">立刻开始下一段人生 →</button>
+    </div>
+    <div class="card" id="endAfterCard">
+      <div class="card-h"><h2 data-en="Life after tennis">退役以后</h2><span id="afterCount" class="muted small"></span></div>
+      <div id="endAfter" class="after"></div>
     </div>
     <details class="card fold" id="foldEndHub" open>
       <summary><span data-en="Career center">生涯中心</span><span class="muted small" data-en="Honors · stats · rivals">荣誉 · 战绩 · 对手</span></summary>
@@ -228,6 +235,7 @@
     </div>
     <label class="switch"><input type="checkbox" id="swAuto" /> <span data-en="Full auto (the game makes every decision)">全自动（系统替你做所有抉择）</span></label>
     <label class="switch"><input type="checkbox" id="swAlias" /> <span data-en="Use nicknames for the Slams">大满贯使用别名</span></label>
+    <label id="loveRow" class="switch hidden"><input type="checkbox" id="swLove" /> <span data-en="Personal life stories (no effect on matches)">感情线（只有故事，不影响比赛）</span></label>
     <button id="btnRetire" class="btn big danger" data-en="Retire">宣布退役</button>
     <button id="btnQuitSave" class="btn big" data-en="Save and go home">保存并回到首页</button>
     <button id="btnMenuClose" class="btn primary big" data-en="Continue">继续</button>
@@ -240,6 +248,8 @@
 <script defer src="./data.js"></script>
 <script defer src="./engine.js"></script>
 <script defer src="./events.js"></script>
+<script defer src="./story.js"></script>
+<script defer src="./life.js"></script>
 <script defer src="./scene.js"></script>
 <script defer src="./ui.js"></script>
 </body>
