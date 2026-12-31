@@ -37,7 +37,7 @@ function proudest(g){
   if(gold) return Z("你会站上奥运会最高的领奖台", "You'll stand on top of the Olympic podium");
   if(sum) return Z("你会捧起" + D.slamName(i, !!g.alias) + "的奖杯，是真的", "You'll lift the " + D.slamName(i, !!g.alias) + " trophy. For real");
   if(best === 1) return Z("有一天，你会是世界第一", "One day you'll be No. 1 in the world");
-  if(g.flags.horse) return Z("没人看好你的那次，你赢到了最后 16 个人", "The time nobody believed in you, you'll reach the last 16");
+  if(g.flags.horse) return Z("没人看好你的那次，你一路打进了 16 强", "The time nobody believed in you, you'll reach the last 16");
   if(g.flags.beatLegend) return Z("你会赢 " + g.flags.beatLegend.n + "，别太早庆祝", "You'll beat " + g.flags.beatLegend.n + ". Don't celebrate too early");
   if(best && best <= 10) return Z("你会成为全世界最好的十个人之一", "You'll be one of the ten best in the world");
   if(!d && T) return Z("你会拿到冠军，那天记得多笑一会儿", "You'll win a title. Smile a little longer that day");
@@ -86,7 +86,7 @@ function buildAsk(g, age, H){
       a = [Z("怕成长跟不上期待", "Not improving as fast as people expect"), Z("怕年纪轻轻就受大伤", "A serious injury this early"), Z("什么都不怕，这才刚开始", "Nothing. This is only the beginning"), Z("怕错过了普通人的 18 岁", "Missing out on being a normal 18-year-old")]; }
     else if(g.jrank && g.jrank <= 10 || (rank && rank <= 300)){ q = Z("18 岁，你" + (g.jbest ? "曾是青少年世界第 " + g.jbest : "已经打进职业前 300") + "，所有人都说你是下一个巨星。你最怕什么？",
         "Age 18. " + (g.jbest ? "You were junior world No. " + g.jbest : "You're already inside the pro top 300") + ", and everyone says you're the next big thing. What scares you most?");
-      a = [Z("怕配不上这些期待", "Not living up to the hype"), Z("怕在职业赛场被一波带走", "Getting blown off court by the pros"), Z("什么都不怕，就等这一天", "Nothing. I've waited for this day"), Z("怕身体跟不上野心", "My body not keeping up with my ambition")]; }
+      a = [Z("怕配不上这些期待", "Not living up to the hype"), Z("怕在职业赛场站不住脚", "Getting blown off court by the pros"), Z("什么都不怕，就等这一天", "Nothing. I've waited for this day"), Z("怕身体跟不上野心", "My body not keeping up with my ambition")]; }
     else if(!g.jbest || g.jbest > 300){ q = Z("18 岁，同龄的伙伴一个个放下了球拍" + (g.jbest ? "，你的青少年排名停在 #" + g.jbest : "") + "。为什么还要坚持？",
         "Age 18. One by one, your friends have put down their rackets" + (g.jbest ? ", and your junior ranking topped out at #" + g.jbest : "") + ". Why keep going?");
       a = [Z("我还没摸到自己的极限", "I haven't found my limit yet"), Z("答应过自己，要打到 25 岁", "I promised myself I'd play until 25"), Z("就是喜欢，没有为什么", "I just love it. No reason needed"), Z("再给自己一年", "One more year, then we'll see")]; }
@@ -99,7 +99,7 @@ function buildAsk(g, age, H){
     else if(rank && rank <= 100){ q = Z("25 岁，" + DZ + "世界第 " + rank + "。你已经是巡回赛的一员，但离顶尖还隔着一段路。如果没有网球，你现在会在做什么？",
         "Age 25, " + DE + "world No. " + rank + ". You belong on tour now, but the very top is still a long way off. Without tennis, what would you be doing?");
       a = [Z("坐在办公室里，每天挤地铁", "Sitting in an office, squeezing onto the subway every day"), Z("在" + cz + "当网球教练", "Coaching tennis back in " + TC.inCty(cz)), Z("说不好，大概还在某个球场", "Hard to say. Probably still on a court somewhere"), Z("没想过，也不敢想", "Never thought about it. Don't want to")]; }
-    else { q = Z("25 岁，你还在挑战赛和 ITF 之间奔波，" + (g.money < 20000 ? "存款只剩 " + money(H, g.money) + "。" : "" + DZ + "排名停在 " + (rank ? "#" + rank : "榜外") + "。") + (friend ? "同届的 " + friend + " 已经换了跑道。" : "") + "为什么还不放弃？",
+    else { q = Z("25 岁，你还在挑战赛和 ITF 之间奔波，" + (g.money < 20000 ? "存款只剩 " + money(H, g.money) + "。" : "" + DZ + "排名停在 " + (rank ? "#" + rank : "榜外") + "。") + (friend ? "同届的 " + friend + " 已经改行了。" : "") + "为什么还不放弃？",
         "Age 25, still grinding between Challengers and ITFs. " + (g.money < 20000 ? "Only " + money(H, g.money) + " left in the bank. " : "Your " + DE + "ranking is stuck at " + (rank ? "#" + rank : "unranked") + ". ") + (friend ? friend + ", from your cohort, has already moved on. " : "") + "Why not quit?");
       a = [Z("因为我离突破只差一点点", "Because I'm this close to a breakthrough"), Z("因为家里人还在看我的比赛", "Because my family still watches every match"), Z("因为放弃比坚持更难", "Because quitting is harder than keeping on"), Z("其实我也在犹豫", "Honestly, I'm not sure anymore")]; }
   } else if(age === 30){
@@ -207,7 +207,7 @@ EV.offseason = {
     if(idx === 0){ g.restW = (g.restW || 0) + 20; g.flags.calmW = H.absWeek(g) + 13; g.wear = Math.max(0, g.wear - 0.2); if(g.inj) g.inj.w = Math.max(1, g.inj.w - 3); H.log(g, vary(g, [["🛌 休赛期：彻底放松，和家人过了一个长假。", "🛌 Off-season: a long, lazy holiday with family."], ["🛌 休赛期：球拍锁进柜子，睡了整整一周懒觉。", "🛌 Off-season: rackets locked away, a full week of sleeping in."], ["🛌 休赛期：回老家住了一个月，天天陪爸妈买菜做饭。", "🛌 Off-season: a month back home, shopping and cooking with Mom and Dad."], ["🛌 休赛期：去海边待了两周，谁提网球谁请客。", "🛌 Off-season: two weeks by the sea. Whoever mentions tennis buys dinner."], ["🛌 休赛期：和老朋友去爬山，手机没信号的日子真好。", "🛌 Off-season: hiking with old friends. Days without a phone signal are the best."]]), "info"); }
     else if(idx === 1){ var b0 = g.p.a.body; H.addAttr(g, "body", 1 + (g.spend.fit ? 0.8 : 0)); g.fatigue = 0; H.log(g, vary(g, [["🏖 休赛期：度假两周，再练三周体能", "🏖 Off-season: two weeks of holiday, then three weeks of fitness"], ["🏃 休赛期：每天清晨跑沙滩，下午泡力量房", "🏃 Off-season: beach runs at dawn, weights in the afternoon"], ["🏃 休赛期：跟着田径队练了几周冲刺", "🏃 Off-season: a few weeks of sprints with a track team"], ["🚴 休赛期：换成骑车和游泳，把腿部力量重新打牢", "🚴 Off-season: cycling and swimming to rebuild your legs"]]) + Z("（" + H.gainText("body", b0, g.p.a.body) + "）。", " (" + H.gainText("body", b0, g.p.a.body) + ")."), "info"); }
     else if(idx === 2){ var ks = g.train.length ? g.train : [weakest()]; var gain = ks.map(function(k){ var v0 = g.p.a[k]; H.addAttr(g, k, g.train.length ? 1 : 1.5); return H.gainText(k, v0, g.p.a[k]); }); g.fatigue = 0; H.log(g, vary(g, [["🏖 休赛期：度假两周，再打磨技术", "🏖 Off-season: two weeks of holiday, then technical work"], ["🎯 休赛期：和教练关起门来抠动作，一筐一筐地喂球", "🎯 Off-season: behind closed doors with your coach, basket after basket"], ["🎯 休赛期：每天先看一小时录像，再上场改细节", "🎯 Off-season: an hour of video every day, then out to fix the details"], ["🎯 休赛期：找了三位风格完全不同的陪练轮流对打", "🎯 Off-season: three hitting partners with completely different styles"]]) + Z("（" + gain.join("、") + "）。", " (" + gain.join(", ") + ")."), "info"); }
-    else if(idx === 3){ H.addMoney(g, -25000); g.fatigue = 0; H.addAttr(g, "body", 1); (g.train.length ? g.train : [weakest()]).forEach(function(k){ H.addAttr(g, k, 1); }); H.addAttr(g, "mnt", 0.5); g.fatigue = 0; H.log(g, vary(g, [["🌴 休赛期：去热带集训营练了一个月。", "🌴 Off-season: a month at a tropical training camp."], ["🌴 休赛期：在热带的湿热里一天两练，球衣能拧出水。", "🌴 Off-season: two sessions a day in tropical heat. You could wring out your shirt."], ["🌴 休赛期：集训营里来了好几位巡回赛球员，天天打对抗。", "🌴 Off-season: several tour players join your camp, and it's match play every day."], ["🌴 休赛期：集训营最后一天，教练组输给了你们，请全队吃了海鲜。", "🌴 Off-season: on the last day of camp the coaches lose to the players and buy everyone seafood."]]), "info"); }
+    else if(idx === 3){ g.flags.campY = g.year; H.addMoney(g, -25000); g.fatigue = 0; H.addAttr(g, "body", 1); (g.train.length ? g.train : [weakest()]).forEach(function(k){ H.addAttr(g, k, 1); }); H.addAttr(g, "mnt", 0.5); g.fatigue = 0; H.log(g, vary(g, [["🌴 休赛期：去热带集训营练了一个月。", "🌴 Off-season: a month at a tropical training camp."], ["🌴 休赛期：在热带的湿热里一天两练，球衣能拧出水。", "🌴 Off-season: two sessions a day in tropical heat. You could wring out your shirt."], ["🌴 休赛期：集训营里来了好几位巡回赛球员，天天打对抗。", "🌴 Off-season: several tour players join your camp, and it's match play every day."], ["🌴 休赛期：集训营最后一天，教练组输给了你们，请全队吃了海鲜。", "🌴 Off-season: on the last day of camp the coaches lose to the players and buy everyone seafood."]]), "info"); }
     else { H.addPop(g, 3); var m = Math.round(3000 + g.pop * (H.curR(g) && H.curR(g) <= 100 ? 2500 : 400)); H.addSpon(g, m); g.fatigue = Math.max(0, g.fatigue - 30); H.log(g, vary(g, [["📸 休赛期：商业与公益活动", "📸 Off-season: commercial and charity appearances"], ["📸 休赛期：打了几场表演赛，跑了几个品牌活动", "📸 Off-season: a few exhibitions and brand events"], ["📸 休赛期：飞了五座城市，行程比赛季还满", "📸 Off-season: five cities, a schedule busier than the season"]]) + Z("，收入 " + H.fmtMoney(m) + "。", ", earning " + H.fmtMoney(m) + "."), "money"); }
   },
   auto: function(g, p, H){
@@ -436,10 +436,10 @@ EV.olympics = {
     var zh = d ? (s ? "单打和双打都有你的名额，双打搭档本国选手 " : "你入选了双打，搭档本国选手 ") + d.n + "。" : "你入选了国家队。";
     var en = d ? (s ? "You're in both the singles and the doubles, where you'd pair up with your compatriot " : "You're in the doubles, paired with your compatriot ") + d.n + "." : "You've been picked for the national team.";
     return { title: oy.n, text: Z(g.year + " 年" + oy.n + "，" + zh + "要参赛吗？（没有积分和奖金）", "The " + g.year + " " + oy.n + ". " + en + " Will you play? (No ranking points or prize money.)"),
-      options: [ { label: Z("为国出战", "Play for your country"), sub: Z("人气大涨的机会", "A chance for a big popularity boost") }, { label: Z("放弃", "Skip it"), sub: Z("专心巡回赛积分", "Focus on tour points") } ] };
+      options: [ { label: Z("为国出战", "Play for your country"), sub: Z("人气大涨的机会；以后入选会自动参加，可以在「参赛项目」里关掉", "A chance for a big popularity boost. You'll play future Games automatically unless you turn it off under Events") }, { label: Z("放弃", "Skip it"), sub: Z("专心巡回赛积分", "Focus on tour points") } ] };
   },
   apply: function(g, p, idx, t, H){
-    if(idx === 0){ if(!p || !p.d || p.s) H.playOlympics(g); if(p && p.d) H.playDblOlympics(g, p.d); if(TC.life) TC.life.olympics(g); }
+    if(idx === 0){ g.flags.olyYes = 1; if(!p || !p.d || p.s) H.playOlympics(g); if(p && p.d) H.playDblOlympics(g, p.d); if(TC.life) TC.life.olympics(g); }
     else H.log(g, Z("你放弃了奥运会。", "You skip the Olympics."), "info");
   },
   auto: function(){ return 0; }
@@ -464,9 +464,10 @@ EV.national = {
 };
 
 EV.coachQuit = {
-  render: function(g, p){ var cn = TC.life && TC.life.coachName(g), pn = p && p.n ? TC.life.poNm(p) : ""; return { title: Z("教练要走", "Coach wants out"), text: cn && pn ? Z(cn + (/[A-Za-z]$/.test(cn) ? " " : "") + "约你喝咖啡，一直没动杯子。最后才说：「" + pn + (/[A-Za-z.]$/.test(pn) ? " " : "") + "的团队找过我了。」", cn + " asks you out for coffee and never touches the cup. Finally: \"" + pn + "'s team has been in touch.\"") : Z("你的教练收到了另一位球员的邀请，提出要离开。", "Your coach has an offer from another player and wants to leave."), options: [
+  render: function(g, p){ var cn = TC.life && TC.life.coachName(g), pn = p && p.n ? TC.life.poNm(p) : ""; return { title: Z("教练要走", "Coach wants out"), text: cn && pn ? Z(cn + (/[A-Za-z]$/.test(cn) ? " " : "") + "约你喝咖啡，自己却一口没喝。最后才说：「" + pn + (/[A-Za-z.]$/.test(pn) ? " " : "") + "的团队找过我了。」", cn + " asks you out for coffee and never touches the cup. Finally: \"" + pn + "'s team has been in touch.\"") : Z("你的教练收到了另一位球员的邀请，提出要离开。", "Your coach has an offer from another player and wants to leave."), options: [
     { label: Z("加薪挽留", "Pay more to keep them"), sub: Z("一次性 $" + (g.spend.coach >= 3 ? "40,000" : "8,000"), "One-off $" + (g.spend.coach >= 3 ? "40,000" : "8,000")) }, { label: Z("换一位新教练", "Hire a new coach"), sub: Z("适应期成长略慢", "Slightly slower progress while you adjust") }, { label: Z("先不请教练", "Go without a coach"), sub: Z("省钱", "Saves money") } ] }; },
   apply: function(g, p, idx, t, H){
+    if(TC.life) TC.life.coachUsed(g);
     if(idx === 0){ H.addMoney(g, g.spend.coach >= 3 ? -40000 : -8000); var cn = TC.life && TC.life.coachName(g); H.log(g, cn && p && p.n ? Z("🤝 你留住了 " + cn + "。" + TC.life.poNm(p) + " 那边，等来的是一句「谢谢，不了」。", "🤝 You keep " + cn + ". " + TC.life.poNm(p) + " gets a polite \"thanks, but no.\"") : Z("🤝 你留住了教练。", "🤝 You keep your coach."), "info"); return; }
     var on = TC.life && TC.life.coachName(g); if(on && p && p.n){ TC.life.poached(g, p); H.log(g, Z("💔 " + on + " 去了 " + TC.life.poNm(p) + " 的团队。", "💔 " + on + " joins " + TC.life.poNm(p) + "'s team."), "event", { hl: true }); }
     if(idx === 1){ H.addAttr(g, "mnt", -0.5); if(TC.life) TC.life.swapCoach(g); if(g.spend.coach !== 2 || !TC.life || TC.life.coachName(g)) H.log(g, Z("🔄 你换了一位新教练。", "🔄 You hire a new coach."), "info"); }
@@ -513,9 +514,11 @@ function nextCat(g, H, big){
   if(!big && !used.length && !dealOn(g, H, "sport").length) return "sport";
   K = K.filter(function(k){ return !dealOn(g, H, k).length && used.indexOf(k) < 0; });
   if(!K.length) K = Object.keys(CATS).filter(function(k){ return k !== (g.gender === "f" ? "skin" : "beauty") && !dealOn(g, H, k).length && used[used.length - 1] !== k; });
+  var W = TC.life ? TC.life.brandPull(g) : {}, h0 = (H.hashSeed(g.seed + "|pull" + g.year) >>> 0) % 100, hot = K.filter(function(k){ return W[k]; }).sort(function(a, b){ return W[b] - W[a]; })[0];
+  if(hot && h0 < W[hot]) return hot;
   return K[(H.hashSeed(g.seed + "|cat" + g.year) >>> 0) % K.length] || "sport";
 }
-function offered(g, H, c){ g.flags.brandW = H.absWeek(g); (g.flags.brandC = g.flags.brandC || []).push(c); }
+function offered(g, H, c){ if(TC.life) TC.life.brandHint(g, c); g.flags.brandW = H.absWeek(g); (g.flags.brandC = g.flags.brandC || []).push(c); }
 function catOf(p){ return CATS[p.c] || CATS.sport; }
 function newBrand(g, p, H){ if(p.nw === undefined) p.nw = TC.life && (H.hashSeed(g.seed + "|brand" + g.year) >>> 0) % 10 < 4 ? 1 : 0; return p.nw; }
 EV.mega = {
@@ -563,12 +566,12 @@ TC.H.exTarget = exTarget;
 EV.exDrama = {
   render: function(g, p){
     var who = p.via === "dbl" ? Z("你的双打搭档 " + p.n, "your doubles partner " + p.n) : Z("同胞球员 " + p.n, "your compatriot " + p.n);
-    return { title: Z("前任的新恋情", "The ex moves on"), text: (p.who ? Z("你和 " + p.who + " 分开" + (p.m < 12 ? "已经 " + p.m + " 个月了" : p.m < 18 ? "已经一年多了" : "快两年了") + "。今天" + (p.f ? "她" : "他") + "公开了新恋情，对象正是", "It's been " + (p.m < 12 ? p.m + " months" : p.m < 18 ? "over a year" : "almost two years") + " since you and " + p.who + " split up. Today " + (p.f ? "she" : "he") + " went public with someone new: ") + who : Z("你的前任公开了新恋情，对象正是", "Your ex has gone public with a new relationship — with ") + who) + Z("。消息上了热搜，下周你们还要在同一站比赛，球员餐厅里的空气都凝固了。", ". It's all over social media, you're at the same event next week, and the players' lounge has gone very quiet."), options: [
+    return { title: Z("前任的新恋情", "The ex moves on"), text: (p.who ? Z("你和 " + p.who + " 分开" + (p.m < 12 ? "已经 " + p.m + " 个月了" : p.m < 18 ? "已经一年多了" : "快两年了") + "。今天" + (p.f ? "她" : "他") + "公开了新恋情，对象正是", "It's been " + (p.m < 12 ? p.m + " months" : p.m < 18 ? "over a year" : "almost two years") + " since you and " + p.who + " split up. Today " + (p.f ? "she" : "he") + " went public with someone new: ") + who : Z("你的前任公开了新恋情，对象正是", "Your ex has gone public with a new relationship — with ") + who) + Z("。消息上了热搜，下周你们还要在同一站比赛，球员餐厅里，谁都不敢先开口。", ". It's all over social media, you're at the same event next week, and the players' lounge has gone very quiet."), options: [
       { label: Z("大方送上祝福", "Wish them well, graciously"), sub: Z("体面，评论区会夸你格局大", "Classy; the comments will praise your maturity") }, { label: Z("保持距离，专心打球", "Keep your distance and focus on tennis"), sub: Z("不回应，不接话", "No comment, no reaction") }, { label: Z("发一条意味深长的动态", "Post something cryptic"), sub: Z("热度拉满，但关系可能更僵", "Maximum buzz, but things may get even frostier") } ] };
   },
   apply: function(g, p, idx, t, H){
     g.exStory = { n: p.n, via: p.via, mode: ["calm", "cold", "tense"][idx] || "cold", y: g.year, met: 0 }; if(p.who) g.exStory.who = p.who;
-    if(idx === 0){ H.addPop(g, 1.5); H.addAttr(g, "mnt", 0.3); H.log(g, Z("💐 你在社交平台上送上祝福，评论区一片「格局打开了」。", "💐 You post your congratulations, and the comments fill up with \"what a class act\"."), "event", { hl: true }); }
+    if(idx === 0){ H.addPop(g, 1.5); H.addAttr(g, "mnt", 0.3); H.log(g, Z("💐 你在社交平台上送上祝福，评论区都夸你大气。", "💐 You post your congratulations, and the comments fill up with \"what a class act\"."), "event", { hl: true }); }
     else if(idx === 2){
       H.addPop(g, 3); H.addAttr(g, "mnt", -0.5);
       H.log(g, Z("📱 那条动态被截图疯传，网友连夜吃瓜。", "📱 Your post gets screenshotted everywhere, and the internet grabs its popcorn."), "event", { hl: true });
@@ -810,7 +813,7 @@ var FLAVOR = {
     [["教练把你的比赛录像剪成了「十大失误」，全队看得哈哈大笑。", "Coach cuts your match video into \"Top 10 errors.\" The whole team is in tears laughing."], null],
     [["你和双打搭档发明了一套只有你们俩看得懂的手势。", "You and your doubles partner invent hand signals nobody else can read."], function(g, H){ H.addAttr(g, "net", 0.5); }],
     [["校报用半个版面写了你，标题是「图书馆里的发球手」。", "The campus paper gives you half a page: \"The server in the library.\""], function(g, H){ H.addPop(g, 0.8); }],
-    [["室友以为你的鹰嘴豆罐头是哑铃，你们就真的拿它练了起来。", "Your roommate mistakes your cans of chickpeas for dumbbells, so you both start training with them."], null],
+    [["你和室友买不起哑铃，就拿罐头代替，还真练了一个学期。", "You and your roommate can't afford dumbbells, so you use tin cans instead. It lasts a whole semester."], null],
     [["一堂运动生理学课，让你第一次搞懂自己为什么第三盘会抽筋。", "A sports physiology class finally explains why you cramp in third sets."], function(g, H){ H.addAttr(g, "body", 0.4); }],
     [["对抗赛打到决胜场，你最后一个上场，全队围在场边。", "The dual match comes down to the last court. It's yours, and the whole team is watching."], function(g, H){ H.addAttr(g, "mnt", 0.5); }],
     [["毕业的学长回来看比赛，告诉你职业赛场的酒店有多难吃。", "A graduated teammate comes back to watch and warns you about the food at tour hotels."], null]
@@ -832,7 +835,7 @@ var FLAVOR = {
     [["生日那天你在打资格赛，球童们偷偷准备了一块小蛋糕。", "You spend your birthday in qualifying. The ball kids have secretly got you a small cake."], function(g, H){ H.addAttr(g, "mnt", 0.3); }, isHumble],
     [["租来的公寓没有热水，你连续三天用冷水洗澡。", "No hot water in the rental flat. Three days of cold showers."], null, isHumble],
     [["你跟着当地人去了一家没有招牌的面馆，第二天又去了一次。", "Locals take you to a noodle shop with no sign. You go back the next day."], null],
-    [["训练场旁边的建筑工地很吵，你索性把它当成观众席。", "The building site next to the practice court is deafening. You pretend it's the crowd."], function(g, H){ H.addAttr(g, "mnt", 0.4); }],
+    [["训练场旁边的工地很吵，你索性当成是观众在喊。", "The building site next to the practice court is deafening. You pretend it's the crowd."], function(g, H){ H.addAttr(g, "mnt", 0.4); }],
     [["一位老裁判退休了，最后一场比赛结束时和你握了很久的手。", "A veteran umpire retires, and shakes your hand for a long time after one last match."], null],
     [["你把发球动作录下来慢放了五十遍，终于找到了抛球偏掉的原因。", "You replay your serve in slow motion fifty times and finally see why the toss drifts."], function(g, H){ H.addAttr(g, "srv", 0.5); }],
     [["对手赛前肚子疼，你把自己带的药分了一半过去。", "Your opponent has a bad stomach before the match. You hand over half your medicine."], function(g, H){ H.addPop(g, 0.6); }],
@@ -844,7 +847,7 @@ var FLAVOR = {
     [["你和老对手在更衣室下了一盘棋，这次你赢了。", "You play chess with an old opponent in the locker room. This one you win."], null],
     [["理疗师给你贴了满腿的胶布，颜色是你自己挑的。", "Your physio covers your leg in tape. At least you got to pick the color."], function(g){ g.fatigue = Math.max(0, g.fatigue + (-4)); }],
     [["时差还没倒过来，你凌晨四点在空荡荡的街上跑步。", "Still jet-lagged, you go running through empty streets at four in the morning."], function(g, H){ H.addAttr(g, "body", 0.3); }],
-    [["一个小朋友把你的签名帽当成宝贝，雨天也不肯戴出门。", "A kid treasures the cap you signed so much that it never goes out in the rain."], function(g, H){ H.addPop(g, 0.5); }],
+    [["一个小朋友把你的签名帽当成宝贝，下雨天都舍不得戴出门。", "A kid treasures the cap you signed so much that it never goes out in the rain."], function(g, H){ H.addPop(g, 0.5); }],
     [["教练让你闭着眼睛听击球声，说好球和坏球的声音不一样。", "Coach makes you listen with your eyes closed: a clean hit sounds different."], function(g, H){ H.addAttr(g, "vari", 0.5); }],
     [["你在跳蚤市场淘到一支木拍，挂在了家里的墙上。", "You find a wooden racket at a flea market and hang it on your wall."], null],
     [["连续四周住酒店，你差点用房卡去刷自己家的门。", "After four straight weeks in hotels, you try to open your own front door with a key card."], null],
@@ -856,7 +859,7 @@ var FLAVOR = {
 };
 
 var MEMES = [
-  [["你挑战鹰眼，结果球只压线 1 毫米，全场「哦——」了一声。", "You challenge the call. Hawk-Eye shows the ball clipping the line by 1 mm, and the whole crowd goes \"ooooh\"."], null, 2006],
+  [["你挑战鹰眼，结果球压到了线，只压了 1 毫米，全场「哦——」了一声。", "You challenge the call. Hawk-Eye shows the ball clipping the line by 1 mm, and the whole crowd goes \"ooooh\"."], null, 2006],
   [["一只鸽子落在网带上不肯走，比赛暂停了五分钟。", "A pigeon lands on the net cord and refuses to leave. Play stops for five minutes."], null],
   [["赛点上双误，你把拍子举在半空，最后还是没舍得砸。", "Double fault on match point. Your racket hangs in the air... and you decide it doesn't deserve to die today."], function(g, H){ H.addAttr(g, "mnt", 0.3); }],
   [["你砸了一把球拍，被罚款 $3,000。教练说那把拍子挺贵的。", "You smash a racket and get fined $3,000. Your coach points out the racket wasn't cheap either."], function(g, H){ H.addMoney(g, -3000); H.addPop(g, 0.5); }],
@@ -884,8 +887,8 @@ var MEMES = [
   [["被问到对手的发球，你只回了一句「下一个问题」。", "Asked about your opponent's serve, you reply: \"Next question.\""], function(g, H){ H.addPop(g, 0.6); }],
   [["你赛后说「今天的风很调皮」，网友整理出了你的「天气理由大全」。", "You blame a \"cheeky wind\" after the match, and fans compile your Complete Book of Weather Excuses."], function(g, H){ H.addPop(g, 0.8); }],
   [["记者问你状态如何，你说「还在找感觉」，那是你本周第五场胜利。", "Asked about your form, you say you're \"still finding my rhythm\". It was your fifth win of the week."], null],
-  [["赢球后你在镜头上签了一句「See you next year」，后来真的卫冕了一次——至少你是这么希望的。", "After the win you write \"See you next year\" on the camera lens. You'll defend the title — or so you hope."], null],
-  [["你把对手的回球判断成出界，结果鹰眼显示压线，你说了句「我需要眼镜」。", "You let a ball go, sure it's out. Hawk-Eye says it clipped the line. \"I need glasses,\" you mutter."], function(g, H){ H.addPop(g, 0.5); }]
+  [["赢球后，你在镜头上写下「See you next year」。能不能卫冕，明年再说。", "After the win you write \"See you next year\" on the camera lens. Whether you can defend it is a question for next year."], null],
+  [["你以为对手的球出界了，鹰眼显示压线。你说：「我该配副眼镜了。」", "You let a ball go, sure it's out. Hawk-Eye says it clipped the line. \"I need glasses,\" you mutter."], function(g, H){ H.addPop(g, 0.5); }]
 ];
 
 var JOYS = [
@@ -954,7 +957,7 @@ TC.rollEvents = function(g, H, played){
   if(g.decCool > 0 || g.pend || g.queue.length || g.over) return;
   var wk = g.wk, cand = [];
   if(ph === "pro" && H.curR(g) && H.curR(g) <= 100 && wk === 37 && !g.flags["nat" + g.year] && H.R(g) < (g.flags.baseDone && H.baseOpt(g).nat ? 0.4 : 0.25)){ g.flags["nat" + g.year] = 1; if(!TC.life) cand.push(["national", {}]); }
-  if(g.lastLoss >= 8 && ph !== "kid" && (g.flags.slumpN || 0) < 2 && (!g.flags.slumpY || g.year - g.flags.slumpY >= 2)){
+  if(g.lastLoss >= (g.flags.tripW > H.absWeek(g) ? 12 : 8) && ph !== "kid" && (g.flags.slumpN || 0) < 2 && (!g.flags.slumpY || g.year - g.flags.slumpY >= 2)){
     g.flags.slumpN = (g.flags.slumpN || 0) + 1; g.flags.slumpY = g.year; cand.push(["slump", {}]);
   }
   if(ph === "pro" && !g.flags.charity && !g.flags.askCharity && (g.tt.SLAM >= 1 || g.dslams >= 1 || (H.curR(g) && H.curR(g) <= 10)) && g.money > 800000){ g.flags.askCharity = 1; cand.push(["legacy", { k: "charity", why: Z("你已经站上了网坛顶端，很多人希望你回馈社会。", "You've made it to the top of tennis, and many people hope you'll give something back.") }]); }
@@ -969,7 +972,7 @@ TC.rollEvents = function(g, H, played){
     H.queue(g, "mega", { n: g.flags.megaN, c: mc, up: up, amt: Math.round(Math.min(M.cap, M.base + H.R(g) * M.rnd + g.tt.SLAM * M.slam) / 1e6) * 1e6 }); g.decCool = 8; return;
   }
   if(H.R(g) < 0.016){
-    if(ph === "pro" && g.spend.coach >= 1 && H.ovrOf(g.p.a) > 70 + D.OPP_SHIFT && !g.flags.coachQuit){ g.flags.coachQuit = 1; cand.push(["coachQuit", TC.life ? TC.life.poacher(g) : {}]); }
+    if(ph === "pro" && g.spend.coach >= 1 && H.ovrOf(g.p.a) > 70 + D.OPP_SHIFT && !g.flags.coachQuit && (!TC.life || TC.life.coachRoom(g))){ g.flags.coachQuit = 1; cand.push(["coachQuit", TC.life ? TC.life.poacher(g) : {}]); }
     if(ph === "pro" && H.curR(g) && H.curR(g) <= 150 && offerOk(g, H, DEAL_GAP)) cand.push(["brand", { amt: brandAmt(g, H), c: nextCat(g, H) }]);
     if(g.pop >= 35 && ph === "pro" && (g.flags.showN || 0) < 2){ g.flags.showN = (g.flags.showN || 0) + 1; cand.push(["show", {}]); }
     if(ph === "pro") popCandidates(g, H).forEach(function(x){ cand.push(x); });

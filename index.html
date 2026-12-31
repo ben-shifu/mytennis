@@ -45,7 +45,7 @@
       <p class="f-note" data-en="Where you're from, your name and your family are random: origins follow real tennis demographics, and the name fits.">国家/地区、名字、家境随机分配：按世界网球的真实比例抽取，名字与之对应。</p>
 
       <label class="f-label" for="inYear" data-en="Birth year">出生年份</label>
-      <select id="inYear" class="f-input"></select>
+      <div class="year-row"><select id="inYear" class="f-input"></select><span id="yearHint" class="muted small"></span></div>
 
       <div class="f-label" data-en="Playing hand">持拍手</div>
       <div class="seg" data-key="hand">
@@ -56,7 +56,7 @@
         <button class="seg-b on" data-v="rand" data-en="Random">随机</button><button class="seg-b" data-v="2" data-en="Two-handed">双反</button><button class="seg-b" data-v="1" data-en="One-handed">单反</button>
       </div>
 
-      <p class="f-note" data-en="Skills, height and talent are random. A career takes about 30 minutes at 1×, or under 10 at 4×. Pause anytime.">能力、身高、天赋等会随机生成。一局约 30 分钟（1×），4 倍速不到 10 分钟，可随时暂停。</p>
+      <p class="f-note" data-en="Skills, height and talent are random. A career takes 10 to 30 minutes. Change speed or pause anytime.">能力、身高、天赋等会随机生成。一局十到三十分钟，可以调速度，随时暂停。</p>
       <button id="btnStart" class="btn primary big" disabled data-en="Start your life →">开始人生 →</button>
       <button id="btnContinue" class="btn big hidden" data-en="Continue last career">继续上次的生涯</button>
       <div class="start-links">
@@ -67,7 +67,7 @@
         <button id="btnLang" class="link">English</button>
       </div>
       <div id="codeRow" class="code-row hidden">
-        <div class="m-input"><input id="inCode" class="f-input" maxlength="8" autocomplete="off" placeholder="例如 TW8NKM" data-en-ph="e.g. TW8NKM" /><button id="btnCodeGo" class="btn primary" data-en="Replay">重玩这一局</button></div>
+        <div class="m-input"><input id="inCode" class="f-input" maxlength="9" autocomplete="off" placeholder="输入开局码" data-en-ph="Enter a start code" /><button id="btnCodeGo" class="btn primary" data-en="Replay">重玩这一局</button></div>
         <p id="codeTip" class="tip" data-en="Same code, same start (country/region, name, family, talent). Replays don't count toward the leaderboard.">同一个开局码，开局（国家/地区、名字、家境、天赋）完全相同。用开局码开的「重玩局」不计入排行榜。</p>
       </div>
       <p id="startStatus" class="status" role="status" data-en="Loading…">正在准备…</p>
@@ -153,10 +153,10 @@
     <section id="vEnd" class="view hidden">
     <div class="end-head"><h1 data-en="Career file">生涯档案</h1><p id="endSub" class="muted"></p><p id="endCode" class="muted small end-code"></p></div>
     <div class="card share-top">
-      <p id="shareInvite" class="share-invite">晒出你的生涯，看看朋友能不能超过你 👇</p>
+      <p id="shareInvite" class="share-invite">这一局的生涯做成了图片，可以保存或发笔记。</p>
       <div class="share-btns">
         <button id="btnPost" class="btn primary sbtn">📝 发笔记</button><button id="btnSaveAll" class="btn sbtn">💾 保存全部</button>
-        <button id="btnComment" class="btn sbtn hidden" data-en="💬 Post to comments">💬 晒到评论区</button><button id="btnShare" class="btn sbtn hidden">📤 分享给好友</button>
+        <button id="btnComment" class="btn sbtn hidden" data-en="💬 Post to comments">💬 发到评论区</button><button id="btnShare" class="btn sbtn hidden">📤 分享给好友</button>
       </div>
       <p id="endStatus" class="status" role="status"></p>
     </div>
@@ -201,7 +201,7 @@
     <footer class="disclaimer end-foot" data-en="Just for fun: all players, opponents and stats are fictional or approximate and unrelated to real players or tennis organizations.">娱乐模拟：球员、对手、数据均为虚构或近似值，与真实球员及赛事组织无关。<br />For entertainment only.</footer>
   </section>
   <div id="shareBar" class="share-bar hidden">
-    <button id="barPost" class="btn primary">📝 发笔记晒成绩</button><button id="barSave" class="btn">💾 保存全部</button>
+    <button id="barPost" class="btn primary">📝 发笔记</button><button id="barSave" class="btn">💾 保存全部</button>
   </div>
 
     <section id="vList" class="view hidden">

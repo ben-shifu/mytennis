@@ -122,7 +122,7 @@ function applyLang(){
   if(G && !G.done){ lastSceneKey = ""; renderAll(); }
   if(!$("vEnd").classList.contains("hidden") && endData) relabelEnd();
 }
-TC.VER = "1.1.0";
+TC.VER = "1.1.1";
 $("verStart").textContent = "v" + TC.VER;
 function setLang(l){ TC.lang = l === "en" ? "en" : "zh"; settings.lang = TC.lang; saveSettings(); applyLang(); refreshStart(); }
 function platformLabels(){
@@ -130,7 +130,7 @@ function platformLabels(){
   if(web && WEB.onLang) WEB.onLang(TC.lang);
   if(web && WEB.authorText){ var at = WEB.authorText(TC.lang); if(at.start) $("authorStart").innerHTML = at.start; if(at.end) $("authorEnd").innerHTML = at.end; }
   $("btnPost").textContent = web ? Z("📤 分享", "📤 Share") : Z("📝 发笔记", "📝 Post a note");
-  $("barPost").textContent = web ? Z("📤 分享我的生涯", "📤 Share my career") : Z("📝 发笔记晒成绩", "📝 Post my career");
+  $("barPost").textContent = web ? Z("📤 分享我的生涯", "📤 Share my career") : Z("📝 发笔记", "📝 Post a note");
   $("btnSaveAll").textContent = web ? Z("💾 下载全部", "💾 Download all") : Z("💾 保存全部", "💾 Save all");
   $("barSave").textContent = $("btnSaveAll").textContent;
   $("btnSave").textContent = web ? Z("💾 下载这一张", "💾 Download this one") : Z("💾 保存这一张", "💾 Save this one");
@@ -148,8 +148,10 @@ function fmt(x){ return TC.fmtMoney(x); }
 function initStart(){
   startState.country = "RAND";
   var ys = $("inYear"), html = "";
-  for(var y = 2025; y >= 1930; y--) html += '<option value="' + y + '">' + y + '</option>';
+  var nowY = new Date().getFullYear(), defY = Math.max(1930, Math.min(CODE7_Y0 + CODE7_YN - 1, nowY - 12));
+  for(var y = Math.min(CODE7_Y0 + CODE7_YN - 1, Math.max(2027, nowY)); y >= 1930; y--) html += '<option value="' + y + '"' + (y === defY ? " selected" : "") + '>' + y + '</option>';
   ys.innerHTML = html;
+  ys.addEventListener("change", yearHint); yearHint();
   Array.prototype.forEach.call(document.querySelectorAll("#vStart .seg"), function(seg){
     seg.addEventListener("click", function(e){
       var b = e.target; if(!b.classList.contains("seg-b")) return;
@@ -161,7 +163,7 @@ function initStart(){
   $("btnCode").addEventListener("click", function(){ $("codeRow").classList.toggle("hidden"); $("inCode").focus(); });
   $("btnCodeGo").addEventListener("click", function(){
     var c = parseStartCode($("inCode").value);
-    if(!c){ $("codeTip").textContent = Z("这个开局码无效。请输入游戏结局页上显示的 6 位开局码。", "That start code isn't valid. Enter the 6-character code shown at the end of a career."); return; }
+    if(!c){ $("codeTip").textContent = Z("这个开局码无效。请输入结局页上显示的开局码（7 位，旧版是 6 位）。", "That start code isn't valid. Enter the code shown at the end of a career (7 characters, 6 in older versions)."); return; }
     if(WEB && WEB.beforeReplay && WEB.beforeReplay(TC.lang, $("inCode").value.trim().toUpperCase())) return;
     startNew(c);
   });
@@ -171,32 +173,38 @@ function initStart(){
   $("btnThemeStart").addEventListener("click", function(){ settings.theme = isDark() ? "light" : "dark"; applyTheme(); saveSettings(); });
   $("btnLang").addEventListener("click", function(){ setLang(TC.lang === "en" ? "zh" : "en"); });
 }
+function yearHint(){ var y = Number($("inYear").value) + 12; $("yearHint").textContent = Z(y + " 年开始，12 岁", "Starts in " + y + ", age 12"); }
+var CODE7_N = 34359738368, CODE7_Y0 = 1930, CODE7_YN = 128, CODE7_CHK = 15, CODE7_MUL = 11400714819, CODE7_INV = 2088010347, CODE7_SEEDS = Math.floor(CODE7_N / (2 * CODE7_YN * 27) / CODE7_CHK);
+function mulMod7(a, b){ var hi = Math.floor(b / 262144), lo = b % 262144; return (((a * hi) % CODE7_N) * 262144 % CODE7_N + (a * lo) % CODE7_N) % CODE7_N; }
+function codeCheck7(x){ return (x % 9973 * 7 + Math.floor(x / 9973) % 9967 * 13 + Math.floor(x / 99400891) * 11 + 5) % CODE7_CHK; }
 var CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_N = 1073741824, CODE_COMBO = 2 * 96 * 3 * 3 * 3, CODE_CHK = 20, CODE_SEEDS = Math.floor(CODE_N / CODE_COMBO / CODE_CHK);
 function codeCheck(x){ return (x % 9973 * 7 + Math.floor(x / 9973) * 13 + 5) % CODE_CHK; }
 var CODE_INV = 505819385;
 function mulMod(a, b){ return (((a * (b >>> 15)) % CODE_N) * 32768 + a * (b & 32767)) % CODE_N; }
 function pityTier(n){ return n >= 3 ? 2 : n >= 2 ? 1 : 0; }
-function newSeedNo(){ return Math.floor(Math.random() * CODE_SEEDS); }
+function newSeedNo(){ return Math.floor(Math.random() * CODE7_SEEDS); }
 function seedText(no){ return "N" + no; }
+function seedText7(no){ return "S" + no; }
 function makeStartCode(no, gender, year, hand, bh, pity){
   var x = no;
-  x = x * 2 + (gender === "f" ? 1 : 0); x = x * 96 + (year - 1930);
+  x = x * 2 + (gender === "f" ? 1 : 0); x = x * CODE7_YN + (year - CODE7_Y0);
   x = x * 3 + (hand === "R" ? 1 : hand === "L" ? 2 : 0); x = x * 3 + (bh === "1" ? 1 : bh === "2" ? 2 : 0); x = x * 3 + pityTier(pity);
-  x = x * CODE_CHK + codeCheck(x);
-  x = mulMod(x, 387420489);
-  var s = ""; for(var i = 0; i < 6; i++){ s = CODE_CH.charAt(x % 32) + s; x = Math.floor(x / 32); }
+  x = x * CODE7_CHK + codeCheck7(x);
+  x = mulMod7(x, CODE7_MUL);
+  var s = ""; for(var i = 0; i < 7; i++){ s = CODE_CH.charAt(x % 32) + s; x = Math.floor(x / 32); }
   return s;
 }
 function parseStartCode(txt){
   var s = String(txt || "").toUpperCase().replace(/[\s-]+/g, "").replace(/0/g, "O").replace(/1/g, "I"), x = 0;
-  if(s.length !== 6) return null;
-  for(var i = 0; i < 6; i++){ var c = CODE_CH.indexOf(s.charAt(i)); if(c < 0) return null; x = x * 32 + c; }
-  x = mulMod(x, CODE_INV);
+  var n7 = s.length === 7;
+  if(s.length !== 6 && !n7) return null;
+  for(var i = 0; i < s.length; i++){ var c = CODE_CH.indexOf(s.charAt(i)); if(c < 0) return null; x = x * 32 + c; }
+  x = n7 ? mulMod7(x, CODE7_INV) : mulMod(x, CODE_INV);
   var take = function(n){ var r = x % n; x = Math.floor(x / n); return r; };
-  var ck = take(CODE_CHK); if(ck !== codeCheck(x)) return null;
-  var p = take(3), b = take(3), h = take(3), y = take(96), g = take(2);
-  if(x >= CODE_SEEDS) return null;
-  return { no: x, seed: seedText(x), gender: g ? "f" : "m", year: 1930 + y, hand: ["rand", "R", "L"][h], bh: ["rand", "1", "2"][b], pity: [0, 2, 3][p] };
+  var ck = take(n7 ? CODE7_CHK : CODE_CHK); if(ck !== (n7 ? codeCheck7(x) : codeCheck(x))) return null;
+  var p = take(3), b = take(3), h = take(3), y = take(n7 ? CODE7_YN : 96), g = take(2);
+  if(x >= (n7 ? CODE7_SEEDS : CODE_SEEDS)) return null;
+  return { no: x, code: s, seed: n7 ? seedText7(x) : seedText(x), gender: g ? "f" : "m", year: 1930 + y, hand: ["rand", "R", "L"][h], bh: ["rand", "1", "2"][b], pity: [0, 2, 3][p] };
 }
 function countryFromSeed(seed, gender){
   var h = 0; for(var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -205,7 +213,7 @@ function countryFromSeed(seed, gender){
 }
 function startNew(fromCode){
   var code = fromCode || null;
-  var seedNo = code ? code.no : newSeedNo(), seedTxt = seedText(seedNo);
+  var seedNo = code ? code.no : newSeedNo(), seedTxt = code ? code.seed : seedText7(seedNo);
   var gender = code ? code.gender : startState.gender, year = code ? code.year : Number($("inYear").value);
   var hand = code ? code.hand : startState.hand, bh = code ? code.bh : startState.bh;
   var country = countryFromSeed(seedTxt, gender);
@@ -221,7 +229,7 @@ function startNew(fromCode){
     setup.pity = code ? code.pity : (typeof r[1] === "number" ? r[1] : 0);
     G = TC.newGame(setup);
     G.aiSpend = false;
-    G.startCode = makeStartCode(seedNo, gender, year, hand, bh, setup.pity);
+    G.startCode = code ? code.code : makeStartCode(seedNo, gender, year, hand, bh, setup.pity);
     if(code) G.replay = true;
     $("btnStart").disabled = false;
     enterGame(true);
@@ -244,6 +252,8 @@ function migrateSave(g){
   TC.backfillRec(g);
   if(g.flags.restFrom){ g.focus = g.flags.restFrom; delete g.flags.restFrom; }
   TC.fixHome(g);
+  if(g.spend.base !== 4 && TC.life && TC.life.owns(g, "center") && g.flags.baseDone && g.phase === "pro" && !g.flags.ownBase){ g.spend.base = 4; g.baseFree = false; }
+  g.flags.ownBase = 1;
   g.saveV = 3;
   return g;
 }
@@ -475,8 +485,8 @@ var hub = { tab: "honor", k: "s", span: "c", sort: "n", open: null, vs: null };
 function pct(a){ var t = a ? a[0] + a[1] : 0; return t ? (a[0] / t * 100).toFixed(t >= 1000 || a[0] === t ? 0 : 1).replace(/\.0$/, "") + "%" : "—"; }
 function winBar(a){ var t = a[0] + a[1]; return '<div class="wbar"><i style="width:' + (t ? a[0] / t * 100 : 0).toFixed(1) + '%"></i></div>'; }
 function segs(key, opts){ return '<div class="hub-seg">' + opts.map(function(o){ return '<button class="' + (hub[key] === o[0] ? "on" : "") + '" data-hk="' + key + '" data-hv="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div>'; }
-function cup(label, n, key, extra){
-  return '<button class="cup' + (n ? " on" : "") + (hub.open === key ? " sel" : "") + '"' + (n ? ' data-cup="' + esc(key) + '"' : " disabled") + '><span>' + esc(label) + '</span><em>🏆</em><b>' + n + '</b>' + (extra ? '<small>' + extra + '</small>' : "") + '</button>';
+function cup(label, n, key, extra, can){
+  return '<button class="cup' + (n ? " on" : "") + (hub.open === key ? " sel" : "") + '"' + (n || can ? ' data-cup="' + esc(key) + '"' : " disabled") + '><span>' + esc(label) + '</span><em>🏆</em><b>' + n + '</b>' + (extra ? '<small>' + extra + '</small>' : "") + '</button>';
 }
 var hv = null;
 function hubReset(g){ hub.tab = "honor"; hub.k = g && (g.snap ? g.role : TC.mainRole(g)) === "double" ? "d" : "s"; hub.span = "c"; hub.sort = "n"; hub.open = null; hub.vs = null; }
@@ -500,7 +510,7 @@ function hubClick(e){
   drawHub(hv.g, hv.tabs, hv.body);
 }
 function hubSnap(g, s){
-  var R = g.rec || {}, side = function(r){ return { c: r.c, y: {}, yr: 0, fin: r.fin }; }, H2 = g.h2h || {}, names = Object.keys(H2).filter(function(n){ return H2[n].w + H2[n].l >= 2; }), keep = {};
+  var R = g.rec || {}, side = function(r){ return { c: r.c, y: {}, yr: 0, fin: r.fin, ru: r.ru }; }, H2 = g.h2h || {}, names = Object.keys(H2).filter(function(n){ return H2[n].w + H2[n].l >= 2; }), keep = {};
   var t = function(n){ return H2[n].w + H2[n].l; }, rate = function(n){ return H2[n].w / t(n); }, rv = TC.rivals(g);
   var take = function(list, k){ list.slice(0, k).forEach(function(n){ keep[n] = H2[n]; }); }, big = names.filter(function(n){ return t(n) >= 3; });
   take(names.slice().sort(function(a, b){ return t(b) - t(a); }), 14); take(big.slice().sort(function(a, b){ return rate(b) - rate(a) || t(b) - t(a); }), 12); take(big.slice().sort(function(a, b){ return rate(a) - rate(b) || t(b) - t(a); }), 12);
@@ -509,9 +519,22 @@ function hubSnap(g, s){
     wins: (g.wins || []).filter(function(w){ return /^(SLAM|FINALS|T1000)$/.test(w.lv); }), medals: g.medals, dmedals: g.dmedals || [], h2h: keep, st: { maxStreak: g.st.maxStreak || 0 },
     eu: s.eulogy, lf: s.lf, c3: G.country, mo: topMoments(momentsOf(s), 8), ach: Object.keys(achievementsOf(s)), mn: s.mastersNm };
 }
-var KD = function(){ return [["s", Z("单打", "Singles")], ["d", Z("双打", "Doubles")]]; };
+var KD = function(){ return [["s", Z("单打", "Singles")], ["d", Z("双打", "Doubles")]].concat(hv && hv.g.lf && hv.g.lf.mx ? [["m", Z("混双", "Mixed")]] : []); };
+function hubMixed(){
+  var G = hv.g, X = G.lf.mx, cnt = [0, 0, 0, 0], by = {}, med = X.m || []; X.w.forEach(function(w){ cnt[w.s]++; by[w.p] = (by[w.p] || 0) + 1; }); med.forEach(function(m){ by[m.p] = (by[m.p] || 0) + 1; });
+  var sl = X.w.length, have = cnt.filter(Boolean).length, gold = med.filter(function(m){ return m.m === "金牌"; }).length, ps = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; });
+  var html = segs("k", KD()) + '<div class="bigw flat">' + [[Z("大满贯", "Slams"), sl], [Z("奥运金牌", "Olympic gold"), gold], [Z("胜负", "W–L"), X.W + X.l ? X.W + "–" + X.l : "—"]].map(function(x, i){ return '<div' + (i < 2 && x[1] ? ' class="on"' : "") + '><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join("") + '</div>';
+  html += head(Z("大满贯", "Grand Slams"), have + "/4 " + Z("全满贯", "Career Slam"), have === 4);
+  html += '<div class="cups four">' + cnt.map(function(n, i){ var b = X.b ? X.b[i] : -1; return cup(slamN(i), n, "MX" + i, n ? "" : b === 4 ? Z("亚军", "Runner-up") : b === 3 ? Z("四强", "Semifinal") : b === 2 ? Z("八强", "Quarterfinal") : ""); }).join("") + '</div>';
+  var row = function(l, r, s){ return '<div class="kv"><span>' + l + '</span><b>' + Z("搭档 ", "with ") + esc(r) + (s ? '<small>' + esc(s) + '</small>' : "") + '</b></div>'; };
+  if(hub.open && /^MX\d$/.test(hub.open)){ var k = +hub.open.slice(2); html += '<div class="cup-list"><b>' + esc(slamN(k)) + '</b>' + X.w.filter(function(w){ return w.s === k; }).map(function(w){ return row(w.y + " · " + Z(w.a + " 岁", "age " + w.a), w.p, w.r); }).join("") + '</div>'; }
+  html += head(Z("奥运会", "Olympics"), "", false) + (med.length ? med.map(function(m){ return row(({ "金牌": "🥇 ", "银牌": "🥈 ", "铜牌": "🥉 " }[m.m] || "") + TC.olyTag(m.y), m.p); }).join("") : '<p class="tip">' + Z("还没有奥运混双奖牌。", "No Olympic mixed doubles medals yet.") + '</p>');
+  if(ps.length) html += head(Z("一起拿过冠军或奖牌的搭档", "Partners you won with"), "", false) + ps.slice(0, 6).map(function(p){ return '<div class="kv"><span>' + esc(p) + '</span><b>' + Z(by[p] + " 次", "×" + by[p]) + '</b></div>'; }).join("");
+  if(!(X.W + X.l)) html += '<p class="tip">' + (G.over || G.snap ? Z("这一局没有打过混双。", "No mixed doubles in this career.") : Z("进过世界前十，或拿过双打大满贯，而且也打双打的时候，大满贯期间会一起打混双。", "Once you have been in the top 10 or won a doubles Slam, and you also play doubles, you will play mixed at the Slams.")) + '</p>';
+  return html;
+}
 function hubHonor(){
-  var G = hv.g;
+  var G = hv.g; if(hub.k === "m") return G.lf && G.lf.mx ? hubMixed() : (hub.k = "s", hubHonor());
   var d = hub.k === "d", dl = G.dttL || {}, cnt = [0, 0, 0, 0], M = TC.masters(G, d), med = (d ? G.dmedals : G.medals) || [], R = G.rec[hub.k];
   if(d) cnt = (G.dslamN || cnt).slice(); else G.slams.forEach(function(s){ cnt[s.slam]++; });
   var sl = cnt.reduce(function(a, b){ return a + b; }, 0), have = cnt.filter(Boolean).length, gold = med.filter(function(m){ return m.m === "金牌"; }).length;
@@ -519,7 +542,7 @@ function hubHonor(){
   var html = segs("k", KD()) + '<div class="bigw flat">' + [[Z("大满贯", "Slams"), sl], [Z("年终", "Finals"), d ? dl.FINALS || 0 : G.tt.FINALS], [Z("奥运金牌", "Olympic gold"), gold], [Z("1000赛", "1000s"), T1]].map(function(x){ return '<div' + (x[1] && x[1] !== "—" ? ' class="on"' : "") + '><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join("") + '</div>';
   var dbl2 = Math.min.apply(null, cnt);
   html += head(Z("大满贯", "Grand Slams"), have + "/4 " + (dbl2 >= 2 ? Z(dbl2 + " 圈全满贯", "Career Slam ×" + dbl2) : Z("全满贯", "Career Slam")), have === 4);
-  html += '<div class="cups four">' + cnt.map(function(n, i){ var f = R.fin[i][1]; return cup(slamN(i), n, "SLAM" + i, f ? Z("亚军 " + f, f + " RU") : ""); }).join("") + '</div>' + cupList("SLAM");
+  html += '<div class="cups four">' + cnt.map(function(n, i){ var f = R.fin[i][1]; return cup(slamN(i), n, "SLAM" + i, f ? Z("亚军 " + f, f + " RU") : "", f); }).join("") + '</div>' + cupList("SLAM");
   if(!d){ var gs = have + (gold ? 1 : 0); html += '<p class="tip">' + Z("🥇 金满贯进度 " + gs + "/5：四大满贯 + 奥运金牌", "🥇 Golden Slam " + gs + "/5: all four Slams + Olympic gold") + (gs === 5 ? " ✓" : "") + '</p>'; }
   html += head(Z("1000 赛", "1000-level events"), M.n + "/" + M.all.length + " " + esc(d ? "" : TC.mastersNm(G)), M.n === M.all.length);
   html += '<div class="cups three">' + M.all.map(function(n){ return cup(TC.isEn() ? M.en[n] : n, M.won[n] || 0, "T1000" + n); }).join("") + '</div>' + cupList("T1000");
@@ -529,9 +552,7 @@ function hubHonor(){
   html += '<div class="cups two">' + cup(Z("年终", "Finals"), d ? dl.FINALS || 0 : G.tt.FINALS, "FINALS") + cup(Z("奥运", "Olympics"), med.length, "OLY").replace(/<em>.*<\/b>/, '<div class="mds">' + mc.map(function(n, i){ return '<div class="' + (n ? "" : "no") + '"><em>' + ["🥇", "🥈", "🥉"][i] + '</em><b>' + n + '</b></div>'; }).join("") + '</div>') + '</div>' + cupList("FINALS") + cupList("OLY");
   var lf = G.lf; if(!lf) return html;
   var kvs = function(y, t){ return '<div class="kv"><span>' + y + '</span><b>' + esc(t) + '</b></div>'; };
-  if(d){
-    if(lf.mx.w.length || lf.mx.m.length) html += head(Z("混双", "Mixed doubles"), Z("大满贯 " + lf.mx.w.length, "Slams " + lf.mx.w.length), false) + lf.mx.w.map(function(w){ return kvs(w.y, slamN(w.s) + Z(" · 搭档 ", " · with ") + w.p); }).join("") + lf.mx.m.map(function(w){ return kvs(w.y, Z("奥运" + w.m, "Olympic " + TC.medalNm(w.m)) + Z(" · 搭档 ", " · with ") + w.p); }).join("");
-  } else {
+  if(!d){
     if(lf.tm.t.length || lf.tm.w + lf.tm.l) html += head(Z("团体赛", "Team events"), wl(lf.tm.w, lf.tm.l), false) + TC.life.byYear(lf.tm.t, TC.life.teamName).map(function(t){ return kvs("🏆 " + t[0], t[1]); }).join("");
     if(lf.aw.length) html += head(Z("年度奖项", "Season awards"), String(lf.aw.length), false) + TC.life.byYear(lf.aw, TC.life.awardName).map(function(t){ return kvs("🎖 " + t[0], t[1]); }).join("");
     if(lf.ex.c[0] + lf.ex.s[0]) html += '<p class="tip">' + Z("表演赛：洲际对抗 " + lf.ex.c[0] + " 次（赢 " + lf.ex.c[1] + "），六人巨星赛 " + lf.ex.s[0] + " 次（夺冠 " + lf.ex.s[1] + "）。不计入正式冠军。", "Exhibitions: Intercontinental Clash ×" + lf.ex.c[0] + " (won " + lf.ex.c[1] + "), Six-Star Showdown ×" + lf.ex.s[0] + " (won " + lf.ex.s[1] + "). Not counted as titles.") + '</p>';
@@ -545,16 +566,20 @@ function cupList(group){
   if(group === "OLY") list = ((d ? G.dmedals : G.medals) || []).map(function(m){ return { y: m.y, a: m.a, o: m.o, p: m.p, s: m.s, m: m.m }; });
   else list = (G.wins || []).filter(function(w){ return !w.d === !d && w.lv === group && (group === "FINALS" || (group === "SLAM" ? w.n === D.SLAM_ZH[+key] : w.n === key)); });
   if(group === "SLAM" && !d) G.slams.forEach(function(s){ if(s.slam === +key && !list.some(function(w){ return w.y === s.y; })) list.push({ y: s.y }); });
+  var R = G.rec && G.rec[d ? "d" : "s"], ru = group === "SLAM" && R ? (R.ru || []).filter(function(x){ return x.s === +key; }) : [], miss = group === "SLAM" && R ? R.fin[+key][1] - ru.length : 0;
+  ru.forEach(function(x){ list.push({ y: x.y, a: x.a, o: x.o, p: x.p, s: x.r, ru: 1 }); });
   list.sort(function(a, b){ return a.y - b.y; });
   var nm = group === "SLAM" ? slamN(+key) : group === "T1000" ? (TC.isEn() ? TC.masters(G).en[key] || key : key) : group === "OLY" ? Z("奥运奖牌", "Olympic medals") : Z("年终总决赛", "Year-End Finals");
   var by = Math.floor(G.birthAbs / 52);
   return '<div class="cup-list"><b>' + esc(nm) + '</b>' + (list.length ? list.map(function(w){
-    var age = w.a || (w.y - by), det = d ? (w.p ? Z("搭档 ", "with ") + esc(w.p) : "") : w.o ? Z(group === "OLY" && w.m !== "金牌" ? "最后一场 " : "决赛 ", "vs ") + esc(w.o) : "";
-    return '<div class="kv"><span>' + (group === "OLY" ? ({ "金牌": "🥇 ", "银牌": "🥈 ", "铜牌": "🥉 " }[w.m] || "") + TC.olyTag(w.y) : w.y) + " · " + Z(age + " 岁", "age " + age) + '</span><b>' + (det || w.s ? det + (w.s ? '<small>' + esc(w.s) + '</small>' : "") : '<span class="muted">' + Z("更新前夺冠，没有比分记录", "won before scores were recorded") + '</span>') + '</b></div>';
-  }).join("") : '<p class="tip">' + Z("更新前夺冠，没有详细记录。", "Won before details were recorded.") + '</p>') + '</div>';
+    var age = w.a || (w.y - by), det = d ? (w.p ? Z("搭档 ", "with ") + esc(w.p) : "") : w.o ? Z(group === "OLY" && w.m !== "金牌" ? "最后一场 " : w.ru ? "决赛负 " : "决赛胜 ", w.ru ? "lost to " : group === "OLY" && w.m !== "金牌" ? "last match vs " : "beat ") + esc(w.o) : "";
+    return '<div class="kv"><span>' + (group === "OLY" ? ({ "金牌": "🥇 ", "银牌": "🥈 ", "铜牌": "🥉 " }[w.m] || "") + TC.olyTag(w.y) : (group === "SLAM" ? (w.ru ? "🥈 " : "🏆 ") : "") + w.y) + " · " + Z(age + " 岁", "age " + age) + '</span><b>' + (det || w.s ? det + (w.s ? '<small>' + esc(w.s) + '</small>' : "") : '<span class="muted">' + Z("更新前夺冠，没有比分记录", "won before scores were recorded") + '</span>') + '</b></div>';
+  }).join("") : miss > 0 ? "" : '<p class="tip">' + Z("更新前夺冠，没有详细记录。", "Won before details were recorded.") + '</p>') +
+    (miss > 0 ? '<p class="tip">' + Z((ru.length ? "另有 " : "") + miss + " 次亚军是更新前打的，没有详细记录。", miss + (miss > 1 ? " runner-up finishes were" : " runner-up finish was") + " before details were recorded.") + '</p>' : "") + '</div>';
 }
 function hubStat(){
   var G = hv.g;
+  if(hub.k === "m"){ if(!G.lf || !G.lf.mx) hub.k = "d"; else { var mw = G.lf.mx, mt = mw.W + mw.l; return segs("k", KD()) + '<table class="wtab"><tr><th>' + Z("比赛类型", "Event") + '</th><th>' + Z("胜负", "W–L") + '</th><th>' + Z("胜率", "Win %") + '</th></tr><tr><td>' + Z("大满贯和奥运混双", "Slam and Olympic mixed") + '</td><td>' + (mt ? mw.W + "–" + mw.l : "—") + '</td><td>' + pct([mw.W, mw.l]) + '</td></tr></table>'; } }
   var R = G.rec[hub.k], from = G.rec.from, cur = hub.span === "y" ? (R.yr === G.year ? R.y : {}) : R.c, all = cur.all || [0, 0], t = all[0] + all[1], p = t ? all[0] / t : 0, L = 2 * Math.PI * 30;
   var html = '<div class="hub-two">' + segs("k", KD()) + (G.over || G.snap ? "" : segs("span", [["c", Z("生涯", "Career")], ["y", Z("本赛季", "Season")]])) + '</div>';
   html += '<div class="ring"><div><span>' + Z("巡回赛正赛胜率", "Tour-level win rate") + '</span><b>' + pct(all) + '</b><small>' + wl(all[0], all[1]) + '</small></div>' +
@@ -655,11 +680,13 @@ function logEl(e, isNew){
   return d;
 }
 var logTimer = 0, LOG_IDLE = 60000;
-function logBusy(){ if(logTimer && !$("logList").classList.contains("collapsed")){ clearTimeout(logTimer); logTimer = setTimeout(autoFold, LOG_IDLE); } }
+function logBusy(){ var b = $("logList"), r; if(logTimer && !b.classList.contains("collapsed")){ r = b.getBoundingClientRect(); if(r.bottom < 80 || r.top > window.innerHeight) return; clearTimeout(logTimer); logTimer = setTimeout(autoFold, LOG_IDLE); } }
 function autoFold(){
-  var b = $("logList"), h = b.offsetHeight, r = b.getBoundingClientRect(); if(b.classList.contains("collapsed")) return;
+  var b = $("logList"), r = b.getBoundingClientRect(), nx = $("logToggle").parentNode, y0 = nx.getBoundingClientRect().bottom, root = document.documentElement; if(b.classList.contains("collapsed")) return;
+  root.style.overflowAnchor = "none";
   foldLog(true);
-  if(r.bottom < 0) window.scrollBy(0, b.offsetHeight - h);
+  setTimeout(function(){ root.style.overflowAnchor = ""; }, 300);
+  if(r.bottom < 80) window.scrollBy(0, nx.getBoundingClientRect().bottom - y0);
   else if(r.top < 0) $("logTop").scrollIntoView({ block: "center" });
 }
 function foldLog(c){
@@ -695,8 +722,8 @@ function renderFocus(){
   var mc = $("modeChips"), md = G.dblMode || (G.dbl ? "both" : "single");
   var hasS = md !== "double", hasD = md !== "single";
   var mh = '<button class="chip' + (hasS ? " on" : "") + '" data-m="S">' + (hasS ? "✓ " : "") + Z('单打', 'Singles') + '</button><button class="chip' + (hasD ? " on" : "") + '" data-m="D">' + (hasD ? "✓ " : "") + Z('双打', 'Doubles') + '</button>';
-  var pro = TC.life && G.phase === "pro", tOn = pro && TC.life.plays(G, "team"), xOn = pro && TC.life.plays(G, "ex");
-  if(pro) mh += '<button class="chip' + (tOn ? " on" : "") + '" data-m="T">' + (tOn ? "✓ " : "") + Z('团体赛', 'Team events') + '</button>' + (hasS ? '<button class="chip' + (xOn ? " on" : "") + '" data-m="X">' + (xOn ? "✓ " : "") + Z('表演赛', 'Exhibitions') + '</button>' : "");
+  var pro = TC.life && G.phase === "pro", tOn = pro && TC.life.plays(G, "team"), xOn = pro && TC.life.plays(G, "ex"), oOn = G.flags.olyYes && !G.flags.olyOff;
+  if(pro) mh += '<button class="chip' + (tOn ? " on" : "") + '" data-m="T">' + (tOn ? "✓ " : "") + Z('团体赛', 'Team events') + '</button>' + (hasS ? '<button class="chip' + (xOn ? " on" : "") + '" data-m="X">' + (xOn ? "✓ " : "") + Z('表演赛', 'Exhibitions') + '</button>' : "") + (oOn || G.flags.olyOff ? '<button class="chip' + (oOn ? " on" : "") + '" data-m="O">' + (oOn ? "✓ " : "") + Z('奥运会', 'Olympics') + '</button>' : "");
   if(mc._h !== mh){ mc.innerHTML = mh; mc._h = mh; }
   var mode = MODES.filter(function(m){ return m[0] === md; })[0];
   $("modeTip").textContent = Z(mode[2] + "（两个都选就是单双兼打）", mode[3] + " (pick both to play singles and doubles)") + (pro ? Z("。团体赛和表演赛够资格时才会参加，不想打就点掉。", ". Team events and exhibitions only happen when you qualify; tap to skip them.") : "");
@@ -728,7 +755,7 @@ function renderMoney(){
     var curTxt = (k === "base" ? TC.H.baseName(G) : TC.nm(cur)) + (free ? Z(" · 免费（" + (G.flags.baseDone ? "世界前 150" : "入选/奖学金") + "）", " · free (" + (G.flags.baseDone ? "world top 150" : "selected / scholarship") + ")") : cur.cost ? " · " + fmt(cur.cost) + per : "") + (k === "coach" && TC.life && TC.life.coachName(G) ? " · " + TC.life.coachName(G) : "");
     var tip = TC.rt(G, TC.nm(cat, "tip")), cl = k === "coach" && TC.life ? TC.life.coachLine(G) : "";
     html += '<div class="m-row"><div class="m-k">' + esc(TC.nm(cat)) + '<small>' + esc(curTxt) + (cl ? '<br>' + esc(cl) : '') + (tip ? '<br>' + esc(tip) : '') + '</small></div></div><div class="chips m-opts-row">' +
-      cat.opts.map(function(o, i){ return '<button class="chip' + (s[k] === i ? " on" : "") + '" data-sk="' + k + '" data-si="' + i + '"' + (k === "coach" && i === 3 && s[k] !== 3 && TC.life && TC.life.coachWait(G) ? " disabled" : "") + '>' + esc(TC.rt(G, TC.nm(o))) + (o.cost ? " $" + (o.cost >= 1000 ? o.cost / 1000 + "k" : o.cost) + (cat.yearly ? Z("/年", "/yr") : "") : "") + '</button>'; }).join("") + '</div>';
+      cat.opts.map(function(o, i){ return o.own && !TC.life.owns(G, "center") ? "" : '<button class="chip' + (s[k] === i ? " on" : "") + '" data-sk="' + k + '" data-si="' + i + '"' + (k === "coach" && i === 3 && s[k] !== 3 && TC.life && TC.life.coachWait(G) ? " disabled" : "") + '>' + esc(TC.rt(G, TC.nm(o))) + (o.cost ? " $" + (o.cost >= 1000 ? o.cost / 1000 + "k" : o.cost) + (cat.yearly ? Z("/年", "/yr") : "") : "") + '</button>'; }).join("") + '</div>';
   });
   var ooChip = function(o){
     var left = TC.ooLeft(G, o);
@@ -736,7 +763,7 @@ function renderMoney(){
   };
   html += '<div class="sub-h">' + Z('限定项目', 'Limited projects') + ' <span class="muted small">' + Z('（每年各一次，1 月重置）', '(once a year each, resets in January)') + '</span></div><div class="chips oneoff">' + D.ONEOFF.filter(function(o){ return !o.grp; }).map(ooChip).join("") + '</div><p class="tip" id="ooTip">' + Z('点一下马上办理。', 'One tap and it is done.') + D.ONEOFF.filter(function(o){ return !o.grp; }).map(function(o){ return '<br>' + esc(TC.nm(o) + Z('：', ': ') + TC.nm(o, 'tip').replace(/（每年一次）|\s*\(once a year\)/, '')); }).join('') + '<br>' + Z('年收入超过 $100,000 的部分每年按 35% 缴税。', 'Yearly income above $100,000 is taxed at 35%.') + '</p>';
   if(G.money > 200000 || (G.lux && G.lux.length) || G.flags.charity || G.flags.academy){
-    html += '<div class="sub-h">' + Z('场外人生', 'Life off court') + ' <span class="muted small">' + Z('（球场之外，也要好好生活）', '(there is life beyond the court)') + '</span></div><div class="chips oneoff">' +
+    html += '<div class="sub-h">' + Z('场外生活', 'Life off court') + ' <span class="muted small">' + Z('（球场之外，也要好好生活）', '(there is life beyond the court)') + '</span></div><div class="chips oneoff">' +
       D.ONEOFF.filter(function(o){ return o.grp === "give"; }).map(ooChip).join("") + D.LUXURY.map(function(o){
       var owned = !o.rep && G.lux && G.lux.indexOf(o.zh) >= 0;
       var sell = owned && TC.life.canSell(o.k);
@@ -846,7 +873,7 @@ function bindGame(){
     if(i >= 0) G.train.splice(i, 1); else { G.train.push(t); if(G.train.length > 2) G.train.shift(); }
     renderFocus();
   });
-  $("modeChips").addEventListener("click", function(e){ var m = e.target.getAttribute("data-m"); if(!m || !G) return; if(m === "T" || m === "X"){ G.newLogs = []; TC.life.setPlays(G, m === "T" ? "team" : "ex"); addLogs(G.newLogs); G.newLogs = []; renderFocus(); return; } var md = G.dblMode || (G.dbl ? "both" : "single"); var s = md !== "double", d = md !== "single"; if(m === "S") s = !s; else d = !d; if(!s && !d) return; G.dblMode = s && d ? "both" : s ? "single" : "double"; G.dbl = d; renderFocus(); });
+  $("modeChips").addEventListener("click", function(e){ var m = e.target.getAttribute("data-m"); if(!m || !G) return; if(m === "O"){ G.flags.olyOff = G.flags.olyOff ? 0 : 1; renderFocus(); return; } if(m === "T" || m === "X"){ G.newLogs = []; TC.life.setPlays(G, m === "T" ? "team" : "ex"); addLogs(G.newLogs); G.newLogs = []; renderFocus(); return; } var md = G.dblMode || (G.dbl ? "both" : "single"); var s = md !== "double", d = md !== "single"; if(m === "S") s = !s; else d = !d; if(!s && !d) return; G.dblMode = s && d ? "both" : s ? "single" : "double"; G.dbl = d; renderFocus(); });
   $("rowCohort").addEventListener("click", function(){
     var fates = TC.cohortFates(G);
     infoModal(Z("同届的他们", "Your cohort"), fates.map(function(f){ return f.n + Z("（" + f.c + "）：", " (" + f.c + "): ") + f.text; }).join("\n"));
@@ -886,13 +913,14 @@ function bindGame(){
         G.newLogs = []; TC.life.sell(G, lx); addLogs(G.newLogs); G.newLogs = []; renderAll(); renderMoney(); return;
       }
       if(G.money < it.cost){ $("ooTip").textContent = TC.nm(it) + Z("：余额不够 ", ": not enough money for ") + fmt(it.cost) + Z("。", "."); return; }
-      if(!window.confirm(TC.nm(it) + " (" + fmt(it.cost) + ")\n" + (it.k === "tech" || it.k === "event" ? Z("这是一笔投资。确定吗？", "This is an investment. Go ahead?") : Z("这是场外的生活消费。确定吗？", "A purchase for life off court. Go ahead?")) + TC.life.keep(lx))) return;
+      if(!window.confirm(TC.nm(it) + " (" + fmt(it.cost) + ")\n" + (it.k === "tech" || it.k === "event" ? Z("这是一笔投资。确定吗？", "This is an investment. Go ahead?") : Z("这是场外生活的开销。确定吗？", "A purchase for life off court. Go ahead?")) + TC.life.keep(lx))) return;
       G.money -= it.cost; if(it.k !== "tech" && it.k !== "event") TC.H.addSpent(G, it.cost); G.lux = G.lux || [];
       var firstBuy = G.lux.indexOf(it.zh) < 0;
       if(firstBuy){ G.lux.push(it.zh); TC.life.st(G).buyY[it.k] = G.year; }
       if(it.pop) TC.H.addPop(G, it.pop);
       G.newLogs = [];
       TC.H.log(G, "🛍 " + TC.nm(it) + " (" + fmt(-it.cost) + ")", "money");
+      TC.life.bought(G, it.k);
       var lb2 = D.LUX_BK[it.k];
       if(it.k === "parents" && firstBuy && G.flags.mortgage && !G.flags.lux_parents){ G.flags.lux_parents = 1; TC.H.queue(G, "home", {}); }
       else if(lb2 && firstBuy && !G.flags["lux_" + it.k]){ G.flags["lux_" + it.k] = 1; TC.H.breakCap(G, lb2.k, lb2.d, (TC.isEn() && lb2.tEn ? lb2.tEn : lb2.t).replace(/[。.]$/, "")); }
@@ -1069,6 +1097,7 @@ function goHome(){
   refreshStart();
 }
 function refreshStart(){
+  yearHint();
   sGet("tc_save").then(function(s){ $("btnContinue").classList.toggle("hidden", !s); });
   $("startStatus").textContent = store.mode === "xhs" || store.mode === "web" ? "" : Z("当前不在小红书 App 中：可以试玩，但关闭页面后不会保存进度。", "Not inside the app: you can play, but progress won't be saved after closing.");
 }
@@ -1146,6 +1175,8 @@ function renderEndStats(s){
   kv(Z("单打冠军", "Singles titles"), Z("大满贯 " + s.tt.SLAM + " · 总决赛 " + s.tt.FINALS + " · 1000 赛 " + s.tt.T1000 + " · 500 赛 " + s.tt.T500 + " · 250 赛 " + s.tt.T250,
     "Slams " + s.tt.SLAM + " · Finals " + s.tt.FINALS + " · 1000s " + s.tt.T1000 + " · 500s " + s.tt.T500 + " · 250s " + s.tt.T250));
   kv(Z("单打大满贯", "Singles Slams"), slamLine(slamCounts(s), s.slamBest));
+  var ruN = [0, 1, 2, 3].map(function(i){ var f = s.rec && s.rec.s && s.rec.s.fin; return f && f[i] ? f[i][1] || 0 : 0; }), ruAll = ruN[0] + ruN[1] + ruN[2] + ruN[3];
+  if(ruAll) kv(Z("单打大满贯亚军", "Singles Slam runner-up"), Z(ruAll + " 次", ruAll + (ruAll > 1 ? " times" : " time")) + '<small class="kv-n">' + ruN.map(function(n, i){ return n ? esc(slamN(i)) + " ×" + n : ""; }).filter(Boolean).join(" · ") + '</small>');
   if(s.dblMode !== "double") dblLine();
   kv(Z("巡回赛正赛胜负", "Tour-level win–loss"), wl(s.tw || 0, s.tl || 0) + ((s.tw + s.tl) ? " (" + Math.round(s.tw / (s.tw + s.tl) * 100) + "%)" : ""));
   var lf = s.lf;
@@ -1212,7 +1243,7 @@ function achNm(a, c){ if(a.k === "hero" && c && D.REGIONS[c]) return Z("荣耀�
 function renderAfter(s){
   var a = s.lf && s.lf.after, el = $("endAfter"); $("endAfterCard").classList.toggle("hidden", !a); if(!a) return;
   el.innerHTML = '<div class="af-id"><em>' + a.e + '</em><div><b>' + esc(a.nm) + '</b><small>' + esc(a.why) + '</small></div></div><p>' + esc(a.t) + '</p>' +
-    a.side.map(function(x){ return '<div class="af-s"><em>' + x.e + '</em><span>' + esc(x.t) + Z("。", ".") + '</span></div>'; }).join("") + (a.love ? '<p>' + esc(a.love) + '</p>' : '') + '<p>' + esc(a.home) + '</p>' + (a.duel ? '<p>' + esc(a.duel) + '</p>' : "");
+    a.side.map(function(x){ return '<div class="af-s"><em>' + x.e + '</em><span>' + esc(x.t) + Z("。", ".") + '</span></div>'; }).join("") + (a.love ? '<p>' + esc(a.love) + '</p>' : '') + '<p>' + esc(a.home) + '</p>' + (a.duel ? '<p>' + esc(a.duel) + '</p>' : "") + (a.trait ? '<p>' + esc(a.trait) + '</p>' : "");
 }
 function nearMiss(s){
   var maxSlam = Math.max.apply(null, s.slamBest);
@@ -1414,12 +1445,12 @@ function replayLine(s){ return s.replay ? Z("这局是用开局码重玩的", "R
 function fillEndTexts(){
   var s = endData.s;
   $("endSub").innerHTML = esc(s.name + " · " + s.title + (s.hof.inducted ? Z(" · 名人堂", " · Hall of Fame") : "")) + replayChip(s.replay);
-  $("endCode").textContent = G.startCode ? Z("开局码 ", "Start code ") + G.startCode + (G.replay ? Z(" · 不计入排行榜", " · not ranked") : Z(" · 发给朋友，可以玩同一个开局", " · share it so friends can play the same start")) : "";
+  $("endCode").textContent = G.startCode ? Z("开局码 ", "Start code ") + G.startCode + (G.replay ? Z(" · 不计入排行榜", " · not ranked") : (WEB ? Z(" · 发给朋友，可以玩同一个开局", " · share it so friends can play the same start") : Z(" · 输入这个码，可以重玩同一个开局", " · enter this code to replay the same start"))) : "";
   renderEndStats(s); renderEndHub(); renderAfter(s);
   $("endFeats").innerHTML = featsOf(s).slice(0, 8).map(function(x){ return '<div class="feat"><em>' + x.e + '</em><span>' + esc(x.t) + '</span></div>'; }).join("");
   setEndStatus("", "");
   $("cardTabs").innerHTML = ""; $("cardStrip").innerHTML = '<p class="muted small">' + Z('正在生成分享卡…', 'Making your share cards…') + '</p>'; $("cardStrip").style.height = "";
-  $("shareInvite").textContent = inviteText(s);
+  $("shareInvite").textContent = WEB ? inviteText(s) : Z("这一局的生涯做成了图片，可以保存或发笔记。", "This career is ready as images. Save them or post a note.");
   $("endNear").textContent = nearMiss(s);
   if(WEB && WEB.socialRow) WEB.socialRow({ lang: TC.lang, text: shortText(s), title: noteTitle(s), status: setEndStatus,
     cover: function(){ if(notReady()) return null; var c = endData.cover || endData.cards[0]; return { url: c.url, name: fileName(c) }; } });
@@ -1442,7 +1473,7 @@ function shortText(s){
 function inviteText(s){ return "👇 " + Z("晒出来问问朋友：", "Share it and ask your friends: ") + dareOf(s); }
 function cardLabel(it){ return TC.isEn() && it.en ? it.en : it.zh; }
 function buildCards(){
-  var list = TC.cardList(endData.s), i = 0, mine = endData, run = mine.run = (mine.run || 0) + 1;
+  var list = TC.cardList(endData.s), i = 0, mine = endData, run = mine.run = (mine.run || 0) + 1; mine.cards = []; mine.ready = false; mine.posterDone = 0;
   (function next(){
     if(endData !== mine || mine.run !== run || mine.cards === null) return;
     if(i >= list.length && !mine.posterDone){
@@ -1587,8 +1618,8 @@ function noteContent(s, withTags){
   if(fs.length){ L.push("", Z("✨ 这一局最难忘的：", "✨ What made this one special:")); fs.forEach(function(f){ L.push(f.e + " " + (TC.isEn() ? f.t.replace(/\byour\b/g, "my").replace(/\bof you\b/g, "of me") : f.t.replace(/你/g, "我"))); }); }
   if(x.ach.n > 3) L.push(Z("✅ 一共解锁了 " + x.ach.n + " 个成就", "✅ " + x.ach.n + " achievements unlocked"));
   if(s.lf && s.lf.after) L.push(s.lf.after.e + " " + Z("退役以后：", "After tennis: ") + s.lf.after.nm);
-  L.push("", "👉 " + x.dare);
-  L.push(Z("从 12 岁第一次拿起球拍开始，练什么、钱怎么花、要不要转职业，每一步都自己选。十来分钟，走完一个球员的一生。", "It starts at 12 with your first racket: what to train, where the money goes, when to turn pro. Every choice is yours, and a whole career takes about 10 minutes."));
+  L.push("", WEB ? "👉 " + x.dare : Z("你会有一段什么样的网球职业生涯呢？", "What would your tennis career look like?"));
+  L.push(Z("从 12 岁第一次拿起球拍开始，练什么、钱怎么花、要不要转职业，每一步都自己选。一局十到三十分钟，走完一个球员的一生。", "It starts at 12 with your first racket: what to train, where the money goes, when to turn pro. Every choice is yours, and a whole career takes 10 to 30 minutes."));
   if(withTags !== false) L.push(Z(WEB ? "#网球 #网球时间到 #网球生涯模拟器 #网球游戏" : "#网球时间到 #网球生涯模拟器 #小红书小工具 #网球游戏 #网球", "#tennis #MyTennisCareer #simulator"));
   L.push(Z("来自 Ben师傅 的网球生涯模拟器 · 娱乐模拟，人物与数据均为虚构或近似值", "My Tennis Career by Ben Shifu · just for fun, all players and stats are fictional or approximate"));
   return L.join("\n").slice(0, 1000);
@@ -1623,14 +1654,19 @@ function snapshotOf(s){
   return JSON.stringify({ v: 1, n: s.name.slice(0, 24), c: s.country.slice(0, 12), g: s.gender, b: s.best || 0, s: s.slamCount, t: s.titles, r: s.retireAge,
     ti: s.title.slice(0, 16), d: s.dblMode === "double" ? (s.dbest || 0) : 0, ds: s.dslams || 0, h: s.hof.inducted ? 1 : 0 });
 }
+function factLine(s){
+  var dbl = s.dblMode === "double", n = dbl ? s.dslams || 0 : s.slamCount, b = dbl ? s.dbest : s.best, t = dbl ? s.dtt : s.titles, dz = dbl ? Z("双打", "doubles ") : "", pl = function(k, w){ return k + " " + w + (k > 1 ? "s" : ""); };
+  return [s.name + Z("「" + s.title + "」", ' "' + s.title + '"'), b ? Z(dz + "最高世界第 " + b, "career-high " + dz + "No. " + b) : Z("没有世界排名", "never ranked"), n ? Z(n + " 座" + dz + "大满贯", pl(n, dz + "Slam")) : "", t ? Z(t + " 个" + dz + "巡回赛冠军", pl(t, dz + "tour title")) : "",
+    Z(s.retireAge + " 岁退役", "retired at " + s.retireAge), s.lf && s.lf.after ? Z("退役后：", "now: ") + s.lf.after.nm : "", s.replay ? replayLine(s) : ""].filter(Boolean).join(Z("，", ", ")) + Z("。", ".");
+}
 var commentMt = null;
 function postComment(){
   if(notReady()) return;
   var s = endData.s, card = endData.cover || endData.cards[0];
   if(!commentMt){ notInApp(); return; }
   if(!card.ref || /^data:/.test(card.ref)){ savePending(); return; }
-  if(!window.confirm(Z("晒到评论区时，小工具会先关闭，再打开评论区。确定吗？", "The app will close and open the comments. Continue?"))) return;
-  var line = pickOne(storyOf(s)[1]) + (s.replay ? Z("（" + replayLine(s) + "）", " (" + replayLine(s) + ")") : "") + " " + endData.extra.dare;
+  if(!window.confirm(Z("发到评论区时，小工具会先关闭，再打开评论区。确定吗？", "The app will close and open the comments. Continue?"))) return;
+  var line = factLine(s);
   commentMt.interactionOpenApi({ payload: { action: "post_comment", content: line, media_bean: [{ media_type: "image", cover_image_url: card.ref }], miniToolSnapshotInfo: snapshotOf(s) }, saveToAlbum: false }).then(function(r){
     if(r && r.routed === false) setEndStatus("err", Z("评论区没有打开，请稍后再试。", "The comments didn't open — please try again later."));
   }, function(err){ setEndStatus("err", Z("无法打开评论区：", "Couldn't open the comments: ") + errText(err)); });
@@ -1675,7 +1711,7 @@ function showPeer(){
     var el = document.createElement("div"); el.className = "card peer";
     var line = d.d ? Z("双打最高世界第 " + d.d + " · 双打大满贯 " + (d.ds || 0), "Doubles career-high #" + d.d + " · doubles Slams " + (d.ds || 0))
                    : Z("最高世界排名 " + (d.b ? "#" + d.b : "无") + " · 大满贯 " + (d.s || 0) + " 座 · 巡回赛冠军 " + (d.t || 0) + " 个", "Career-high " + (d.b ? "#" + d.b : "unranked") + " · Slams " + (d.s || 0) + " · tour titles " + (d.t || 0));
-    el.innerHTML = '<h2>' + Z('💬 来自评论区：TA 的网球生涯', '💬 From the comments: their tennis career') + '</h2><p><b>' + esc(d.n) + '</b> (' + esc(d.c || "") + ') · ' + esc(d.ti || "") + '<br>' + esc(line) + ' · ' + Z('退役年龄 ', 'retired at ') + esc(d.r || "—") + (d.h ? Z(' · 🏛 名人堂', ' · 🏛 Hall of Fame') : '') + '</p><button class="btn primary big" id="btnPeerGo" style="margin-top:10px">' + Z('我也来一局，看能不能超过 TA →', 'My turn — can I beat that? →') + '</button>';
+    el.innerHTML = '<h2>' + Z('💬 评论区里的一段网球生涯', '💬 A tennis career from the comments') + '</h2><p><b>' + esc(d.n) + '</b> (' + esc(d.c || "") + ') · ' + esc(d.ti || "") + '<br>' + esc(line) + ' · ' + Z('退役年龄 ', 'retired at ') + esc(d.r || "—") + (d.h ? Z(' · 🏛 名人堂', ' · 🏛 Hall of Fame') : '') + '</p><button class="btn primary big" id="btnPeerGo" style="margin-top:10px">' + Z('开始我的生涯 →', 'Start my career →') + '</button>';
     var form = document.querySelector("#vStart .form"); form.parentNode.insertBefore(el, form);
     $("btnPeerGo").addEventListener("click", function(){ form.scrollIntoView({ behavior: "smooth", block: "start" }); });
   }).catch(function(){});

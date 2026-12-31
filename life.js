@@ -216,8 +216,16 @@ function awards(g, L){
   log(g, Z("🎖 年度颁奖礼：你获得", "🎖 Season awards: you win ") + got.map(function(k){ return Z("「", "") + t2(S.AWARD[k]) + Z("」", ""); }).join(SEP()) + Z("。", "."), "title", true);
 }
 
-function coachNew(g, L, lv){
-  var gd = R(g) < 0.85 ? "m" : "f", c = lv === 1 || R(g) < 0.4 ? g.country : H.randCountry(g), n = H.nameFor(g, c, gd);
+var COACH_CTY = [["ESP", 13], ["USA", 12], ["AUS", 11], ["FRA", 10], ["ITA", 8], ["GER", 7], ["GBR", 6], ["SWE", 6], ["CZE", 6], ["ARG", 6], ["SRB", 5], ["CRO", 5], ["SUI", 4], ["RUS", 4], ["BEL", 3], ["NED", 3], ["AUT", 3]];
+function coachCty(g, L, lv, not){
+  if(lv === 1 || (lv === 2 && R(g) < 0.4)) return g.country;
+  if(lv === 3 && !L.hcT && not !== g.country && R(g) < 0.25){ L.hcT = 1; return g.country; }
+  var A = COACH_CTY.filter(function(x){ return x[0] !== not; }), x = R(g) * A.reduce(function(a, b){ return a + b[1]; }, 0);
+  for(var i = 0; i < A.length - 1; i++){ x -= A[i][1]; if(x < 0) break; }
+  return A[i][0];
+}
+function coachNew(g, L, lv, not){
+  var gd = R(g) < 0.85 ? "m" : "f", c = coachCty(g, L, lv, not), n = H.nameFor(g, c, gd);
   return { n: n, c: c, gd: gd, lv: lv, w: 0, y: g.year, b: { s: g.tt.SLAM, d: g.dslams || 0, m: g.tt.T1000, r: H.curBest(g) || 9999 } };
 }
 function rankNow(g){ var o = {}; (g.order || []).forEach(function(i, r){ if(g.npc[i]) o[g.npc[i].n] = r + 1; }); return o; }
@@ -239,7 +247,17 @@ function cvText(g, c){
   return cj(Z((s.length ? "带过" + s.join("、") : "") + (r ? (s.length ? "，还" : "") + "把 " + P(r) + " 带进了世界前 " + r.r : ""), (s.length ? "coached " + s.join(" and ") : "") + (r ? (s.length ? ", and " : "") + "taken " + P(r) + " into the top " + r.r : "")));
 }
 life.coachLine = function(g){ var c = g.lf && g.lf.co, wt = life.coachWait(g); if(wt && g.spend.coach !== 3 && g.phase !== "college"){ var w = g.lf.noCo, y = Math.floor(w / 52), m = Math.floor((w % 52) * 12 / 52) + 1; return Z("名帅要到 " + y + " 年 " + m + " 月才能再约", "You can meet star coaches again in " + (D.monthName ? D.monthName(m - 1) + " " : "") + y); } if(!c || g.spend.coach !== 3 || g.phase === "college") return ""; return c.up || (!c.own && !cvOf(g, c).length) ? Z("从 " + c.y + " 年起跟着你，和你一起出的名", "With you since " + c.y + "; you made each other famous") : (function(t){ return t && (TC.isEn() ? t.charAt(0).toUpperCase() + t.slice(1) : t); })(cvText(g, c)); };
-function joinLog(g, c){ var t = cvText(g, c); log(g, Z("👔 名帅 " + c.n + " 加入你的团队" + (t ? "。" + he(c) + (c.own ? "是" : "") + t : "") + "。", "👔 Star coach " + c.n + " joins your team." + (t ? " " + (c.gd === "f" ? "She" : "He") + " has " + t + "." : "")) + (c.q === undefined ? "" : Z(he(c) + "看完你的录像，说：「", " After watching your matches, " + he(c) + " says: \"") + t2(c.own ? S.COACH_SAY_OWN[c.own.w + c.own.l ? 0 : 1 + c.q % 2] : S.COACH_SAY[c.q]) + Z("」", "\"")), "info", true); }
+function sayPick(g, c){
+  var L = st(g), T = c.own ? S.COACH_SAY_OWN : S.COACH_SAY, pre = c.own ? "o" : "c", U = L.sayU || (L.sayU = []), a = g.p.a, m = 0, age = H.ageOf(g);
+  TC.KEYS.forEach(function(k){ m += a[k] / TC.KEYS.length; });
+  var ok = { srvLow: a.srv < m - 3, srvTop: a.srv > m + 4, lostFin: !!g.rec && g.rec.s.fin.some(function(x){ return x[1] > 0; }) && !g.tt.SLAM, vet: age >= 30, young: age < 21.5, slump: g.lastLoss >= 4, champ: g.tt.SLAM > 0 && age < 33, one: g.p.bh === "1", left: g.p.hand === "L",
+    met: !!c.own && c.own.w + c.own.l > 0, won: !!c.own && c.own.w > 0 && c.own.w >= c.own.l, lost: !!c.own && c.own.l > c.own.w };
+  var A = T.map(function(x, i){ return i; }).filter(function(i){ return U.indexOf(pre + i) < 0 && (!T[i][2] || ok[T[i][2]]); }), B = A.filter(function(i){ return !!T[i][2]; });
+  if(!A.length) return null;
+  var i = own(g, function(){ return H.pick(g, B.length && R(g) < 0.65 ? B : A); }); U.push(pre + i); return T[i];
+}
+function sayLine(g, c){ var t = c.q === undefined ? null : sayPick(g, c); return t ? Z(he(c) + "看完你的录像，说：「", " After watching your matches, " + he(c) + " says: \"") + t2(t) + Z("」", "\"") : ""; }
+function joinLog(g, c){ var t = cvText(g, c); log(g, Z("👔 名帅 " + c.n + " 加入你的团队" + (t ? "。" + he(c) + (c.own ? "是" : "") + t : "") + "。", "👔 Star coach " + c.n + " joins your team." + (t ? " " + (c.gd === "f" ? "She" : "He") + " has " + t + "." : "")) + sayLine(g, c), "info", true); }
 function yrs(c){ return Math.max(1, Math.round((c.w || 0) / 52)); }
 function part(g, L, c, why, by){
   if(!c || c.out) return;
@@ -255,14 +273,15 @@ function backText(c){
   var y = yrs(c), w = c.lv < 3 && !c.up ? Z("离开你以后带出了大满贯冠军 " + c.star.n, "went on to coach " + c.star.n + " to a Slam title") : c.out === "poach" && c.by && c.hop ? Z("这几年先后带过 " + life.poNm(c.by) + " 和 " + life.poNm(c.hop), "has since coached " + life.poNm(c.by) + " and " + life.poNm(c.hop)) : c.out === "poach" ? Z("和 " + (c.by ? life.poNm(c.by) : "那边") + " 的合作结束了", "no longer with " + (c.by ? life.poNm(c.by) : "the other team")) : c.out === "rest" ? Z("休息够了，想回到球场", "rested and ready to be back on court") : Z("当年是你先说的再见", "you were the one who said goodbye");
   return cj(Z("旧教练，跟过你 " + y + " 年" + (c.gs ? "，一起拿过 " + c.gs + " 座大满贯" : "") + "；" + w, "Your former coach: " + y + (y > 1 ? " years" : " year") + " together" + (c.gs ? ", " + c.gs + " Slam" + (c.gs > 1 ? "s" : "") : "") + "; " + w));
 }
-function newCand(g, L){ if(R(g) < 0.28){ var x = legendCoach(g, L); if(x) return x; } var c = coachNew(g, L, 3), v = resume(g, L); if(v.length > 2) v.splice(R(g) < 0.5 ? 1 : 2, 1); c.cv = v; c.q = H.RI(g, 0, S.COACH_SAY.length - 1); return c; }
-function legendCoach(g, L){
+function newCand(g, L, not){ if(R(g) < 0.28){ var x = legendCoach(g, L, not); if(x) return x; } var c = coachNew(g, L, 3, not), v = resume(g, L); if(v.length > 2) v.splice(R(g) < 0.5 ? 1 : 2, 1); c.cv = v; c.q = 1; return c; }
+function legendCoach(g, L, not){
   var U = L.cvu || (L.cvu = []), ok = function(n){ return n && n !== g.name && U.indexOf(n) < 0 && !(L.old || []).some(function(c){ return c.n === n; }) && !(L.co && L.co.n === n); };
   var P = g.npc.filter(function(n){ var a = H.npcAge(g, n); return n.lg && a > n.ra + 1 && a < 60 && ok(n.n) && g.champs && g.champs[n.n] && g.champs[n.n].s > 0; }).map(function(n){ var h = (g.h2h || {})[n.n]; return { n: n.n, c: n.c, gd: g.gender, s: g.champs[n.n].s, w: h ? h.w : 0, l: h ? h.l : 0 }; });
   var Q = (D.LEGENDS[og(g)] || []).filter(function(z){ var a = g.year - z.by; return z.n && z.pk >= 94 && a > z.ra + 1 && a < 60 && ok(z.n); }).map(function(z){ return { n: TC.isEn() ? z.nEn || z.n : z.n, c: z.c, gd: og(g), s: 0, w: 0, l: 0 }; });
+  if(not){ var far = function(o){ return o.c !== not; }; P = P.filter(far); Q = Q.filter(far); }
   var A = P.length && (R(g) < 0.7 || !Q.length) ? P : Q; if(!A.length) return null;
-  var o = H.pick(g, A); U.push(o.n); if(U.length > 24) U.shift();
-  return { n: o.n, c: o.c, gd: o.gd, lv: 3, w: 0, y: g.year, b: { s: g.tt.SLAM, d: g.dslams || 0, m: g.tt.T1000, r: H.curBest(g) || 9999 }, cv: [], own: { s: o.s, w: o.w, l: o.l }, q: H.RI(g, 0, 2) };
+  var o = H.pick(g, A); if(o.c === g.country) L.hcT = 1; U.push(o.n); if(U.length > 24) U.shift();
+  return { n: o.n, c: o.c, gd: o.gd, lv: 3, w: 0, y: g.year, b: { s: g.tt.SLAM, d: g.dslams || 0, m: g.tt.T1000, r: H.curBest(g) || 9999 }, cv: [], own: { s: o.s, w: o.w, l: o.l }, q: 1 };
 }
 function ownText(g, c){
   var o = c.own, t = o.w + o.l;
@@ -270,7 +289,7 @@ function ownText(g, c){
     "won " + (o.s ? o.s + " Slam" + (o.s > 1 ? "s" : "") : (c.gd === "f" ? "women's" : "men's") + " Slams") + " as a player and is still new to coaching" + (t ? "; you met " + t + (t > 1 ? " times" : " time") + " (" + o.w + "–" + o.l + ")" : ""));
 }
 function pickTwo(g, L){
-  var O = (L.old || []).filter(function(c){ return canBack(g, c) && !(L.co && L.co.n === c.n); }), S1 = O.filter(function(c){ return c.star; }), a = S1.length ? S1[0] : O.length && R(g) < 0.75 ? H.pick(g, O) : newCand(g, L), b = newCand(g, L);
+  var O = (L.old || []).filter(function(c){ return canBack(g, c) && !(L.co && L.co.n === c.n); }), S1 = O.filter(function(c){ return c.star; }), a = S1.length ? S1[0] : O.length && R(g) < 0.75 ? H.pick(g, O) : newCand(g, L), b = newCand(g, L, a.c === g.country ? a.c : null);
   L.cands = [a, b];
 }
 life.coachWait = function(g){ var L = g.lf; return L && L.noCo && !(L.co && L.co.up) ? Math.max(0, L.noCo - H.absWeek(g)) : 0; };
@@ -312,7 +331,7 @@ function coachLeave(g, L, o, c){
   var why2 = S.COACH_BYE[H.RI(g, 0, S.COACH_BYE.length - 1)]; log(g, Z("👋 " + o.n + why2[0] + "，和你和平告别。" + nx, "👋 " + o.n + why2[1] + ", and you part on good terms. " + nx), "info");
 }
 function coachNews(g, L, w){
-  if(w % 4 || (L.cnN || 0) >= 4 || !(L.old || []).length) return;
+  if(w % 4 || (L.cnN || 0) >= (R(g) < 0.3 ? 2 : 1) || !(L.old || []).length) return;
   L.old.some(function(c){
     var t = w - (c.t || 0), nw = function(k, v){ L.cnN = (L.cnN || 0) + 1; log(g, "📰 " + cj(t2(H.pick(g, S.COACH_NEWS[k])).replace(/\{(\w)\}/g, function(z, q){ return { n: c.n, p: life.poNm(v), b: c.by ? life.poNm(c.by) : "", h: he(c), y: yrs(c) }[q]; })), "event"); return true; };
     if(c.out === "retire" || c.out === "school") return false;
@@ -347,8 +366,14 @@ function coachWeek(g, L){
       if(lv === 3) joinLog(g, c);
     }
   }
-  if(g.wk === 51 && c.w >= 52 && lv >= 2 && R(g) < 0.14){
-    c.gone = 1; L.prev[c.lv] = null; var o = c; if(lv === 3){ coachLeave(g, L, o, null); vacancy(g, L, o.n); lv = 2; }
+  if(g.wk === 51 && c.w >= 52 && lv >= 2 && !g.pend && life.coachRoom(g)){
+    var r0 = L.yrk || 0, r1 = H.curR(g) || 0, slide = r0 && r1 && r1 > r0 * 1.7 && r1 - r0 >= 8, x0 = R(g);
+    if(g.phase === "pro" && x0 < (slide ? 0.4 : 0.07)){ life.coachUsed(g); H.queue(g, "coachTip", { k: slide ? "slide" : R(g) < 0.5 ? "agent" : "home", a: r0, b: r1 }); }
+    else if(x0 > 0.9) var go = 1;
+  }
+  if(g.wk === 51) L.yrk = H.curR(g) || 0;
+  if(go){
+    life.coachUsed(g); c.gone = 1; L.prev[c.lv] = null; var o = c; if(lv === 3){ coachLeave(g, L, o, null); vacancy(g, L, o.n); lv = 2; }
     c = L.co = coachNew(g, L, lv); if(!o.out) coachLeave(g, L, o, c);
   }
   c.lv = lv; c.w++; c.z = g.year; if(g.phase === "pro"){ c.pw = (c.pw || 0) + 1; L.coMax = Math.max(L.coMax, c.pw / 52); }
@@ -356,6 +381,17 @@ function coachWeek(g, L){
     c.up = 1; L.riser = L.riser || g.year; H.queue(g, "coachUp", {});
   }
 }
+life.coachRoom = function(g){
+  var L = st(g); if(L.clM === undefined){ var x = (H.hashSeed(g.seed + "|coach") >>> 0) % 100; L.clM = x < 25 ? 0 : x < 72 ? 1 : 2; L.clN = (L.old || []).filter(function(c){ return c.out && c.out !== "me"; }).length; }
+  return L.clN < L.clM;
+};
+life.coachUsed = function(g){ life.coachRoom(g); st(g).clN++; };
+EV.coachTip = {
+  render: function(g, p){ var c = st(g).co; if(!c) return gone(); var y = yrs(c), x = { a: p.a, b: p.b, y: Z(y + " 年", y + (y > 1 ? " years" : " year")) }, T = S.COACH_TIP;
+    return { title: Z("要不要换教练", "Time for a new coach?"), text: say(T[p.k] || T.agent, c, x), options: T.o.map(function(o, i){ return { label: say(o, c), sub: i ? "" : g.spend.coach >= 3 ? Z("经纪人会约来两位名帅", "Your agent will line up two star coaches") : Z("费用不变", "Same cost") }; }) }; },
+  apply: function(g, p, i){ var c = st(g).co; if(!c) return; var o = S.COACH_TIP.o[i] || S.COACH_TIP.o[1]; log(g, "👔 " + say(i && st(g).tipN ? S.COACH_TIP.stay2 : [o[2], o[3]], c), "event", true); if(i) st(g).tipN = 1; if(i === 0) life.swapCoach(g); },
+  auto: function(){ return 1; }
+};
 EV.coachUp = {
   render: function(g){ var c = st(g).co || { n: "", gd: "m", w: 52 }; return { title: Z("你的教练出名了", "Your coach is a big name now"),
     text: cj(Z("记者们开始叫 " + c.n + " 「名帅」。" + he(c) + "从 " + (c.y) + " 年起就跟着你，你们一起打到了今天。经纪人提醒你：现在请" + he(c) + "，行情已经是每月 $20,000 了。", "The press has started calling " + c.n + " a star coach. " + (c.gd === "f" ? "She" : "He") + " has been with you since " + c.y + ". Your agent points out that the going rate is now $20,000 a month.")),
@@ -366,7 +402,7 @@ EV.coachUp = {
 life.coachName = function(g){ return g.lf && g.lf.co && g.phase !== "college" && g.spend.coach ? g.lf.co.n : ""; };
 life.swapCoach = function(g){ var L = st(g), c = L.co; if(c){ c.gone = 1; part(g, L, c, "me"); } L.co = null; if(c && g.spend.coach === 3) own(g, function(){ vacancy(g, L, c.n); }); };
 
-var UP = { car: -20000, villa: -80000, yacht: -500000, jet: -1500000, center: -100000 };
+var UP = { car: -20000, villa: -80000, yacht: -500000, jet: -1500000, center: -60000 };
 function luxOf(k){ return D.LUXURY.filter(function(o){ return o.k === k; })[0]; }
 function owns(g, k){ var o = luxOf(k); return !!o && (g.lux || []).indexOf(o.zh) >= 0; }
 life.owns = owns;
@@ -378,6 +414,14 @@ function dues(g, L){
   if(owns(g, "event")) out.push([Z("赛事股份", "Tournament stake"), Math.round((400000 + R(g) * 600000) / 1000) * 1000]);
   return out;
 }
+function once(g, k, hl){ var L = st(g), U = L.sp || (L.sp = {}); if(U[k]) return; U[k] = 1; log(g, t2(S.SPENT[k]), "event", hl); }
+life.bought = function(g, k){
+  if(k === "trip"){ g.flags.tripW = H.absWeek(g) + 40; if(g.lastLoss >= 3) once(g, "trip"); g.lastLoss = 0; st(g).tripW = H.absWeek(g); }
+  if(k === "center" && g.flags.baseDone && g.phase !== "college"){ g.spend.base = 4; g.baseFree = false; once(g, "center", true); }
+};
+life.brandPull = function(g){ var o = {}, m = owns(g, "museum") ? 18 : 0; ["watch", "car", "fashion"].forEach(function(c){ var x = m + ((g.lux || []).length && c !== "fashion" && owns(g, c) ? 45 : 0); if(x) o[c] = x; }); return o; };
+life.brandHint = function(g, c){ if((c === "watch" || c === "car") && owns(g, c)) once(g, c); else if((c === "watch" || c === "car" || c === "fashion") && owns(g, "museum")) once(g, "museum"); };
+function courtWeek(g, L){ if(!owns(g, "court") || g.wk !== 30) return; var y = g.year - (L.buyY.court || g.year); if(y >= 4) once(g, "court1"); if(y >= 9) once(g, "court2"); }
 life.year = function(g){ own(g, function(L){
   D.LUXURY.forEach(function(o){ if(!o.rep && owns(g, o.k) && !L.buyY[o.k]) L.buyY[o.k] = g.year; });
   var d = dues(g, L), tot = d.reduce(function(a, x){ return a + x[1]; }, 0); if(!d.length) return;
@@ -396,11 +440,11 @@ life.keep = function(k){ return UP[k] ? "\n" + Z("之后每年大约要花 " + H
 life.canSell = function(k){ return !!UP[k] && k !== "center" || k === "event"; };
 life.sell = function(g, k){
   var o = luxOf(k), L = st(g), v = life.sellPrice(g, k); if(!owns(g, k)) return;
-  g.lux = g.lux.filter(function(z){ return z !== o.zh; }); if(L.sold.indexOf(k) < 0) L.sold.push(k); delete L.buyY[k]; g.money += v;
+  g.lux = g.lux.filter(function(z){ return z !== o.zh; }); if(L.sold.indexOf(k) < 0) L.sold.push(k); delete L.buyY[k]; g.money += v; if(k === "center" && H.baseOpt(g).own) g.spend.base = 0;
   log(g, Z("🔑 你卖掉了" + o.zh + "，收回 " + H.fmtMoney(v) + "。", "🔑 You sell your " + TC.nm(o).toLowerCase() + " for " + H.fmtMoney(v) + "."), "money");
 };
 EV.upkeep = {
-  render: function(g){ var k = costly(g), o = luxOf(k) || D.LUXURY[0]; return { title: Z("账本有点吃紧", "The books are tight"), text: Z("经纪人把账单摊在桌上：你名下的东西每年都要花钱养，现在余额是 " + H.fmtMoney(g.money) + "。", "Your agent spreads the bills on the table. The things you own cost money every year, and your balance is " + H.fmtMoney(g.money) + "."),
+  render: function(g){ var k = costly(g), o = luxOf(k) || D.LUXURY[0]; return { title: Z("手头有点紧", "The books are tight"), text: Z("经纪人把账单摊在桌上：你名下的东西每年都要花钱养，现在余额是 " + H.fmtMoney(g.money) + "。", "Your agent spreads the bills on the table. The things you own cost money every year, and your balance is " + H.fmtMoney(g.money) + "."),
     options: [ { label: Z("卖掉" + o.zh, "Sell the " + TC.nm(o).toLowerCase()), sub: Z("收回 " + H.fmtMoney(life.sellPrice(g, o.k)) + "，以后不用再养", "Get back " + H.fmtMoney(life.sellPrice(g, o.k)) + " and stop paying for it") }, { label: Z("再撑一年", "Hold on another year"), sub: Z("靠奖金补回来", "Make it back in prize money") } ] }; },
   apply: function(g, p, i){ var k = costly(g); if(i === 0 && k) life.sell(g, k); },
   auto: function(){ return 0; }
@@ -446,28 +490,55 @@ life.cur = cur;
 life.setLove = function(g, on){ st(g).love.on = on ? 1 : 0; g.loveOff = on ? 0 : 1; };
 var NOPAIR = ["AUSGBR", "ESPGRE", "ITARUS", "FRAUKR", "RUSUSA", "ITAUSA", "SRBUSA", "GERUSA"];
 function sty(c){ var a = c.sc, b = ["rom", "low", "free"].sort(function(x, y){ return (a[y] || 0) - (a[x] || 0); }); return b[0]; }
+function metCan(g, L, k){
+  var r = Math.min(g.rank || 9999, g.drank || 9999), f = isF(g), w = H.absWeek(g), age = H.ageOf(g), col = g.phase === "college", bo = H.baseOpt(g);
+  if(col) return k === "class1" || k === "class2" ? 3 : k === "varsity" ? 2 : 0;
+  switch(k){
+    case "hit": return !f && r >= 60 && r <= 500 && !g.tt.SLAM ? 3 : 0;
+    case "mix": return f && r >= 50 && r <= 300 && !g.tt.SLAM ? 3 : 0;
+    case "bus": return r > 120 && r < 9999 ? (f ? 2 : 1) : 0;
+    case "rehab": return L.injW && w - L.injW < 30 ? 6 : 0;
+    case "dm": return g.pop >= 45 || g.spend.media ? 2.5 : 0;
+    case "abroad": return bo.aca && bo.aca !== g.country ? 2 : 0;
+    case "base": return bo.aca || bo.nat ? 1.5 : 0;
+    case "camp": return g.flags.campY && w - g.flags.campY * 52 < 78 ? 4 : 0;
+    case "trip": return L.tripW && w - L.tripW < 52 ? 8 : 0;
+    case "yacht": return owns(g, "yacht") ? 3 : 0;
+    case "fair": return owns(g, "watch") ? 3 : 0;
+    case "isle": return owns(g, "villa") ? 3 : 0;
+    case "brand": return L.eq.length || L.tc || owns(g, "event") ? 3 : 0;
+  }
+  return 0;
+}
+function aR(k){ var o = S.ROLE[k]; return o ? Z(o.zh, (/^[aeiou]/.test(o.en) ? "an " : "a ") + o.en) : ""; }
 function meetNew(g, L, late){
   var v = L.love, age = H.ageOf(g), pal = !late && R(g) < 0.03 && !!S.PAL, r = Math.min(H.curR(g) || 9999, g.drank || 9999), x = R(g), role;
   var P = isF(g) ? [0.40, 0.58, 0.76, 0.92] : [0.40, 0.60, 0.72, 0.91], grp = x < P[0] ? "ten" : x < P[1] ? "team" : x < P[2] ? "ath" : x < P[3] ? "glam" : "shop";
   if(late) role = "chef"; else if(pal) role = "pal";
-  else role = H.wpick(g, Object.keys(S.ROLE).filter(function(k){ var o = S.ROLE[k]; return o.grp === grp && (!o.min || r <= o.min) && !(k === "tech" && g.country === "USA" && isF(g)) && (k === "ten" || (v.seen || []).indexOf(k) < 0); }), function(k){ return S.ROLE[k].w || 1; }) || "ten";
-  var champ = role === "ten" && g.slams.some(function(s){ return g.year - s.y <= 2; });
+  else role = H.wpick(g, Object.keys(S.ROLE).filter(function(k){ var o = S.ROLE[k]; return S.MEET[k] && o.grp === grp && (!o.min || r <= o.min) && !(k === "tech" && g.country === "USA" && isF(g)) && (k === "ten" || (v.seen || []).indexOf(k) < 0); }), function(k){ return S.ROLE[k].w || 1; }) || "ten";
+  var seen = v.seen || (v.seen = []), mt = null, big = g.slams.some(function(s){ return g.year - s.y <= 2; });
+  if(!late && !pal){
+    var ks = Object.keys(S.MET).filter(function(k){ return seen.indexOf("m_" + k) < 0 && metCan(g, L, k) > 0; });
+    if(big && R(g) < 0.55) role = "ten"; else if(ks.length && (g.phase === "college" || R(g) < 0.75)){ mt = H.wpick(g, ks, function(k){ return metCan(g, L, k); }); role = S.MET[mt].r; if(typeof role !== "string") role = H.pick(g, role); }
+    else if(g.phase === "college") return;
+  }
+  var champ = role === "ten" && !mt && big;
   var c = R(g) < 0.4 ? g.country : H.randCountry(g);
   for(var i = 0; i < 20 && ((role === "ten" && NOPAIR.indexOf([c, g.country].sort().join("")) >= 0) || (NO_OPP[c] && c !== g.country)); i++) c = H.randCountry(g);
   var gd = pal ? g.gender : og(g), pa = late ? H.RI(g, 40, 44) : Math.max(20, Math.round(age) + H.RI(g, -4, 4));
   var o = { n: H.nameFor(g, c, gd), c: c, gd: gd, r: role, by: g.year - pa, late: late ? 1 : 0 };
   if(pal){ o.pal = 1; var ns = [0, 1, 2].filter(function(k){ return !v.L.some(function(q){ return q.pal && q.i === k; }); }); o.i = H.pick(g, ns); }
-  if(role === "ten") o.ovr = H.curve(D.OVR_BY_RANK, champ ? H.RI(g, 2, 8) : H.RI(g, 12, 90));
+  if(role === "ten") o.ovr = H.curve(D.OVR_BY_RANK, champ || (mt && S.MET[mt].top) ? H.RI(g, 2, 9) : H.RI(g, 12, 90)); if(mt) o.mt = mt; if(g.phase === "college") o.col = 1;
   var fresh = function(T, pre){ var A = T.map(function(z, k){ return k; }), B = A.filter(function(k){ return (v.seen || []).indexOf(pre + k) < 0; }); return H.pick(g, B.length ? B : A); };
-  if(champ){ o.ch2 = 1; o.cv = fresh(S.MEET_CH, "ch"); } else if(role === "ten") o.mv = fresh(S.MEET_TEN, "ten");
-  (v.seen = v.seen || []).push(champ ? "ch" + o.cv : role === "ten" ? "ten" + (o.mv || 0) : role);
+  if(mt); else if(champ){ o.ch2 = 1; o.cv = fresh(S.MEET_CH, "ch"); } else if(role === "ten") o.mv = fresh(S.MEET_TEN, "ten");
+  (v.seen = v.seen || []).push(mt ? "m_" + mt : champ ? "ch" + o.cv : role === "ten" ? "ten" + (o.mv || 0) : role);
   o.ov = fresh(S.MEET_YES, "yes"); v.seen.push("yes" + o.ov); v.pops++; H.queue(g, "loveMeet", o);
 }
 function pal(c){ return S.PAL[c.i || 0] || S.PAL[0]; }
 function firstMeet(g, p){ return !p.pal && !st(g).love.L.length; }
-function meetText(p){ return p.pal ? pal(p).meet : p.late ? S.MEET3 : p.ch2 ? S.MEET_CH[p.cv === undefined ? 2 : p.cv] : p.r === "ten" ? S.MEET_TEN[p.mv || 0] : S.MEET[p.r] || S.MEET_TEN[0]; }
+function meetText(p){ var M = p.mt && S.MET[p.mt]; if(M) return [M.z, M.e]; return p.pal ? pal(p).meet : p.late ? S.MEET3 : p.ch2 ? S.MEET_CH[p.cv === undefined ? 2 : p.cv] : p.r === "ten" ? S.MEET_TEN[p.mv || 0] : S.MEET[p.r] || S.MEET_TEN[0]; }
 EV.loveMeet = {
-  render: function(g, p){ var O = p.pal ? pal(p).o : S.MEET_O; return { title: Z("一次相遇", "Someone new"), text: say(meetText(p), p), options: O.map(function(o){ return { label: say(o, p), sub: "" }; }).concat(firstMeet(g, p) ? [{ label: t2(S.MEET_NO), sub: Z("以后不再遇到这类故事，菜单里可以改回来", "No more stories like this. You can change it back in the menu") }] : []) }; },
+  render: function(g, p){ var O = p.pal ? pal(p).o : S.MEET_O; return { title: Z("一次相遇", "Someone new"), text: say(meetText(p), p, { r: aR(p.r) }), options: O.map(function(o){ return { label: say(o, p), sub: "" }; }).concat(firstMeet(g, p) ? [{ label: t2(S.MEET_NO), sub: Z("以后不再遇到这类故事，菜单里可以改回来", "No more stories like this. You can change it back in the menu") }] : []) }; },
   apply: function(g, p, i){ if(i === 2){ if(firstMeet(g, p)){ life.setLove(g, false); log(g, t2([S.MEET_NO[2], S.MEET_NO[3]]), "event"); } return; } ownL(g, function(L){
     var O = p.pal ? pal(p).o : S.MEET_O; log(g, (p.pal ? "🌿 " : "💌 ") + say(!p.pal && i === 0 ? S.MEET_YES[p.ov || 0] : [O[i][2], O[i][3]], p), "event", i < 1);
     if(i === 1){ L.love.no = H.absWeek(g); return; }
@@ -478,28 +549,58 @@ EV.loveMeet = {
 };
 function gone(){ return { title: Z("一段旧消息", "Old news"), text: Z("这件事已经过去了。", "This has already passed."), options: [{ label: Z("好的", "OK"), sub: "" }] }; }
 EV.loveLive = EV.loveCh = { render: function(){ return gone(); }, apply: function(){}, auto: function(){ return 0; } };
-function grpOf(c){ return S.ROLE[c.r] ? S.ROLE[c.r].grp : "shop"; }
+function grpOf(c){ return c.r === "design" ? "work" : S.ROLE[c.r] ? S.ROLE[c.r].grp : "shop"; }
 function askSet(c){ return c.qk ? S.ASK2[c.qk] || S.ASK[c.qk] || S.ASK[grpOf(c)] : S.ASK[grpOf(c)]; }
 function askKey(v, c){ var G0 = grpOf(c), K = (c.ch2 && c.cv < 2 ? ["ch"] : []).concat([G0], G0 === "ten" ? ["ten2"] : [], ["any"]), u = v.ak || (v.ak = []), k = K.filter(function(x){ return u.indexOf(x) < 0; })[0] || G0; u.push(k); return k; }
 function line(g, v, T, c){ var A = T[grpOf(c)], u = v.ln || (v.ln = {}), key = function(i){ return (T === S.TWIST ? "t" : "s") + grpOf(c) + i; }, K = A.map(function(z, i){ return i; }).filter(function(i){ return !u[key(i)]; }); if(!K.length) return ""; var i = H.pick(g, K); u[key(i)] = 1; return say(A[i], c, { b: Z(c.gd === "f" ? "哥哥" : "姐姐", c.gd === "f" ? "brother" : "sister") }); }
 EV.loveAsk = {
-  render: function(g){ var c = cur(g); if(!c) return gone(); var X = askSet(c); return { title: Z("你和 " + shortNm(c), "You and " + shortNm(c)), text: say(X.t, c), options: X.o.map(function(o, i){ return { label: say(o, c), sub: i ? Z("和平分手", "Part on good terms") : Z("继续在一起", "Stay together") }; }) }; },
+  render: function(g){ var c = cur(g); if(!c || c.st !== 1) return gone(); var X = askSet(c); return { title: Z("你和 " + shortNm(c), "You and " + shortNm(c)), text: say(X.t, c), options: X.o.map(function(o, i){ return { label: say(o, c), sub: i ? Z("和平分手", "Part on good terms") : Z("继续在一起", "Stay together") }; }) }; },
   apply: function(g, p, i){ ownL(g, function(L){ var c = cur(g); if(!c) return; var o = askSet(c).o[i] || askSet(c).o[0], x = [o[2], o[3]]; if(i === 1) endLove(g, L, c, x); else { log(g, say(x, c), "event", true); c.t = H.absWeek(g) + 35 + H.RI(g, 0, 40); } }); },
+  auto: function(g){ return ownL(g, function(){ return R(g) < 0.75 ? 0 : 1; }); }
+};
+function marry(g, L, c, txt){
+  var v = L.love, w = H.absWeek(g); c.st = 3; c.y2 = w; log(g, say(txt || (c.late ? S.STAY.late : c.ch2 ? (c.cv < 2 ? S.STAY_DANCE : S.STAY_CH) : S.STAY[sty(c)]), c), "event", true);
+  if(!isF(g) && !c.late && !v.kid && !g.over && H.ageOf(g) >= 24 && R(g) < 0.21) c.kd = w + H.RI(g, 45, 130);
+}
+EV.loveWed = {
+  render: function(g, p){ var c = cur(g); if(!c || c.st !== 1) return gone(); var o = p.b ? S.WED.o2 : S.WED.o; return { title: Z("你和 " + shortNm(c), "You and " + shortNm(c)), text: say(p.b ? S.WED.t2 : S.WED.t[p.i || 0], c), options: o.map(function(x, i){ return { label: say(x, c), sub: p.b ? "" : t2(S.WED.s[i]) }; }) }; },
+  apply: function(g, p, i){ ownL(g, function(L){ var c = cur(g), o = p.b ? S.WED.o2 : S.WED.o; if(!c || c.st !== 1) return; var x = o[i] || o[0], w = H.absWeek(g);
+    if(o.indexOf(x) === 0) return marry(g, L, c);
+    if(o.indexOf(x) === o.length - 1) return endLove(g, L, c, [x[2], x[3]]);
+    c.pr = w; c.t = R(g) < 0.3 ? w + H.RI(g, 70, 190) : 1e9; log(g, say([x[2], x[3]], c), "event", true); }); },
+  auto: function(g, p){ return ownL(g, function(){ var x = R(g); return p && p.b ? (x < 0.6 ? 0 : 1) : x < 0.5 ? 0 : x < 0.9 ? 1 : 2; }); }
+};
+EV.loveGrad = {
+  render: function(g){ var c = cur(g); if(!c || c.st !== 1) return gone(); return { title: Z("你和 " + shortNm(c), "You and " + shortNm(c)), text: say(S.GRAD.t, c), options: S.GRAD.o.map(function(o, i){ return { label: say(o, c), sub: i ? Z("和平分手", "Part on good terms") : Z("继续在一起", "Stay together") }; }) }; },
+  apply: function(g, p, i){ ownL(g, function(L){ var c = cur(g), o = S.GRAD.o[i] || S.GRAD.o[0], x = [o[2], o[3]]; if(!c || c.st !== 1) return; if(i === 1) endLove(g, L, c, x); else log(g, say(x, c), "event", true); }); },
   auto: function(g){ return ownL(g, function(){ return R(g) < 0.6 ? 0 : 1; }); }
+};
+EV.loveLoud = {
+  render: function(g, p){ var c = raw(g), X = S.LOUD_Q[p.i]; if(!c || !X || c.st !== 1) return gone(); return { title: Z("你和 " + shortNm(c), "You and " + shortNm(c)), text: say(X.t, c), options: X.o.map(function(o, i){ return { label: say(o, c), sub: i ? (p.i ? Z("和平分手", "Part on good terms") : "") : Z("继续在一起", "Stay together") }; }) }; },
+  apply: function(g, p, i){ ownL(g, function(L){ var c = raw(g), w = H.absWeek(g), X = S.LOUD_Q[p.i]; if(!c || !X || c.st !== 1) return;
+    if(i === 1){ log(g, say(S.LOUD[p.i ? 4 : 2], c), "event", true); if(p.i) endLove(g, L, c, null); else { c.ls = 3; c.t = w + H.RI(g, 18, 40); } return; }
+    log(g, say([X.o[0][2], X.o[0][3]], c), "event", true); c.loud = 0; c.qd = 1; c.t = w + H.RI(g, 50, 90); }); },
+  auto: function(g){ return ownL(g, function(){ return R(g) < 0.5 ? 0 : 1; }); }
+};
+EV.loveHappy = {
+  render: function(g, p){ var c = cur(g); if(!c || c.st !== 1) return gone(); return { title: Z("在家的日子", "Days at home"), text: say(S.HAPPY.a[p.r], c, { e: H.slamNm(g, p.s) }) + Z("", " ") + say(S.HAPPY.t, c), options: S.HAPPY.o.map(function(o, i){ return { label: say(o, c), sub: i === 2 ? Z("和平分手", "Part on good terms") : "" }; }) }; },
+  apply: function(g, p, i){ ownL(g, function(L){ var c = cur(g), o = S.HAPPY.o[i] || S.HAPPY.o[0]; if(!c || c.st !== 1) return; if(i === 2) endLove(g, L, c, [o[2], o[3]]); else { log(g, say([o[2], o[3]], c), "event", true); c.t = Math.max(c.t, H.absWeek(g) + 20); } }); },
+  auto: function(g){ return ownL(g, function(){ var x = R(g); return x < 0.5 ? 0 : x < 0.85 ? 1 : 2; }); }
 };
 function endLove(g, L, c, txt){ c.st = 2; c.y1 = H.absWeek(g); if(txt) log(g, say(txt, c), "event", true); }
 function loveWeek(g, L, now){
   var v = L.love, age = H.ageOf(g), w = H.absWeek(g), c = raw(g), free = !g.pend && !g.queue.length, off = !cur(g);
   if(!c){
-    if(L.lq === undefined) L.lq = L.fq || R(g) >= 0.5 ? 0 : 1;
-    if(!free || !L.lq || L.fq || g.inj || age < 20 || v.pops >= 7) return;
+    if(L.lq === undefined) L.lq = L.fq || R(g) >= 0.85 ? 0 : 1;
+    if(!free || !L.lq || L.fq || L.fr || g.inj || age < (g.phase === "college" ? 18 : 20) || v.pops >= 10) return;
     var n = v.L.length, last = v.L[n - 1];
     if(last && last.st === 2 && !last.pal && !last.late && w - last.y1 >= 8 && w - last.y1 < 104 && !g.flags.exAsk && g.phase === "pro" && age <= 36 && g.rank && g.rank <= 300 && R(g) < 0.012){
       var ext = H.exTarget(g); if(ext && ext.n !== last.n){ g.flags.exAsk = 1; ext.who = shortNm(last); ext.f = last.gd === "f" ? 1 : 0; ext.m = Math.max(2, Math.round((w - last.y1) / 4.33)); H.queue(g, "exDrama", ext); return; }
     }
     if(last && w - last.y1 < 104) return; if(v.no && w - v.no < 104) return;
-    var late = n > 0 && age >= 40; if(n >= (age >= 40 ? 3 : 2)) return;
-    if(R(g) < (late ? 0.025 : n ? 0.01 : age < 34 ? 0.012 : 0)) meetNew(g, L, late);
+    var late = n > 0 && age >= 40; if(n >= 3) return;
+    var hot = !late && ((g.slams.length && w - (g.flags.slamW || 0) < 40) || (L.injW && w - L.injW < 25) || (L.tripW && w - L.tripW < 30));
+    if(R(g) < (late ? 0.025 : n ? 0.01 : age < 36 ? 0.013 : 0) * (hot ? 3 : 1)) meetNew(g, L, late);
     return;
   }
   if(now.slam && !off && !c.sl && w - c.y0 > 20 && c.live){ c.sl = 1; log(g, say(c.pal ? pal(c).slam : S.SLAM[sty(c)], c), "event"); }
@@ -510,9 +611,16 @@ function loveWeek(g, L, now){
   }
   if(c.kd && w >= c.kd && !v.kid){ v.kid = { y: w, g: R(g) < 0.5 ? "f" : "m" }; log(g, say(S.KID[0], c, { k: Z(v.kid.g === "f" ? "女孩" : "男孩", v.kid.g === "f" ? "girl" : "boy") }), "event", true); }
   if(v.kid && now.title && !v.kid.s && w - v.kid.y > 30){ v.kid.s = 1; log(g, say(S.KID[1], c, kidX(v.kid)), "event"); }
+  if(c.col && !c.gr && g.phase === "pro"){ if(!free) return; c.gr = 1; if(c.st === 1){ v.pops++; H.queue(g, "loveGrad", {}); } return; }
+  if(g.phase !== "pro" && c.live) return;
+  var sL = g.slamLast;
+  if(sL && !v.hp && free && !g.inj && c.st === 1 && c.live && !c.pr && !c.loud && !c.late && !c.pal && c.r !== "ten" && (sL.r === 0 || sL.r === 1) && w - sL.w >= 1 && w - sL.w <= 2 && w - c.y0 > 26 && ((g.rank && g.rank <= 50) || sL.b >= 3)){
+    v.hp = R(g) < (grpOf(c) === "ath" ? 0.9 : 0.4) ? 1 : 0; if(v.hp){ v.pops++; H.queue(g, "loveHappy", { r: sL.r, s: sL.s }); return; }
+  }
   if(c.loud){
-    if(w < c.t) return; var i = c.ls || 0; log(g, say(S.LOUD[i], c), "event", i !== 1); if(i === 0) H.addPop(g, 2);
-    c.ls = i + 1; c.t = w + H.RI(g, 18, 40); if(i === 4) endLove(g, L, c, null); return;
+    if(w < c.t) return; var i = c.ls || 0;
+    if(i === 2 || i === 4){ if(!free) return; c.t = 1e9; v.pops++; H.queue(g, "loveLoud", { i: i === 4 ? 1 : 0 }); return; } log(g, say(S.LOUD[i], c), "event", i !== 1); if(i === 0) H.addPop(g, 2);
+    c.ls = i + 1; c.t = w + H.RI(g, 18, 40); return;
   }
   if(!c.late && !c.sp && w >= c.y0 + 8 && R(g) < 0.12){ c.sp = 1; var l1 = c.ch2 && c.cv < 2 && !v.dn ? (v.dn = 1, say(S.SPARK_CH, c)) : line(g, v, S.SPARK, c); if(l1) log(g, "💞 " + l1, "event"); return; }
   if(!c.late && c.live && !c.tw && c.st === 1 && w >= (c.wt || 0) && R(g) < 0.12){ c.tw = 1; var l2 = line(g, v, S.TWIST, c); if(l2) log(g, "💥 " + l2, "event", true); c.t = Math.max(c.t, w + 25); return; }
@@ -533,8 +641,9 @@ function loveWeek(g, L, now){
     if(age < 23){ c.t = w + 30; return; } if(!free) return;
     c.qd = 1; c.qk = askKey(v, c); v.pops++; H.queue(g, "loveAsk", {}); return;
   }
-  c.st = 3; c.y2 = w; log(g, say(c.late ? S.STAY.late : c.ch2 ? (c.cv < 2 ? S.STAY_DANCE : S.STAY_CH) : S.STAY[sty(c)], c), "event", true);
-  if(!isF(g) && !c.late && !v.kid && age >= 24 && R(g) < 0.21) c.kd = w + H.RI(g, 45, 130);
+  if(c.late || c.pal) return marry(g, L, c);
+  if(!free) return; if(age < 24){ c.t = w + 30; return; }
+  c.t = 1e9; v.pops++; v.wd = v.wd === undefined ? H.RI(g, 0, 2) : (v.wd + 1) % 3; H.queue(g, "loveWed", c.pr ? { b: 1 } : { i: v.wd });
 }
 function petNm(v){ return v.pn === undefined ? "Ace" : t2(S.PET_NM[v.pet][v.pn] || S.PET_NM[v.pet][0]); }
 function kidX(k){ var f = k.g === "f"; return { k2: Z(f ? "她" : "他", f ? "she" : "he"), K2: f ? "She" : "He" }; }
@@ -544,21 +653,12 @@ EV.friendQ = {
   apply: function(g, p, i){ var c = st(g).fr, X = S.FR.q[p.i]; if(!c || !X) return; var o = X.o[i] || X.o[0]; log(g, say([o[2], o[3]], c), "event"); },
   auto: function(g){ return ownF(g, function(){ return R(g) < 0.5 ? 0 : 1; }); }
 };
-function friendNew(g, L){
-  var me = H.ageOf(g), rv = H.rivals(g).rival, c = null;
-  if(R(g) < 0.5 && g._nameIdx){
-    var P = g.npc.filter(function(n, i){ var r = g._rankOf && g._rankOf[i], a = H.npcAge(g, n); return !n.lg && !n.past && r && r <= 250 && Math.abs(a - me) <= 3 && n.ra - a > 8 && !(rv && rv.n === n.n) && n.n !== L.du.n && !NO_OPP[n.c]; });
-    if(P.length){ var n = H.pick(g, P); c = { k: "p", n: n.n, c: n.c, gd: g.gender }; }
-  }
-  if(!c){ var ct = R(g) < 0.7 ? g.country : H.randCountry(g); if(NO_OPP[ct]) ct = g.country; c = { k: "o", n: H.nameFor(g, ct, g.gender), c: ct, gd: g.gender, j: H.RI(g, 0, S.FR.job.length - 1) }; }
-  c.u = {}; c.th = 0; c.w0 = H.absWeek(g); c.t = H.absWeek(g) + H.RI(g, 40, 90); c.m = count(g, c).t; L.fr = c;
-  log(g, say(S.FR.meet[c.k], c, { j: c.k === "o" ? t2(S.FR.job[c.j]) : "" }), "event");
-}
 function friendWeek(g, L, now){
   var c = L.fr, w = H.absWeek(g);
-  if(L.fq === undefined) L.fq = R(g) < 0.03 && !L.love.L.length ? 1 : 0;
+  friendQ0(g, L);
   if(!L.fq || !L.love.on) return;
-  if(!c){ if(!g.inj && !g.ban && H.ageOf(g) >= 19 && R(g) < 0.015) friendNew(g, L); return; }
+  if(!c){ if(!g.inj && !g.ban) bondMeet(g, L); return; }
+  if(S.BOND[c.k]) return bondWeek(g, L, now);
   if(c.k === "p"){
     if(g._nameIdx){ var ix = g._nameIdx[c.n], n = ix === undefined ? null : g.npc[ix]; if(!n || H.npcAge(g, n) > n.ra){ c.k = "x"; c.t = w + 60; log(g, say(S.FR.out, c), "event"); return; } }
     var m = count(g, c).t; if(m > c.m){ c.m = m; if(!c.v){ c.v = 1; log(g, say(S.FR.vs, c), "event"); return; } }
@@ -571,6 +671,98 @@ function friendWeek(g, L, now){
   var A = (S.FR[c.k] || []).map(function(x, i){ return [c.k + i, x]; }).concat(S.FR.all.map(function(x, i){ return ["a" + i, x]; })).filter(function(x){ return !c.u[x[0]] && (x[0] !== "a2" || g.wk >= 46); });
   c.t = w + H.RI(g, 80, 150); if(!A.length) return;
   var q = c.k === "o" && !c.u.o0 ? A[0] : H.pick(g, A); c.u[q[0]] = 1; log(g, say(q[1], c), "event");
+}
+
+function friendQ0(g, L){ if(L.fq === undefined) L.fq = R(g) < 0.05 && !L.love.L.length ? 1 : 0; }
+function npcOf(g, n){ var i = g._nameIdx ? g._nameIdx[n] : undefined; return i === undefined ? null : g.npc[i]; }
+function outN(g, c){ var n = npcOf(g, c.n); return !!g._nameIdx && (!n || H.npcAge(g, n) > n.ra); }
+function rankN(g, i){ return g._rankOf ? g._rankOf[i] : 0; }
+function npcFind(g, L, f){ if(!g._nameIdx) return null; var P = g.npc.filter(function(n, i){ var r = rankN(g, i); return !n.lg && !n.past && r && n.n !== L.du.n && !NO_OPP[n.c] && f(n, H.npcAge(g, n), r); }); return P.length ? H.pick(g, P) : null; }
+function bondMk(g, L, k, n, x){ var w = H.absWeek(g); L.fr = Object.assign({ k: k, n: n.n, c: n.c, gd: g.gender, w0: w, t: w + H.RI(g, 25, 50), u: {}, q: 0, m: count(g, n).t, l: (g.h2h && g.h2h[n.n] || {}).l || 0 }, x || {}); return L.fr; }
+function bondLog(g, c, t, x){ log(g, "🌿 " + say(t, c, x), "event"); }
+function bondMeet(g, L){
+  var age = H.ageOf(g), w = H.absWeek(g), n, K = [], me = Math.min(g.rank || 9999, g.drank || 9999);
+  if(L.fw === undefined) L.fw = R(g) < 0.18 ? 1 : 0;
+  if(L.fp){
+    var dw = (g.st.dw || 0) - L.fp.w, dl = (g.st.dl || 0) - L.fp.l; if(!dw && !dl) return;
+    var fp = L.fp; L.fp = null; if(!dw) return; bondMk(g, L, "dbl", fp); L.fr.wn = 1; bondLog(g, L.fr, S.BOND.dbl.m); return;
+  }
+  if(R(g) >= (age >= 30 ? 0.05 : 0.02)) return;
+  if(age >= 30 && age < 38){ n = npcFind(g, L, function(x, a, r){ return a >= 21 && a <= 23.5 && r <= 300; }); if(n) K.push(["rook", n, 3]); }
+  if(!(L.fw && age < 33)){
+    if(age >= 21 && age < 33){
+      var hh = g.h2h || {}, rv = Object.keys(hh).filter(function(z){ var q = npcOf(g, z), a = q ? H.npcAge(g, q) : 0; return hh[z].w + hh[z].l >= 5 && q && !q.lg && !q.past && z !== L.du.n && !NO_OPP[q.c] && a >= 21 && Math.abs(a - age) <= 5 && q.ra - a > 2; }).sort(function(a, b){ return hh[b].w + hh[b].l - hh[a].w - hh[a].l || (a < b ? -1 : 1); })[0];
+      if(rv) K.push(["rival", npcOf(g, rv), 2.5]);
+      if(age < 27 && g.wk >= 2 && g.wk <= 30){ var left = (52 - g.wk) / 52; n = npcFind(g, L, function(x, a, r){ return a >= 31 && x.ra - a > left - 0.4 && x.ra - a <= left && r <= 250; }); if(n) K.push(["vet", n, 4]); }
+      if(playsD(g) && g.partner && me <= 400 && !(g.exStory && !g.exStory.done)){ n = npcFind(g, L, function(x, a, r){ return Math.abs(a - age) <= 4 && a >= 20 && x.ra - a > 5 && r >= me * 0.5 && r <= me * 2 + 60; }); if(n) K.push(["dbl", n, 2.5]); }
+    }
+    if(age >= 20 && age < 34) K.push(["cafe", null, 1]);
+  }
+  if(!K.length || (K.length === 1 && K[0][0] === "cafe" && R(g) < 0.8)) return; var q = H.wpick(g, K, function(x){ return x[2]; }), k = q[0]; n = q[1];
+  if(k === "cafe"){ var ct = R(g) < 0.75 ? g.country : H.randCountry(g); if(NO_OPP[ct]) ct = g.country; n = { n: H.nameFor(g, ct, g.gender), c: ct }; }
+  if(k === "dbl"){ L.fp = { n: n.n, c: n.c, w: g.st.dw || 0, l: g.st.dl || 0, a: w }; g.partner.n = n.n; g.partner.c = n.c; return; }
+  var c = bondMk(g, L, k, n); bondLog(g, c, k === "rook" && !(g.best && g.best <= 20) ? S.BOND.rook.m2 : S.BOND[k].m, { t: c.m });
+}
+function playsD(g){ return !!g.dbl && g.dblMode !== "single"; }
+life.mate = function(g){ var L = g.lf, c = L && (L.fp || (L.fr && L.fr.k === "dbl" && !L.fr.off && !L.fr.gone ? L.fr : null)); if(c && g.partner){ g.partner.n = c.n; g.partner.c = c.c; } };
+function bondOk(g, L, c, k, now){
+  var w = H.absWeek(g), h = (g.h2h || {})[c.n] || { w: 0, l: 0 }, x = h.x && h.w + h.l > c.m && c.k !== "cafe" ? h.x : null, out = c.k !== "cafe" && outN(g, c);
+  switch(c.k + "." + k){
+    case "rival.locker": return out ? 0 : 2;
+    case "rival.same": return x && x.k >= 3 ? 1 : 0;
+    case "rival.stay": return x && x.k >= 4 && x.w && now.title ? 1 : 0;
+    case "rival.final": return x && x.k === 1 && x.s && x.s.split(" ").length >= (g.scene && g.scene.lv === "SLAM" && !isF(g) ? 5 : 3) ? 1 : 0;
+    case "rival.hurt": return !out && !g.inj && c.mw && w - c.mw >= 20 && w - c.mw < 40 && now.won ? 1 : 0;
+    case "cafe.loss": return g.lastLoss >= 2 ? 1 : 0;
+    case "cafe.title": case "rook.title": return now.title && !out ? 1 : 0;
+    case "cafe.inj": return g.inj && g.inj.total >= 6 ? 1 : 0;
+    case "cafe.cup": return 2;
+    case "cafe.love15": case "cafe.bag": return c.u.cup ? 2 : 0;
+    case "vet.food": return c.gone ? 0 : 2;
+    case "vet.beat": return x && x.w && h.w === 1 ? 1 : 0;
+    case "vet.seat": return c.gone && w - c.gone > 6 && now.won ? 1 : 0;
+    case "vet.slam": return c.gone && now.slam ? 1 : 0;
+    case "rook.early": case "rook.food": return out ? 0 : 2;
+    case "rook.lost": return x && !x.w && h.l === 1 ? 1 : 0;
+    case "rook.inj": return !out && g.inj && g.inj.total >= 5 ? 1 : 0;
+    case "dbl.room": return playsD(g) && !c.off && !c.gone ? 2 : 0;
+    case "dbl.meet": return x && !c.gone ? 1 : 0;
+    case "dbl.pay": return playsD(g) && !c.off && !c.gone && (g.st.dl || 0) > (c.dl || 0) ? 2 : 0;
+    case "dbl.title": return now.both ? 1 : 0;
+    case "dbl.stop1": return !playsD(g) && !out && c.sw && w - c.sw > 12 ? 1 : 0;
+    case "dbl.stop2": return !playsD(g) && !out && c.u.stop1 && w - c.sw > 50 ? 1 : 0;
+  }
+  return 0;
+}
+function bondWeek(g, L, now){
+  var c = L.fr, B = S.BOND[c.k], w = H.absWeek(g), h = (g.h2h || {})[c.n] || { w: 0, l: 0, x: null }, free = !g.pend && !g.queue.length, tm = h.w + h.l, age = H.ageOf(g), yr = w - c.w0;
+  if(c.dl === undefined) c.dl = g.st.dl || 0; if(c.mw === undefined) c.mw = w;
+  if(c.k !== "cafe" && !c.gone && outN(g, c)){ c.gone = w; if(c.k === "dbl" && g.partner && g.partner.n === c.n){ var nc = H.randCountry(g); g.partner.n = H.nameFor(g, nc, g.gender); g.partner.c = nc; } }
+  if(c.k === "dbl" && !c.gone){
+    if(!playsD(g)) c.sw = c.sw || w; else { c.sw = 0; if(c.off && w >= c.off){ c.off = 0; if(g.partner){ g.partner.n = c.n; g.partner.c = c.c; } bondLog(g, c, B.back); return; } if(!c.off && g.partner && g.partner.n !== c.n) life.mate(g); }
+  }
+  var q = c.q || 0, old = c.k === "vet" ? [g.wk >= 42 && !c.gone && yr > 8, !!c.gone && yr > 300 && age >= 28] : c.k === "rook" ? [yr > 70 && !outN(g, c), yr > 110 && age >= 33 && g.wk < 46] : c.k === "rival" ? [yr > 60 && !c.gone, yr > 170 && g.wk >= 45 && !c.gone] :
+    c.k === "dbl" ? [yr > 80 && playsD(g) && !c.gone && g.dblMode !== "double", yr > 190 && !c.gone] : [yr > 60 && now.won, yr > 160 && TC.calOf(g)[g.wk] && !g.inj && (g.rank || 999) <= 150];
+  if(c.k === "vet" && q === 0 && c.gone){ c.q = q = 1; }
+  if(c.k === "dbl" && q === 0 && yr > 190) { c.q = q = 1; }
+  if(q < 2 && old[q] && free && !g.inj && !g.ban && w >= (c.qw || 0)){ c.q = q + 1; c.qw = w + 40; H.queue(g, "bondQ", { i: q }); }
+  else if(w >= (c.lw || 0)){
+    var A = B.d.filter(function(z){ return !c.u[z[0]]; }), hit = A.filter(function(z){ return bondOk(g, L, c, z[0], now) === 1; })[0], z = hit;
+    if(!z && w >= c.t && !g.inj && !g.ban){ var A2 = A.filter(function(y){ return bondOk(g, L, c, y[0], now) === 2; }); z = A2[0]; c.t = w + H.RI(g, 45, 90); }
+    if(z){ c.u[z[0]] = 1; c.lw = w + 6; var K = h.x ? h.x.k : 0; bondLog(g, c, [z[1], z[2]], { a: g.scene && g.scene.tier >= 4 ? Z("一个月", "a month") : Z("一个星期", "a week"), r: K === 3 ? Z("四分之一决赛", "Quarterfinals") : K === 2 ? Z("半决赛", "Semifinals") : K === 1 ? Z("决赛", "The final") : Z("单打签表出来", "The singles draw") }); }
+  }
+  if(tm > c.m){ c.m = tm; c.mw = w; }
+}
+EV.bondQ = {
+  render: function(g, p){ var c = st(g).fr, X = c && S.BOND[c.k] && S.BOND[c.k].q[p.i]; if(!X) return gone(); return { title: c.n, text: say(X.t, c), options: X.o.map(function(o){ return { label: say(o, c), sub: "" }; }) }; },
+  apply: function(g, p, i){ ownF(g, function(L){ var c = L.fr, X = c && S.BOND[c.k] && S.BOND[c.k].q[p.i]; if(!X) return; var o = X.o[i] || X.o[0]; bondLog(g, c, [o[2], o[3]]); c["a" + p.i] = i;
+    if(c.k === "dbl" && p.i === 0 && i === 0){ c.off = H.absWeek(g) + 52; if(g.partner){ var nc = H.randCountry(g); g.partner.n = H.nameFor(g, nc, g.gender); g.partner.c = nc; } } }); },
+  auto: function(g, p){ return ownF(g, function(L){ var c = L.fr, X = c && S.BOND[c.k] && S.BOND[c.k].q[p.i]; return X ? Math.floor(R(g) * X.o.length) : 0; }); }
+};
+function bondEnd(g, c){
+  var E = S.BOND[c.k].e; if(c.k === "rival") return say(E[c.a1 === 0 ? 0 : 1], c); if(c.k !== "dbl") return say(E[0], c);
+  if(c.tt){ var i = c.tt.lv === "SLAM" ? D.SLAM_ZH.indexOf(c.tt.n) : -1, nm = i >= 0 ? H.slamNm(g, i) : TC.isEn() ? D.cityName(c.tt.n) : c.tt.n; return say(E[0], c, { y: c.tt.y, e: nm, b: c.tt.b ? Z("大冠军", "big title") : Z("冠军", "title") }); }
+  return say(E[c.sw || c.gone ? 2 : 1], c);
 }
 
 function duelWeek(g, L){
@@ -614,11 +806,14 @@ life.after = function(g, played){ own(g, function(L){
   if(g.inj && g.inj.total > (L.hard ? L.hard.w : 0)) L.hard = { w: g.inj.total, p: g.inj.part, a: Math.floor(H.ageOf(g)) };
   if((g.inj && g.inj.total >= 20) || (g.ban && g.phase === "pro")){ if(L.back !== g.year) L.backD = 0; L.back = g.year; }
   if(g.rank === 1 && !L.n1) L.n1 = { y: g.year, s: g.tt.SLAM };
+  if(g.phase === "college"){ ownF(g, function(){ friendQ0(g, L); }); if(L.love.on) ownL(g, function(){ loveWeek(g, L, { title: false, slam: false }); }); }
   if(g.phase !== "pro") return;
+  if(g.inj && g.inj.total >= 8) L.injW = w;
   coachAfter(g, L);
-  var W = g.wins || [], n = W.length, i = n - 1, now = { title: false, slam: false };
+  var W = g.wins || [], n = W.length, i = n - 1, now = { title: false, slam: false, won: played && g.scene && g.scene.w === w && !g.lastLoss };
   if(L.wn === undefined || L.wn > n) L.wn = n;
-  for(; i >= L.wn; i--){ var x = W[i]; if(/^(SLAM|FINALS|T1000|T500|T250)$/.test(x.lv)){ now.title = now.title || !x.d; if(x.lv === "SLAM") now.slam = true; } var cc = cur(g); if(x.d && cc && x.p === cc.n) L.cp = 1; }
+  for(; i >= L.wn; i--){ var x = W[i]; if(/^(SLAM|FINALS|T1000|T500|T250)$/.test(x.lv)){ now.title = now.title || !x.d; if(x.lv === "SLAM") now.slam = true; } var cc = cur(g), fb = L.fr; if(x.d && cc && x.p === cc.n) L.cp = 1;
+    if(x.d && fb && fb.k === "dbl" && x.p === fb.n){ now.both = 1; var bg = /^(SLAM|FINALS|T1000|OLY)$/.test(x.lv) ? 1 : 0; if(!fb.tt || (bg && !fb.tt.b)) fb.tt = { b: bg, y: x.y, n: x.n, lv: x.lv }; } }
   L.wn = n;
   var sc = g.scene, cal = TC.calOf(g)[wk];
   if(played && sc && sc.w === w && sc.lv === "SLAM" && cal && cal.slam !== undefined && mixOn(g) && g.focus !== "rest" && (Math.min(g.rank || 999, g.drank || 999) <= 120)){
@@ -638,7 +833,7 @@ life.after = function(g, played){ own(g, function(L){
   if(played && sc && sc.w === w && sc.tier >= 3 && L.tales.length < S.TALES.length && R(g) < 0.012){
     var left = S.TALES.map(function(t, q){ return q; }).filter(function(q){ return L.tales.indexOf(q) < 0; }), q = H.pick(g, left), t = t2(S.TALES[q]).split("|"); L.tales.push(q); log(g, t[isF(g) && t[1] ? 1 : 0], "event");
   }
-  techWeek(g, L);
+  techWeek(g, L); courtWeek(g, L);
   duelWeek(g, L);
   if(L.love.on) ownL(g, function(){ loveWeek(g, L, now); });
 }); };
@@ -707,11 +902,12 @@ function finish(g){ return own(g, function(L){
 life.retire = function(g){ own(g, function(L){
   var c = cur(g), v = L.love;
   if(c && c.live) log(g, say(c.pal ? pal(c).bye : S.BYE, c), "event");
+  if(c && c.st === 1 && c.pr && v.on) ownL(g, function(){ marry(g, L, c, S.WED.late); });
   if(c && v.on && v.kid && H.absWeek(g) - v.kid.y > 150) log(g, say(S.KID[2], c, kidX(v.kid)), "event");
-  if(L.fr && v.on) log(g, say(S.FR.bye, L.fr), "event");
+  if(L.fr && v.on && !S.BOND[L.fr.k]) log(g, say(S.FR.bye, L.fr), "event");
   if(L.du.s >= 2 && !L.du.out) log(g, fillD(S.DUEL.dMe, L.du), "event", true);
   techWeek(g, L, true);
-  if(L.eq.length){ var q = eqVal(L), cash = L.eq.reduce(function(a, e){ return a + e.v; }, 0); log(g, q < cash * 0.05 ? Z("📉 当年换来的那些股份，如今一分不剩。你说：「学费。」", "📉 The shares you once took in place of cash are worth nothing now. \"Tuition,\" you say.") : Z("📈 当年没要的那 " + H.fmtMoney(cash) + " 现金换成了股份，退役时值 " + H.fmtMoney(q) + "。", "📈 The " + H.fmtMoney(cash) + " you once took in shares instead of cash is worth " + H.fmtMoney(q) + " when you retire."), "money", true); }
+  if(L.eq.length){ var q = eqVal(L), cash = L.eq.reduce(function(a, e){ return a + e.v; }, 0); log(g, q < cash * 0.05 ? Z("📉 当年换来的那些股份，如今一分不剩。你说：「就当交了学费。」", "📉 The shares you once took in place of cash are worth nothing now. \"Tuition,\" you say.") : Z("📈 当年没要的那 " + H.fmtMoney(cash) + " 现金换成了股份，退役时值 " + H.fmtMoney(q) + "。", "📈 The " + H.fmtMoney(cash) + " you once took in shares instead of cash is worth " + H.fmtMoney(q) + " when you retire."), "money", true); }
   finish(g);
 }); };
 function star(g){ return g.tt.SLAM >= 1 || (g.dslams || 0) >= 3 || (!!g.best && g.best <= 10); }
@@ -739,7 +935,7 @@ life.epilogue = function(g){
   var f = function(s){ return TC.rt(g, s.replace(/\{(\w)\}/g, function(z, k){ return x[k] === undefined ? z : x[k]; })); }, d = L.du, dc = d.s >= 2 ? count(g, d) : null;
   var F = finOf(g, E.id);
   return { k: E.id, e: F ? F[0] : o[0], nm: idName(g, E.id), why: why(g, L, E.id), t: E.id === "pcoach" && L.pcp ? cj(t2(S.PCOACH[L.pcp.o ? 1 : 0]).replace(/\{(\w)\}/g, function(z, k){ return k === "p" ? life.poNm(L.pcp) : L.pcp[k]; })) : f(F ? Z(F[3], F[4]) : Z(o[5], o[6])), side: E.sd.map(function(k){ var F2 = finOf(g, k); return { k: k, e: F2 ? F2[0] : S.ID[k][0], nm: idName(g, k), t: f(F2 ? Z(F2[5], F2[6]) : k === "pcoach" ? cj(t2(S.SIDE[k]).replace("{p}", life.poNm(L.pcp))) : k === "rcoach" ? t2(S.SIDE[k]).replace("{p}", rcName(g)) : t2(S.SIDE[k])) }; }),
-    home: (L.love.on && cur(g) && (L.love.kid || E.kb) ? say(L.love.kid ? S.HOME_KID2 : S.HOME_KID, cur(g), kidX(L.love.kid || E.kb)) : t2(S.HOME[E.h] || S.HOME[0])) + (L.fr && L.love.on ? Z("", " ") + say(S.FR.end, L.fr) : ""), love: loveEnd(g, L), duel: dc ? fillD(S.DUEL.end, d, dc) : "" };
+    home: (L.love.on && cur(g) && (L.love.kid || E.kb) ? say(L.love.kid ? S.HOME_KID2 : S.HOME_KID, cur(g), kidX(L.love.kid || E.kb)) : t2(S.HOME[E.h] || S.HOME[0])) + (L.fr && L.love.on ? Z("", " ") + (S.BOND[L.fr.k] ? bondEnd(g, L.fr) : say(S.FR.end, L.fr)) : ""), love: loveEnd(g, L), duel: dc ? fillD(S.DUEL.end, d, dc) : "", trait: H.traitOf && S.TRAIT[H.traitOf(g)] ? t2(S.TRAIT[H.traitOf(g)]) + (Math.abs(H.luckOf(g)) > 0.75 ? Z("", " ") + t2(S.TRAIT[H.luckOf(g) > 0 ? "lucky" : "unlucky"]) : "") : "" };
 };
 life.idList = function(){ return IDK.map(function(k){ var o = S.ID[k]; return { k: k, e: o[0], nm: Z(o[1], o[2]), d: k === "rcoach" ? Z("？？？", "???") : Z(o[3], o[4]), hid: k === "rcoach" }; }); };
 
